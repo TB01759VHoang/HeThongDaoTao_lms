@@ -1,0 +1,117 @@
+<div id="courses" class="page-section" style="display:none">
+
+    <!-- KHỐI THỐNG KÊ (OVERVIEW DASHBOARD NGANG) -->
+    <div class="grid-4" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px;">
+
+        <!-- Tổng khóa học -->
+        <div class="card stat-card" style="padding: 20px; border-radius: var(--radius-lg); display: flex; align-items: center; gap: 16px;">
+            <div style="width: 56px; height: 56px; border-radius: 12px; background: #EEF2FF; color: #4F46E5; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
+                <i class="ph ph-books"></i>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-size: 11px; text-transform: uppercase; font-weight: 600; color: var(--color-text-muted); letter-spacing: 0.5px;">Tổng khóa học</div>
+                <div id="hrStatTotalCourses" style="font-size: 24px; font-weight: 700; color: var(--color-text); line-height: 1;">0</div>
+                <div style="font-size: 12px; color: var(--color-text-muted);">Toàn bộ khóa học trong phòng</div>
+            </div>
+        </div>
+
+        <!-- Khóa đang hoạt động -->
+        <div class="card stat-card" style="padding: 20px; border-radius: var(--radius-lg); display: flex; align-items: center; gap: 16px;">
+            <div style="width: 56px; height: 56px; border-radius: 12px; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
+                <i class="ph ph-trend-up"></i>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-size: 11px; text-transform: uppercase; font-weight: 600; color: var(--color-text-muted); letter-spacing: 0.5px;">Đang hoạt động</div>
+                <div id="hrStatActiveCourses" style="font-size: 24px; font-weight: 700; color: var(--color-text); line-height: 1;">0</div>
+                <div style="font-size: 12px; color: var(--color-text-muted);">Đang được học viên tham gia</div>
+            </div>
+        </div>
+
+        <!-- Khóa bắt buộc -->
+        <div class="card stat-card" style="padding: 20px; border-radius: var(--radius-lg); display: flex; align-items: center; gap: 16px;">
+            <div style="width: 56px; height: 56px; border-radius: 12px; background: #FFFBEB; color: #D97706; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
+                <i class="ph ph-clock-countdown"></i>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-size: 11px; text-transform: uppercase; font-weight: 600; color: var(--color-text-muted); letter-spacing: 0.5px;">Bắt buộc hoàn thành</div>
+                <div id="hrStatMandatoryCourses" style="font-size: 24px; font-weight: 700; color: var(--color-text); line-height: 1;">0</div>
+                <div style="font-size: 12px; color: var(--color-text-muted);">Cần hoàn thành theo quy định</div>
+            </div>
+        </div>
+
+        <!-- Khóa mới trong tháng -->
+        <div class="card stat-card" style="padding: 20px; border-radius: var(--radius-lg); display: flex; align-items: center; gap: 16px;">
+            <div style="width: 56px; height: 56px; border-radius: 12px; background: #F5F3FF; color: #7C3AED; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
+                <i class="ph ph-sparkle"></i>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+                <div style="font-size: 11px; text-transform: uppercase; font-weight: 600; color: var(--color-text-muted); letter-spacing: 0.5px;">Mới tạo</div>
+                <div id="hrStatNewCourses" style="font-size: 24px; font-weight: 700; color: var(--color-text); line-height: 1;">0</div>
+                <div style="font-size: 12px; color: var(--color-text-muted);">Được tạo trong 30 ngày qua</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- THANH TÌM KIẾM & NÚT TẠO -->
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
+        <div class="input-wrap" style="flex: 1; min-width: 260px; max-width: 400px;">
+            <span class="input-icon" style="color: var(--color-text-muted);">
+                <i class="ph ph-magnifying-glass" style="font-size: 17px;"></i>
+            </span>
+            <input id="hrCourseSearch" type="text" class="form-input with-icon"
+                   style="border-radius: 999px; padding-left: 44px; background: #ffffff; border: 1px solid var(--border-color);"
+                   placeholder="Tìm kiếm mã, tên khóa học..."
+                   oninput="debouncedLoadHrCourses()">
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
+            <select id="hrCourseCategoryFilter" class="form-input" style="border-radius: 999px; font-size: 13px; background: #ffffff; width: auto; color: var(--color-text-muted);" onchange="loadCourses()">
+                <option value="">Tất cả danh mục</option>
+                <option value="Kỹ năng Lãnh đạo & Quản lý">Lãnh đạo & Quản lý</option>
+                <option value="Tài chính & Quy trình">Tài chính & Kế toán</option>
+                <option value="Nghiệp vụ Chuyên môn">Kỹ năng mềm</option>
+                <option value="Công nghệ thông tin">Công nghệ thông tin</option>
+            </select>
+            <select id="hrCourseStatusFilter" class="form-input" style="border-radius: 999px; font-size: 13px; background: #ffffff; width: auto; color: var(--color-text-muted);" onchange="loadCourses()">
+                <option value="">Tất cả trạng thái</option>
+                <option value="Active">Đang mở (Active)</option>
+                <option value="Published">Công bố (Published)</option>
+                <option value="Draft">Bản nháp (Draft)</option>
+                <option value="Inactive">Tạm dừng (Inactive)</option>
+            </select>
+            <select id="hrCourseLevelFilter" class="form-input" style="border-radius: 999px; font-size: 13px; background: #ffffff; width: auto; color: var(--color-text-muted);" onchange="loadCourses()">
+                <option value="">Tất cả cấp độ</option>
+                <option value="1">Level 1</option>
+                <option value="2">Level 2</option>
+                <option value="3">Level 3</option>
+            </select>
+            @if (Context.Session.GetString("DepartmentName") == "Trung tâm Đào tạo Nội bộ")
+            {
+                <button class="btn btn-secondary" style="border-radius: 999px; padding: 9px 20px; font-weight: 500;" onclick="openAssignDeptModal()">
+                    <i class="ph ph-megaphone" style="font-size: 16px;"></i>
+                    Phân khóa học cho phòng ban
+                </button>
+            }
+            else
+            {
+                <button class="btn btn-secondary" style="border-radius: 999px; padding: 9px 20px; font-weight: 500;" onclick="openAssignDeptModal()">
+                    <i class="ph ph-megaphone" style="font-size: 16px;"></i>
+                    Giao toàn phòng
+                </button>
+            }
+            <button class="btn btn-primary" style="border-radius: 999px; padding: 9px 20px; font-weight: 500;" onclick="openCreateCourseModal()">
+                <i class="ph ph-plus" style="font-size: 16px;"></i>
+                Tạo khóa học AI
+            </button>
+        </div>
+    </div>
+
+    <!-- LƯỚI KHÓA HỌC (COURSE CARD GRID) -->
+    <div id="courseListContainer" class="courses-card-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:24px; align-items:stretch;">
+        <div class="loading-overlay" style="border-radius: var(--radius-md); grid-column: 1/-1;">
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+</div>

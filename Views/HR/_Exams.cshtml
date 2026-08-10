@@ -1,0 +1,37 @@
+<div id="exams" class="page-section" style="display:none">
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-body" style="padding:14px 20px">
+                <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                    <div class="input-wrap" style="flex:1;min-width:240px;max-width:400px;">
+                        <span class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg></span>
+                        <input id="examsSearch" type="text" class="form-input with-icon" placeholder="Tìm theo tên bài thi hoặc khóa học..." oninput="renderExamsPageList()">
+                    </div>
+                    <button class="btn btn-primary" onclick="openCreateExamModal()"><i class="ph ph-plus" style="margin-right: 4px;"></i> Tạo bài thi mới</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="table-wrapper">
+                <table class="lms-table" style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr>
+                            <th style="width:40px; text-align:center;"><input type="checkbox" class="emp-checkbox" id="checkAllExams" onchange="toggleAllExams(this.checked)"></th>
+                            <th style="width:50px">ID</th>
+                            <th>Tên bài thi</th>
+                            <th>Khóa học</th>
+                            <th>Số câu hỏi</th>
+                            <th>Thời gian</th>
+                            <th>Điểm qua</th>
+                            <th>Đạt</th>
+                            <th>Không đạt</th>
+                            <th style="text-align:right">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="examsTableBody">
+                        <tr><td colspan="10"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>

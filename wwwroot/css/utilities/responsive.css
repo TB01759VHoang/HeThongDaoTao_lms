@@ -1,0 +1,185 @@
+/* =============================================================
+   LMS Design System — Responsive Breakpoints
+   ============================================================= */
+
+@media (max-width: 1200px) {
+  .student-grid,
+  .hero-grid,
+  .charts-2col,
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    border-right: 1px solid var(--border-color);
+  }
+
+  body.sidebar-open .sidebar {
+    transform: translateX(0);
+  }
+
+  /* Bỏ qua trạng thái collapsed trên mobile/tablet */
+  .sidebar.collapsed {
+    width: var(--sidebar-width) !important;
+    min-width: var(--sidebar-width) !important;
+  }
+
+  .sidebar.collapsed .sidebar-logo-text,
+  .sidebar.collapsed .nav-section-label,
+  .sidebar.collapsed .brand-sub {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    width: auto !important;
+  }
+
+  .sidebar.collapsed .nav-text {
+    display: block !important;
+  }
+
+  .sidebar.collapsed .sidebar-user,
+  .sidebar.collapsed .sidebar-logo {
+    display: flex !important;
+  }
+
+  .sidebar.collapsed .nav-item,
+  .sidebar.collapsed .nav-link {
+    justify-content: flex-start !important;
+    width: 100% !important;
+  }
+
+  .sidebar.collapsed .sidebar-brand-stack > div:first-child {
+    margin-bottom: 12px !important;
+    justify-content: space-between !important;
+  }
+
+  body:not(.sidebar-open) .sidebar {
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  body.sidebar-open .sidebar {
+    pointer-events: auto;
+    visibility: visible;
+  }
+
+  .topbar-menu-trigger {
+    display: inline-flex;
+  }
+
+  .mobile-only {
+    display: inline-flex !important;
+  }
+
+  .desktop-only {
+    display: none !important;
+  }
+
+  .main-content,
+  .student-main {
+    width: 100%;
+  }
+
+  .grid-2,
+  .student-grid,
+  .charts-2col {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid,
+  .mgr-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-shell {
+    overflow-x: hidden;
+  }
+
+  .app-topbar,
+  .hero-strip,
+  .page-header {
+    padding: 14px 16px;
+    min-height: auto;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .topbar-user {
+    display: none;
+  }
+
+  .content-area,
+  .page-shell {
+    padding: 16px;
+  }
+
+  .stats-grid,
+  .mgr-kpi-grid,
+  .profile-stats-strip,
+  .hero-grid,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .course-grid,
+  .courses-grid,
+  .emp-cards-grid,
+  .event-grid,
+  .survey-grid,
+  .notif-grid,
+  .badge-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .toast {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+
+  .actions,
+  .card-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sidebar {
+    width: min(82vw, 300px);
+    min-width: min(82vw, 300px);
+  }
+
+  .sidebar-footer,
+  .sidebar-user .user-meta {
+    display: none;
+  }
+
+  .nav-section-label {
+    padding-top: 10px;
+  }
+
+  .calendar-grid {
+    overflow-x: auto;
+  }
+
+  .calendar-cell {
+    min-width: 130px;
+  }
+
+  .question-text {
+    font-size: 16px;
+  }
+}

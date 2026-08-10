@@ -1,0 +1,104 @@
+/* =============================================================
+   LMS Design System — Forms & Inputs
+   Bo pill, viền xám nhạt, focus màu primary
+   ============================================================= */
+
+.filter-bar,
+.emp-search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* ── Inputs ── */
+.form-input,
+.field,
+.textarea,
+.form-select,
+.emp-search-input {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--fs-body);
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.form-input::placeholder,
+.textarea::placeholder,
+.field::placeholder,
+.emp-search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.form-input.with-icon,
+.emp-search-input {
+  padding-left: 40px;
+}
+
+.textarea {
+  min-height: 110px;
+  resize: vertical;
+  border-radius: var(--radius-md);
+}
+
+.form-input:focus,
+.field:focus,
+.textarea:focus,
+.form-select:focus,
+.emp-search-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+/* ── Form layout ── */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.form-label, label {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+  text-transform: var(--tt-label);
+  letter-spacing: var(--ls-label);
+  color: var(--color-text-secondary);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+/* ── Search input (pill) ── */
+.search-pill {
+  border-radius: var(--radius-pill);
+  padding-left: 40px;
+}

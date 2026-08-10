@@ -1,0 +1,1238 @@
+<!-- ====== Job Title Modal ====== -->
+
+<div class="modal-backdrop" id="jobTitleModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title" id="jobTitleModalTitle"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg> Thêm Chức Danh</div><button class="modal-close" onclick="closeModal('jobTitleModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="jobTitleModalId">
+            <div class="form-group"><label>Tên Chức Danh *</label><input id="jobTitleModalName" type="text" class="form-input" placeholder="VD: Nhân viên kinh doanh, Trưởng phòng..."></div>
+            <div class="form-group">
+                <label>Cấp Bậc (Grade Level)</label>
+                <input id="jobTitleModalGrade" type="number" class="form-input" placeholder="VD: 1, 2, 3...">
+                <div style="font-size:11px;color:#94a3b8;margin-top:4px">Số càng cao = cấp bậc càng cao.</div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitJobTitle()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Create User Modal -->
+<div class="modal-backdrop" id="createUserModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg> Tạo tài khoản</div><button class="modal-close" onclick="closeModal('createUserModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group"><label>Tên đăng nhập</label><input id="newUsername" type="text" class="form-input" readonly placeholder="Tự động tạo theo Họ tên & Mã NV" style="background-color: #f1f5f9; cursor: not-allowed; opacity: 0.8;"></div>
+                <div class="form-group"><label>Mật khẩu</label><input id="newPassword" type="password" class="form-input" value="123456"></div>
+                <div class="form-group"><label>Họ và tên</label><input id="newFullName" type="text" class="form-input" oninput="onNewFullNameInput()"></div>
+                <div class="form-group"><label>Mã nhân viên</label><input id="newEmployeeCode" class="form-input" placeholder="VD: NV1001" oninput="onNewEmployeeCodeInput()"></div>
+                <div class="form-group"><label>Email</label><input id="newEmail" type="email" class="form-input" readonly placeholder="Tự động tạo theo Họ tên & Mã NV" style="background-color: #f1f5f9; cursor: not-allowed; opacity: 0.8;"></div>
+                <div class="form-group"><label>Phòng ban</label><select id="newDepartment" class="form-input" onchange="onNewDepartmentChange()"></select></div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitCreateUser()"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></svg> Tạo</button></div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-backdrop" id="editUserModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"/></svg> Sửa tài khoản</div><button class="modal-close" onclick="closeModal('editUserModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="editUserId">
+            <div class="form-grid">
+                <div class="form-group"><label>Họ và tên</label><input id="editFullName" type="text" class="form-input"></div>
+                <div class="form-group"><label>Phòng ban</label><select id="editDepartment" class="form-input"></select></div>
+                <div class="form-group"><label>Trạng thái</label>
+                    <select id="editStatus" class="form-input">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Mật khẩu mới (Nếu đổi)</label><input id="editPassword" type="password" class="form-input"></div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitEditUser()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="userRoleModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Phân quyền người dùng</div><button class="modal-close" onclick="closeModal('userRoleModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="userRoleUserId">
+            <div class="form-group"><label>Nhân viên</label><input id="userRoleUserName" class="form-input" disabled></div>
+            <div class="form-group"><label>Roles</label><select id="userRoleSelect" class="form-input" multiple="multiple" style="height: 160px; padding: 4px;"></select></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitUserRoles()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Course Modal -->
+<div class="modal-backdrop" id="courseModal">
+    <div class="modal-box" style="max-width:650px; border-radius: 24px;">
+        <div class="modal-header">
+            <div class="modal-title" id="courseModalTitle" style="font-weight: 700;">Thêm Khóa Học Mới</div>
+            <button class="modal-close" onclick="closeModal('courseModal')"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body" style="padding: 0;">
+            <!-- TABS NAVIGATION -->
+            <div style="display: flex; gap: 16px; border-bottom: 1px solid var(--border-color); padding: 0 24px;">
+                <button type="button" class="course-tab active" id="cTabBtn1" onclick="switchCourseTab(1)" style="background: none; border: none; border-bottom: 2px solid var(--color-primary); color: var(--color-primary); font-weight: 600; padding: 12px 4px; cursor: pointer;">Khởi tạo & Cơ bản</button>
+                <button type="button" class="course-tab" id="cTabBtn2" onclick="switchCourseTab(2)" style="background: none; border: none; border-bottom: 2px solid transparent; color: var(--color-text-secondary); font-weight: 500; padding: 12px 4px; cursor: pointer;">Cài đặt nâng cao</button>
+            </div>
+
+            <div style="padding: 24px; padding-top: 16px;">
+                <!-- TAB 1: Cơ bản -->
+                <div id="courseTab1">
+                    <div style="margin-bottom: 20px; padding: 16px; background: rgba(139,92,246,0.03); border: 1px solid rgba(139,92,246,0.2); border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+                        <label class="form-label" style="color: #7c3aed; font-weight: 600;"><i class="ph ph-magic-wand"></i> Tạo tự động bằng AI (Prompt)</label>
+                        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                            <input type="text" id="aiPrompt" class="form-input" style="border-radius: 8px;" placeholder="VD: Kỹ năng Telesale...">
+                            <button type="button" class="btn btn-primary" style="background: linear-gradient(135deg, #8b5cf6, #6366f1); border:none; border-radius: 8px;" onclick="generateWithAI()" id="btnGenerateAI">🚀 Tạo</button>
+                        </div>
+                        <hr style="border: 0; border-top: 1px solid rgba(139,92,246,0.15); margin: 12px 0;">
+                        <label class="form-label" style="color: #7c3aed; font-weight: 600;"><i class="ph ph-file-doc"></i> Tạo tự động từ file Word (.docx)</label>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <input type="file" id="aiCourseWordFile" accept=".docx" class="form-input" style="padding: 4px; background: #fff; border-radius: 8px;">
+                            <button type="button" class="btn btn-info" style="white-space: nowrap; background: #2563eb; color: #fff; border: none; border-radius: 8px;" onclick="importCourseFromWordAI()" id="btnImportWordAI">🤖 Nhập AI</button>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" id="courseModalId">
+                    <div class="grid-2">
+                        <div class="form-group"><label>Mã khóa học *</label><input id="courseModalCodeInput" type="text" class="form-input" style="border-radius: 8px;" placeholder="VD: IT201"></div>
+                        <div class="form-group"><label>Level</label><select id="courseModalLevel" class="form-input" style="border-radius: 8px;"><option value="">-- Chọn level --</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select></div>
+                    </div>
+                    <div class="form-group"><label>Tên khóa học *</label><input id="courseModalTitleInput" type="text" class="form-input" style="border-radius: 8px;"></div>
+                    <div class="form-group">
+                        <label>Ảnh đại diện khóa học (Thumbnail)</label>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <input id="courseModalThumbnailInput" type="text" class="form-input" style="border-radius: 8px;" placeholder="Dán URL ảnh hoặc chọn file tải lên..." onchange="previewCourseThumbnail(this.value)">
+                            <label class="btn btn-secondary" style="margin:0; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; font-weight:600; border-radius: 8px;">
+                                📁 Chọn file
+                                <input type="file" id="courseThumbnailFileInput" accept="image/*" style="display:none" onchange="uploadCourseThumbnailFile(this)">
+                            </label>
+                        </div>
+                        <div id="courseThumbnailPreview" style="margin-top:8px; display:none;">
+                            <img id="courseThumbnailPreviewImg" src="" alt="Thumbnail Preview" style="max-height: 100px; border-radius: 8px; border: 1px solid #e5e7eb; object-fit: cover;" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Nâng cao -->
+                <div id="courseTab2" style="display: none;">
+                    <div class="form-group"><label>Mô tả chi tiết</label><textarea id="courseModalDesc" class="form-input" style="border-radius: 8px;" rows="4"></textarea></div>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Ngày bắt đầu</label><input id="courseModalStartDate" type="date" class="form-input" style="border-radius: 8px;"></div>
+                        <div class="form-group"><label>Ngày kết thúc</label><input id="courseModalEndDate" type="date" class="form-input" style="border-radius: 8px;"></div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Danh mục</label><select id="courseModalCategory" class="form-input" style="border-radius: 8px;"></select></div>
+                        <div class="form-group"><label>Trạng thái</label>
+                            <select id="courseModalStatus" class="form-input" style="border-radius: 8px;">
+                                <option value="Active">Active</option>
+                                <option value="Draft">Draft</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Phòng ban phối hợp (Giữ Ctrl để chọn nhiều)</label>
+                        <select id="courseModalTargetDept" class="form-input" multiple="multiple" style="height: 120px; padding: 8px; border-radius: 8px;">
+                            <!-- Options populated via JS -->
+                        </select>
+                    </div>
+                    <div class="form-group" style="display:flex;align-items:center;gap:10px; margin-top: 10px;">
+                        <input type="checkbox" id="courseModalMandatory" style="width:18px;height:18px; border-radius: 4px; accent-color: var(--color-primary);">
+                        <label for="courseModalMandatory" style="margin:0;cursor:pointer; font-weight: 500;">Bắt buộc đối với phòng ban trên</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer" style="padding: 16px 24px; border-top: 1px solid var(--border-color);">
+            <button class="btn btn-secondary" style="border-radius: 999px; font-weight: 600;" onclick="closeModal('courseModal')">Hủy bỏ</button>
+            <button class="btn btn-primary" style="border-radius: 999px; font-weight: 600;" onclick="submitCourse()">
+                <i class="ph ph-floppy-disk" style="font-size: 16px;"></i> Lưu Khóa Học
+            </button>
+        </div>
+    </div>
+</div>
+<script>
+    function switchCourseTab(tab) {
+        document.getElementById('courseTab1').style.display = tab === 1 ? 'block' : 'none';
+        document.getElementById('courseTab2').style.display = tab === 2 ? 'block' : 'none';
+        
+        document.getElementById('cTabBtn1').style.borderBottom = tab === 1 ? '2px solid var(--color-primary)' : '2px solid transparent';
+        document.getElementById('cTabBtn1').style.color = tab === 1 ? 'var(--color-primary)' : 'var(--color-text-secondary)';
+        document.getElementById('cTabBtn1').style.fontWeight = tab === 1 ? '600' : '500';
+
+        document.getElementById('cTabBtn2').style.borderBottom = tab === 2 ? '2px solid var(--color-primary)' : '2px solid transparent';
+        document.getElementById('cTabBtn2').style.color = tab === 2 ? 'var(--color-primary)' : 'var(--color-text-secondary)';
+        document.getElementById('cTabBtn2').style.fontWeight = tab === 2 ? '600' : '500';
+    }
+</script>
+
+
+<div class="modal-backdrop" id="deptModal">
+    <div class="modal-box" style="max-width: 400px">
+        <div class="modal-header"><div class="modal-title" id="deptModalTitle">Tạo phòng ban</div><button class="modal-close" onclick="closeModal('deptModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="deptModalId">
+            <div class="form-group"><label>Tên phòng ban *</label><input id="deptModalName" type="text" class="form-input" placeholder="VD: Phòng Hành chính Nhân sự..."></div>
+            <div class="form-group"><label>Phòng ban cha (Tùy chọn)</label><select id="deptModalParentId" class="form-input"><option value="">-- Cấp cao nhất --</option></select></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitDepartment()" style="width: 100%; justify-content: center;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu thông tin</button></div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="departmentDetailModal">
+    <div class="modal-box" style="max-width:980px;max-height:88vh;display:flex;flex-direction:column;">
+        <div class="modal-header">
+            <div class="modal-title" id="departmentDetailTitle">Chi tiết phòng ban</div>
+            <button class="modal-close" onclick="closeModal('departmentDetailModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
+        </div>
+        <div class="modal-body" style="overflow:auto">
+            <input type="hidden" id="departmentDetailId">
+            <div class="grid-2" style="margin-bottom:16px">
+                <div class="form-group">
+                    <label>Chọn trưởng phòng</label>
+                    <select id="departmentManagerSelect" class="form-input"></select>
+                </div>
+                <div class="form-group" style="display:flex;align-items:flex-end">
+                    <button class="btn btn-primary" onclick="assignDepartmentManager()">Lưu trưởng phòng</button>
+                </div>
+            </div>
+            <div class="card" style="box-shadow:none;border:1px solid #e2e8f0">
+                <div class="table-wrapper">
+                    <table class="lms-table">
+                        <thead>
+                            <tr>
+                                <th>Mã NV</th>
+                                <th>Họ tên</th>
+                                <th>Tài khoản</th>
+                                <th>Email</th>
+                                <th>Chức danh</th>
+                                <th>Trạng thái</th>
+                                <th>Vai trò</th>
+                            </tr>
+                        </thead>
+                        <tbody id="departmentEmployeesTable">
+                            <tr><td colspan="7"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Course Content Modal (Advanced Builder) -->
+<div class="modal-backdrop" id="courseContentModal">
+    <div class="modal-box" style="max-width:1440px; width:98vw; height:95vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title" id="contentModalTitle">Xây dựng nội dung khóa học</div>
+                <div style="font-size:12px; color: #64748b; margin-top:4px;">Kéo thả các mục từ Kho tài liệu vào Cấu trúc khóa học bên phải</div>
+            </div>
+            <div style="display:flex; gap:15px; align-items:center;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:12px; font-weight:600;">Lọc Mã môn:</span>
+                    <input id="builderCourseCodeFilter" type="text" class="form-input" style="width:140px; height:32px; padding:2px 8px; font-size:12px;" placeholder="Ví dụ: ITSEC101..." oninput="loadBuilderLibrary()">
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:12px; font-weight:600;">Lọc Level:</span>
+                    <select id="builderLevelFilter" class="form-input" style="width:120px; height:32px; padding:2px 8px;" onchange="loadBuilderLibrary()">
+                        <option value="">Tất cả</option>
+                        <option value="1">Level 1</option>
+                        <option value="2">Level 2</option>
+                        <option value="3">Level 3</option>
+                    </select>
+                </div>
+                <button class="modal-close" onclick="closeModal('courseContentModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
+            </div>
+        </div>
+        <div class="modal-body" style="flex:1; display:flex; padding:0; background:#f1f5f9; overflow:hidden;">
+            <input type="hidden" id="contentCourseId">
+
+            <!-- LEFT: Library Boards (Drag Source) -->
+            <div style="width:400px; display:flex; flex-direction:column; background:#fff; border-right:2px solid #e2e8f0; height:100%;">
+                <div style="padding:12px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:700; color:#1e293b; font-size:13px; text-transform:uppercase; letter-spacing:0.05em;">Kho tài liệu hệ thống</span>
+                </div>
+
+                <div style="flex:1; display:grid; grid-template-rows: 1fr 1fr 1fr; gap:2px; background:#e2e8f0; overflow:hidden;">
+                    <!-- Board 1: Modules -->
+                    <div style="background:#fff; display:flex; flex-direction:column; overflow:hidden;">
+                        <div style="padding:8px 12px; background:#eff6ff; color:#1d4ed8; font-weight:600; font-size:12px; display:flex; justify-content:space-between;">
+                            <span>Kho chương</span>
+                        </div>
+                        <div style="flex:1; overflow-y:auto; padding:8px;" id="libModulesList"></div>
+                    </div>
+
+                    <!-- Board 2: Lessons -->
+                    <div style="background:#fff; display:flex; flex-direction:column; overflow:hidden;">
+                        <div style="padding:8px 12px; background:#f0fdf4; color:#15803d; font-weight:600; font-size:12px;">
+                            <span>Kho bài học</span>
+                        </div>
+                        <div style="flex:1; overflow-y:auto; padding:8px;" id="libLessonsList"></div>
+                    </div>
+
+                    <!-- Board 3: Quizzes -->
+                    <div style="background:#fff; display:flex; flex-direction:column; overflow:hidden;">
+                        <div style="padding:8px 12px; background:#fff7ed; color:#c2410c; font-weight:600; font-size:12px;">
+                            <span>Kho quiz</span>
+                        </div>
+                        <div style="flex:1; overflow-y:auto; padding:8px;" id="libExamsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Course Structure (Drop Zone) -->
+            <div style="flex:1; display:flex; flex-direction:column; height:100%; position:relative;">
+                <div style="padding:12px 20px; background:#fff; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:700; color:#1e293b; font-size:14px;">Cấu trúc khóa học hiện tại</span>
+                </div>
+
+                <div style="flex:1; overflow-y:auto; padding:30px; background:#f1f5f9;" id="builderDropZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleMainDrop(event)">
+                    <div id="builderStructureList"></div>
+
+                    <div id="builderEmptyMessage" style="text-align:center; padding:60px; border:3px dashed #cbd5e1; border-radius:12px; color:#94a3b8; margin-top:20px;">
+                        <div style="font-size:40px; margin-bottom:15px;">📥</div>
+                        <div style="font-weight:600; font-size:16px;">Khóa học này chưa có nội dung</div>
+                        <div style="font-size:13px;">Hãy kéo Chương, Bài học hoặc Quiz từ thư viện bên trái vào đây</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Exam Builder Modal (Drag and Drop Questions) -->
+<div class="modal-backdrop" id="examBuilderModal">
+    <div class="modal-box" style="max-width:1440px; width:98vw; height:95vh; display:flex; flex-direction:column; overflow:hidden;">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title" id="examBuilderTitle">Xây dựng cấu trúc bài thi</div>
+                <div style="font-size:12px; color: #64748b; margin-top:4px;">Kéo thả câu hỏi từ Ngân hàng câu hỏi bên trái vào Bài thi bên phải</div>
+            </div>
+            <button class="modal-close" onclick="closeModal('examBuilderModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
+        </div>
+        <div class="modal-body" style="flex:1; display:flex; padding:0; background:#f1f5f9; overflow:hidden;">
+            <input type="hidden" id="builderExamId">
+
+            <!-- LEFT: Questions Pool (Drag Source) -->
+            <div style="width:450px; display:flex; flex-direction:column; background:#fff; border-right:2px solid #e2e8f0; height:100%;">
+                <div style="padding:12px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:8px;">
+                    <div style="font-weight:700; color:#1e293b; font-size:13px; text-transform:uppercase; letter-spacing:0.05em;">Ngân hàng câu hỏi</div>
+                    <div class="input-wrap" style="width:100%">
+                        <span class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg></span>
+                        <input id="examBuilderPoolSearch" type="text" class="form-input with-icon" style="height:32px; font-size:12px;" placeholder="Tìm câu hỏi..." oninput="renderExamBuilderPool()">
+                    </div>
+                </div>
+
+                <div style="flex:1; display:grid; grid-template-rows: 1fr 1fr 1fr; gap:2px; background:#e2e8f0; overflow:hidden;">
+                    <!-- Trắc nghiệm -->
+                    <div style="background:#fff; display:flex; flex-direction:column; overflow:hidden;">
+                        <div style="padding:8px 12px; background:#eff6ff; color:#1d4ed8; font-weight:600; font-size:12px;">
+                            <span>Trắc nghiệm (Multiple Choice)</span>
+                        </div>
+                        <div style="flex:1; overflow-y:auto; padding:8px;" id="builderPoolMCList"></div>
+                    </div>
+
+                    <!-- Tự luận -->
+                    <div style="background:#fff; display:flex; flex-direction:column; overflow:hidden;">
+                        <div style="padding:8px 12px; background:#f5f3ff; color:#7c3aed; font-weight:600; font-size:12px;">
+                            <span>Tự luận (Essay)</span>
+                        </div>
+                        <div style="flex:1; overflow-y:auto; padding:8px;" id="builderPoolEssayList"></div>
+                    </div>
+
+                    <!-- Điền từ -->
+                    <div style="background:#fff; display:flex; flex-direction:column; overflow:hidden;">
+                        <div style="padding:8px 12px; background:#fff7ed; color:#c2410c; font-weight:600; font-size:12px;">
+                            <span>Điền từ (Fill in the blank)</span>
+                        </div>
+                        <div style="flex:1; overflow-y:auto; padding:8px;" id="builderPoolFITBList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Exam Structure (Drop Zone) -->
+            <div style="flex:1; display:flex; flex-direction:column; height:100%; position:relative;">
+                <div style="padding:12px 20px; background:#fff; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:700; color:#1e293b; font-size:14px;">Câu hỏi trong bài thi hiện tại</span>
+                    <button class="btn btn-primary btn-sm" onclick="saveExamStructureClick()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu cấu trúc</button>
+                </div>
+
+                <div style="flex:1; overflow-y:auto; padding:30px; background:#f1f5f9;" id="examDropZone" ondragover="handleExamDragOver(event)" ondragleave="handleExamDragLeave(event)" ondrop="handleExamDrop(event)">
+                    <div id="examBuilderStructureList" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+                    <div id="examBuilderEmptyMessage" style="text-align:center; padding:60px; border:3px dashed #cbd5e1; border-radius:12px; color:#94a3b8; margin-top:20px;">
+                        <span style="font-size:48px;">📝</span>
+                        <h4 style="margin-top:12px; color:#64748b;">Chưa có câu hỏi nào trong đề thi này</h4>
+                        <p style="font-size:13px; color:#94a3b8; margin-top:4px;">Kéo thả câu hỏi từ ngân hàng bên trái hoặc nhấp dấu ➕ để đưa vào đề thi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Exam Participants Stats Modal -->
+<div class="modal-backdrop" id="examParticipantsModal">
+    <div class="modal-box" style="max-width:800px; width:90vw;">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title" id="participantsModalTitle">Chi tiết tình hình làm bài thi</div>
+                <div style="font-size:12px; color: #64748b; margin-top:4px;">Danh sách nhân viên và trạng thái kết quả bài thi</div>
+            </div>
+            <button class="modal-close" onclick="closeModal('examParticipantsModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
+        </div>
+        <div class="modal-body" style="max-height: 60vh; overflow-y: auto; padding: 20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap: 12px; flex-wrap: wrap;">
+                <div class="input-wrap" style="flex:1; min-width:200px;">
+                    <span class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg></span>
+                    <input id="participantsSearch" type="text" class="form-input with-icon" placeholder="Tìm tên nhân viên..." oninput="renderParticipantsList()">
+                </div>
+                <select id="participantsStatusFilter" class="form-input" style="width:160px;" onchange="renderParticipantsList()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="Đạt">Đạt</option>
+                    <option value="Không đạt">Không đạt</option>
+                    <option value="Chưa làm">Chưa làm</option>
+                    <option value="Đang làm">Đang làm</option>
+                </select>
+            </div>
+            <table class="table" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Mã NV</th>
+                        <th>Họ tên</th>
+                        <th>Phòng ban</th>
+                        <th>Điểm</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày nộp</th>
+                    </tr>
+                </thead>
+                <tbody id="participantsTableBody">
+                    <!-- Loaded dynamically -->
+                </tbody>
+            </table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('examParticipantsModal')">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<!-- Question Pool Edit Modal -->
+<div class="modal-backdrop" id="questionPoolEditModal">
+    <div class="modal-box" style="max-width:640px; width:90vw;">
+        <div class="modal-header">
+            <div class="modal-title" id="questionEditModalTitle">Tạo câu hỏi mới</div>
+            <button class="modal-close" onclick="closeModal('questionPoolEditModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editQuestionId">
+            <div class="form-group">
+                <label>Loại câu hỏi</label>
+                <select id="editQuestionTypeInput" class="form-input" onchange="toggleQuestionOptionsEditor()">
+                    <option value="MultipleChoice">☑️ Trắc nghiệm (Multiple Choice)</option>
+                    <option value="Essay">✍️ Tự luận (Essay)</option>
+                    <option value="FillInTheBlank">✏️ Điền từ (Fill in the blank)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nội dung câu hỏi</label>
+                <textarea id="editQuestionTextInput" class="form-input" rows="4" placeholder="Nhập câu hỏi..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Độ khó</label>
+                <select id="editQuestionDifficultyInput" class="form-input">
+                    <option value="Easy">Easy</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Hard">Hard</option>
+                </select>
+            </div>
+
+            <!-- Options Editor for MC & FITB -->
+            <div id="questionOptionsEditorArea">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <label style="font-weight:700; margin:0;" id="questionOptionsLabel">Lựa chọn trả lời</label>
+                    <button class="btn btn-secondary btn-sm" onclick="addQuestionOptionEditorRow()"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg> Thêm đáp án</button>
+                </div>
+                <div id="questionOptionsEditorRows" style="display:flex; flex-direction:column; gap:8px;">
+                    <!-- Option rows will be dynamically loaded here -->
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('questionPoolEditModal')">Hủy</button>
+            <button class="btn btn-primary" onclick="submitQuestionPoolSave()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu câu hỏi</button>
+        </div>
+    </div>
+</div>
+
+<!-- Add Module Modal -->
+<div class="modal-backdrop" style="z-index:1220" id="moduleModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Thêm Chương Mới</div><button class="modal-close" onclick="closeModal('moduleModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <div style="margin-bottom: 20px; padding: 16px; background: rgba(99,102,241,0.03); border: 1px solid rgba(99,102,241,0.2); border-radius: 8px;">
+                <label class="form-label" style="color: #6366f1;">💡 Gợi ý chương từ AI</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="aiModulePrompt" class="form-input" placeholder="VD: Chương về bảo mật thông tin...">
+                    <button class="btn btn-primary" style="background: linear-gradient(135deg, #6366f1, #4f46e5); border:none;" onclick="generateModuleWithAI('module')" id="btnGenerateModuleAI">Gợi ý</button>
+                </div>
+                <div id="aiModuleStatus" style="font-size:11px; margin-top:6px; color:#64748b"></div>
+            </div>
+            <div class="form-group"><label>Tên chương *</label><input id="moduleTitleInput" type="text" class="form-input"></div>
+            <div class="form-group"><label>Level</label><select id="moduleLevelInput" class="form-input"><option value="">-- Chọn level --</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitModule()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Add Lesson Modal -->
+<div class="modal-backdrop" style="z-index:1240" id="lessonModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Thêm Bài Học</div><button class="modal-close" onclick="closeModal('lessonModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="lessonModuleId">
+            <div class="form-group"><label>Tên bài học *</label><input id="lessonTitleInput" type="text" class="form-input"></div>
+            <div class="form-group"><label>Level</label><select id="lessonLevelInput" class="form-input"><option value="">-- Chọn level --</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select></div>
+            
+            <input type="hidden" id="lessonTypeInput" value="Video">
+            
+            <!-- Source Selection Tabs -->
+            <div style="display: flex; gap: 4px; margin-bottom: 20px; background: rgba(15,23,42,0.05); padding: 4px; border-radius: 8px;">
+                <button type="button" class="btn btn-sm lesson-source-tab active" data-source="video" onclick="switchLessonSource('video', 'lesson')" style="flex: 1; border:none; border-radius: 6px; padding: 8px;">🎥 Video bài học</button>
+                <button type="button" class="btn btn-sm lesson-source-tab" data-source="ai" onclick="switchLessonSource('ai', 'lesson')" style="flex: 1; border:none; border-radius: 6px; background:transparent; color:#64748b; padding: 8px;">✨ AI / Văn bản</button>
+            </div>
+
+            <div id="lessonSourceVideo" class="lesson-source-section">
+                <div class="form-group">
+                    <label>Tải Video bài học (.mp4, .mov...) *</label>
+                    <input id="lessonVideoFileInput" type="file" class="form-input" style="padding:10px" accept="video/*">
+                    <div style="margin:8px 0; text-align:center; color:#94a3b8; font-size:12px;">hoặc</div>
+                    <input id="lessonVideoLinkInput" type="text" class="form-input" placeholder="Dán link video Youtube / MP4 trực tiếp">
+                </div>
+            </div>
+            <div id="lessonSourceLink" class="lesson-source-section" style="display:none">
+                <!-- Hidden but kept for JS compatibility if needed -->
+            </div>
+            
+            <div style="margin-top:20px; padding-top:20px; border-top:1px solid #e2e8f0;">
+                <label style="font-weight:600; font-size:13px; color:#475569; display:block; margin-bottom:12px;">📁 Tài liệu & Link bổ sung (hiển thị phần dưới)</label>
+                <div class="grid-2">
+                    <div class="form-group"><label style="font-size:12px;">Tải file đính kèm</label><input id="lessonDocFileInput" type="file" class="form-input" style="padding:6px; font-size:12px;"></div>
+                    <div class="form-group"><label style="font-size:12px;">Hoặc dán Link tài liệu</label><input id="lessonExternalDocLinkInput" type="text" class="form-input" placeholder="Google Drive, PDF..." style="font-size:12px;"></div>
+                </div>
+            </div>
+            <div id="lessonSourceDocument" class="lesson-source-section" style="display:none"></div>
+
+            <div id="lessonSourceAI" class="lesson-source-section" style="display:none">
+                <div style="margin-bottom: 15px; padding: 12px; background: rgba(16,185,129,0.03); border: 1px solid rgba(16,185,129,0.2); border-radius: 8px;">
+                    <label class="form-label" style="color: #10b981; font-size:12px;">💡 Soạn bài học bằng AI</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="aiLessonPrompt" class="form-input" style="height: 38px;" placeholder="Nhập chủ đề cần soạn...">
+                        <button type="button" class="btn btn-primary" style="background: #10b981; border:none; height: 38px; white-space:nowrap" onclick="generateLessonWithAI('lesson')" id="btnGenerateLessonAI">Soạn thảo</button>
+                    </div>
+                    <div id="aiLessonStatus" style="font-size:11px; margin-top:6px; color:#64748b"></div>
+                </div>
+                <div class="form-group">
+                    <label>Nội dung bài học (HTML/Text)</label>
+                    <textarea id="lessonBodyInput" class="form-input" rows="6" placeholder="Nội dung sẽ được AI soạn thảo hoặc bạn tự nhập..."></textarea>
+                </div>
+            </div>
+
+            <input type="hidden" id="lessonLinkInput">
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitLesson()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Add Exam Modal -->
+<div class="modal-backdrop" style="z-index:1260" id="examModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Tạo Bài Kiểm Tra</div><button class="modal-close" onclick="closeModal('examModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <!-- ── AI Quiz Generator Block ── -->
+            <div style="margin-bottom:20px; padding:16px; background:#FFF9F0; border:1px solid #FFD8A8; border-radius:12px;">
+                <label class="form-label" style="font-size:12px; font-weight:700; color:#d97706; text-transform:none; letter-spacing:0; display:block; margin-bottom:10px;">💡 Tạo Quiz tự động bằng AI</label>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="aiExamPrompt" class="form-input" placeholder="Nhập chủ đề (VD: 10 câu về an toàn...)">
+                        <button class="btn btn-primary" style="background:linear-gradient(135deg,#f59e0b,#f97316); border:none; white-space:nowrap;" onclick="generateQuizWithAI('exam')" id="btnGenerateExamAI">Tạo từ Text</button>
+                    </div>
+                    <div style="border-top:1px solid #fed7aa; padding-top:10px; margin-top:2px; display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <!-- Hidden native file input — BẢO TOÀN logic, chỉ ẩn UI -->
+                            <input type="file" id="examFileAI" style="display:none;">
+                            <label for="examFileAI" class="btn btn-secondary btn-sm" style="cursor:pointer; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; white-space:nowrap; margin:0;">📎 Tải tệp lên</label>
+                            <span id="examFileAIName" style="font-size:12px; color:#64748b; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Chưa chọn tệp</span>
+                            <button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="generateQuizFromFile('exam')" id="btnGenerateExamFromFile">🚀 Tạo từ File</button>
+                        </div>
+                        <div style="font-size:11px; color:#92400e; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <span style="opacity:.7;">📥 File mẫu:</span>
+                            <a href="/uploads/TracNghiem_Mau.xlsx" download style="color:#64748b; text-decoration:underline; text-underline-offset:2px; font-size:11px;">Excel mẫu</a>
+                            <a href="/uploads/TracNghiem_Mau.docx" download style="color:#64748b; text-decoration:underline; text-underline-offset:2px; font-size:11px;">Word mẫu</a>
+                        </div>
+                    </div>
+                </div>
+                <div id="aiExamStatus" style="font-size:11px; margin-top:6px; color:#64748b"></div>
+            </div>
+            <!-- ── Form Fields ── -->
+            <div class="form-group">
+                <label style="font-size:12px; font-weight:600; color:#475467;">Tên bài thi *</label>
+                <input id="examTitleInput" type="text" class="form-input" style="border-radius:8px;">
+            </div>
+            <div class="form-group">
+                <label style="font-size:12px; font-weight:600; color:#475467;">Level</label>
+                <select id="examLevelInput" class="form-input" style="border-radius:8px; padding:7px 12px;">
+                    <option value="">Chọn level</option>
+                    <option value="1">Level 1</option>
+                    <option value="2">Level 2</option>
+                    <option value="3">Level 3</option>
+                </select>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Thời gian (Phút)</label>
+                    <input id="examDurationInput" type="number" class="form-input" value="30" min="1" style="border-radius:8px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Điểm đỗ</label>
+                    <input id="examPassScoreInput" type="number" class="form-input" value="50" min="0" max="100" style="border-radius:8px;">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Số lần làm tối đa</label>
+                    <input id="examMaxAttemptsInput" type="number" class="form-input" placeholder="Không giới hạn" min="1" style="border-radius:8px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Phòng ban thực hiện</label>
+                    <select id="examTargetDeptInput" class="form-input" style="border-radius:8px; padding:7px 12px;"><option value="">Tất cả phòng ban</option></select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Thời gian bắt đầu</label>
+                    <input id="scheduleStartTime" type="datetime-local" class="form-input" style="border-radius:8px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Thời gian kết thúc</label>
+                    <input id="scheduleEndTime" type="datetime-local" class="form-input" style="border-radius:8px;">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="submitExam()" style="border-radius:999px; padding:9px 28px; font-size:13px; font-weight:600;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg>
+                Lưu
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Add Question Modal -->
+<div class="modal-backdrop" style="z-index:1280" id="questionModal">
+    <div class="modal-box" style="max-width:600px">
+        <div class="modal-header"><div class="modal-title">Thêm Câu Hỏi Mới</div><button class="modal-close" onclick="closeModal('questionModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="questionExamId">
+            <div style="margin-bottom: 12px; padding: 12px; background: rgba(99,102,241,0.03); border: 1px solid rgba(99,102,241,0.2); border-radius: 8px; display: flex; gap: 8px; align-items: center;">
+                <input type="text" id="aiQuestionContext" class="form-input" style="flex: 1; margin: 0" placeholder="Chủ đề câu hỏi (Ví dụ: Bảo mật mật khẩu)...">
+                <button class="btn btn-primary" style="background: linear-gradient(135deg, #6366f1, #4f46e5); border:none; white-space: nowrap;" onclick="suggestQuestionWithAI()" id="btnSuggestQuestionAI">💡 AI Gợi Ý</button>
+            </div>
+            <div class="form-group"><label>Nội dung câu hỏi *</label><textarea id="qTextInput" class="form-input" rows="2"></textarea></div>
+            <div class="form-group"><label>Điểm</label><input id="qPointsInput" type="number" class="form-input" value="10"></div>
+            <div class="form-group"><label>Các đáp án (Chọn 1 đáp án đúng)</label>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px">
+                    <input type="radio" name="qCorrectOption" value="1" checked>
+                    <input type="text" id="qOpt1" class="form-input" placeholder="Đáp án A">
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px">
+                    <input type="radio" name="qCorrectOption" value="2">
+                    <input type="text" id="qOpt2" class="form-input" placeholder="Đáp án B">
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px">
+                    <input type="radio" name="qCorrectOption" value="3">
+                    <input type="text" id="qOpt3" class="form-input" placeholder="Đáp án C">
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px">
+                    <input type="radio" name="qCorrectOption" value="4">
+                    <input type="text" id="qOpt4" class="form-input" placeholder="Đáp án D">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitQuestion()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu Câu Hỏi</button></div>
+    </div>
+</div>
+
+<!-- Category Modal -->
+<div class="modal-backdrop" id="categoryModal">
+    <style>
+        .dept-pill {
+            padding: 6px 12px;
+            background: var(--color-surface-soft, #f1f5f9);
+            border: 1px solid var(--border-color, #e2e8f0);
+            border-radius: 999px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--color-text-secondary, #64748b);
+        }
+        .dept-pill:hover {
+            background: #e2e8f0;
+        }
+        .dept-pill.active {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #7dd3fc;
+            font-weight: 600;
+        }
+        
+        .custom-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 999px;
+        }
+    </style>
+    <div class="modal-box" style="max-width: 800px;">
+        <div class="modal-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 16px;">
+            <div class="modal-title" id="categoryModalTitle" style="font-size: 20px; font-weight: 600;">Cập nhật danh mục</div>
+            <button class="modal-close" onclick="closeModal('categoryModal')"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-body" style="padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            <input type="hidden" id="categoryModalId">
+            
+            <!-- Cột Trái -->
+            <div>
+                <div class="form-group">
+                    <label style="font-weight: 600; font-size: 11px; color: var(--text-secondary, #6B7A8C); text-transform: uppercase; margin-bottom: 8px; display: block;">Mã ID (Tự động)</label>
+                    <input id="categoryModalIdDisplay" type="text" class="form-input" disabled style="background: var(--color-surface-soft); border-radius: 12px; color: var(--color-text-muted);">
+                </div>
+                <div class="form-group" style="margin-top: 16px;">
+                    <label style="font-weight: 600; font-size: 11px; color: var(--text-secondary, #6B7A8C); text-transform: uppercase; margin-bottom: 8px; display: block;">Tên danh mục <span style="color:var(--color-danger)">*</span></label>
+                    <input id="categoryModalName" type="text" class="form-input" style="border-radius: 12px;" placeholder="Nhập tên danh mục...">
+                </div>
+            </div>
+            
+            <!-- Cột Phải -->
+            <div style="background: var(--color-surface-soft); padding: 20px; border-radius: 16px; border: 1px solid var(--border-color);">
+                <div style="font-weight: 600; font-size: 14px; margin-bottom: 12px;">Cấu hình áp dụng</div>
+                <div style="margin-bottom: 16px;">
+                    <label style="font-size: 11px; font-weight: 600; color: var(--text-secondary, #6B7A8C); text-transform: uppercase; margin-bottom: 8px; display: block;">Phòng ban</label>
+                    <div id="departmentPillsContainer" class="custom-scrollbar" style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 120px; overflow-y: auto; padding: 8px; background: #fff; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <!-- Pills will be injected here -->
+                    </div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="font-size: 11px; font-weight: 600; color: var(--text-secondary, #6B7A8C); text-transform: uppercase; margin-bottom: 8px; display: block;">Khóa học</label>
+                    <div id="coursePillsContainer" class="custom-scrollbar" style="display: flex; flex-wrap: wrap; gap: 8px; max-height: 120px; overflow-y: auto; padding: 8px; background: #fff; border-radius: 12px; border: 1px solid var(--border-color);">
+                        <!-- Pills will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer" style="padding: 16px 24px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 12px;">
+            <button class="btn" style="background: transparent; border: 1px solid var(--border-color); color: var(--color-text-secondary); border-radius: 999px; padding: 10px 24px; font-weight: 600;" onclick="closeModal('categoryModal')">Hủy</button>
+            <button class="btn btn-primary" style="border-radius: 999px; padding: 10px 24px; font-weight: 600;" onclick="submitCategory()"><i class="ph ph-check-circle" style="font-size: 18px; margin-right: 6px;"></i> Lưu thông tin</button>
+        </div>
+    </div>
+</div>
+
+<!-- FAQ Modal -->
+<div class="modal-backdrop" id="faqModal">
+    <div class="modal-box" style="max-width:640px">
+        <div class="modal-header"><div class="modal-title" id="faqModalTitle">Thêm FAQ</div><button class="modal-close" onclick="closeModal('faqModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="faqModalId">
+            <div class="form-group"><label>Câu hỏi *</label><textarea id="faqModalQ" class="form-input" rows="2"></textarea></div>
+            <div class="form-group"><label>Câu trả lời</label><textarea id="faqModalA" class="form-input" rows="4"></textarea></div>
+            <div class="form-group"><label>Danh mục</label><select id="faqModalCat" class="form-input"><option value="">-- Chọn danh mục --</option></select></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitFaq()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Edit Module Modal -->
+<div class="modal-backdrop" style="z-index:1220" id="editModuleModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Sửa Chương Học</div><button class="modal-close" onclick="closeModal('editModuleModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="editModuleId">
+            <div class="form-group"><label>Tên chương *</label><input id="editModuleTitleInput" type="text" class="form-input"></div>
+            <div class="form-group"><label>Level</label><select id="editModuleLevelInput" class="form-input"><option value="">-- Chọn level --</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitEditModule()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Edit Lesson Modal -->
+<div class="modal-backdrop" style="z-index:1250" id="editLessonModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Sửa Bài Học</div><button class="modal-close" onclick="closeModal('editLessonModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="editLessonId">
+            <div class="form-group"><label>Tên bài học *</label><input id="editLessonTitleInput" type="text" class="form-input"></div>
+            <div class="form-group"><label>Level</label><select id="editLessonLevelInput" class="form-input"><option value="">-- Chọn level --</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select></div>
+            
+            <!-- Source Selection Tabs -->
+            <div style="display: flex; gap: 4px; margin-bottom: 20px; background: rgba(15,23,42,0.05); padding: 4px; border-radius: 8px;">
+                <button type="button" class="btn btn-sm edit-lesson-source-tab active" data-source="video" onclick="switchLessonSource('video', 'edit')" style="flex: 1; border:none; border-radius: 6px; padding: 8px;">🎥 Video bài học</button>
+                <button type="button" class="btn btn-sm edit-lesson-source-tab" data-source="ai" onclick="switchLessonSource('ai', 'edit')" style="flex: 1; border:none; border-radius: 6px; background:transparent; color:#64748b; padding: 8px;">✨ AI / Văn bản</button>
+            </div>
+
+            <div style="margin-top:20px; padding-top:20px; border-top:1px solid #e2e8f0; margin-bottom:12px;">
+                <label style="font-weight:600; font-size:13px; color:#475569; display:block; margin-bottom:12px;">📁 Tài liệu & Link bổ sung (hiển thị phần dưới)</label>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label style="font-size:12px;">Thay đổi file đính kèm</label>
+                        <input id="editLessonDocFileInput" type="file" class="form-input" style="padding:6px; font-size:12px;">
+                        <div id="currentLessonDocLabel" style="font-size:10px; color:#10b981; margin-top:4px; display:none;">
+                            <span>📄 Hiện tại: </span><span id="currentLessonDocName"></span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size:12px;">Dán Link tài liệu mới</label>
+                        <input id="editLessonExternalDocLinkInput" type="text" class="form-input" placeholder="Google Drive, PDF..." style="font-size:12px;">
+                    </div>
+                </div>
+                <div id="editLessonAttachmentsContainer" style="margin-top: 10px; display: none; padding: 10px; background: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0;">
+                    <label style="font-size:11px; font-weight:600; color:#64748b; display:block; margin-bottom:6px;">Tài liệu đã đính kèm:</label>
+                    <div id="editLessonAttachmentsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+
+            <div id="editLessonSourceVideo" class="edit-lesson-source-section">
+                <div id="currentLessonVideoLabel" style="font-size:12px; color:#10b981; margin-bottom:8px; display:none; padding:8px; background:rgba(16,185,129,0.05); border-radius:6px; border:1px solid rgba(16,185,129,0.2); justify-content:space-between; align-items:center;">
+                    <div style="display:flex; align-items:center; gap:4px;">
+                        <span>📄 <strong>Hiện tại:</strong> </span><span id="currentLessonVideoName"></span>
+                    </div>
+                    <button type="button" class="btn btn-sm" style="padding:2px 8px; font-size:11px; border:none; background:#fef2f2; color:#ef4444; border-radius:4px; font-weight:600; cursor:pointer;" onclick="deleteCurrentLessonVideo()"><i class="ph ph-trash"></i> Xóa video</button>
+                </div>
+                <div class="form-group"><label>Thay đổi Video (Nếu cần)</label><input id="editLessonVideoFileInput" type="file" class="form-input" style="padding:10px" accept="video/*"><div style="margin:8px 0; text-align:center; color:#94a3b8; font-size:12px;">hoặc</div><input id="editLessonVideoLinkInput" type="text" class="form-input" placeholder="Dán link video Youtube / MP4 trực tiếp"></div>
+            </div>
+
+            <div id="editLessonSourceDocument" class="edit-lesson-source-section" style="display:none"></div>
+            <div id="editLessonSourceLink" class="edit-lesson-source-section" style="display:none"></div>
+
+            <div id="editLessonSourceAI" class="edit-lesson-source-section" style="display:none">
+                <div class="form-group"><label>Nội dung bài học</label><textarea id="editLessonBodyInput" class="form-input" rows="6"></textarea></div>
+            </div>
+
+            <input type="hidden" id="editLessonLinkInput">
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitEditLesson()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Edit Exam Modal -->
+<div class="modal-backdrop" style="z-index:1260" id="editExamModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Sửa Bài Kiểm Tra</div><button class="modal-close" onclick="closeModal('editExamModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="editExamId">
+            <div class="form-group">
+                <label style="font-size:12px; font-weight:600; color:#475467; text-transform:none;">Tên bài thi *</label>
+                <input id="editExamTitleInput" type="text" class="form-input" style="border-radius:8px;">
+            </div>
+            <div class="form-group">
+                <label style="font-size:12px; font-weight:600; color:#475467; text-transform:none;">Level</label>
+                <select id="editExamLevelInput" class="form-input" style="border-radius:8px;"><option value="">-- Chọn level --</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467; text-transform:none;">Thời gian (phút)</label>
+                    <input id="editExamDurationInput" type="number" class="form-input" style="border-radius:8px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467; text-transform:none;">Điểm đỗ</label>
+                    <input id="editExamPassScoreInput" type="number" class="form-input" style="border-radius:8px;">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467; text-transform:none;">Số lần làm tối đa</label>
+                    <input id="editExamMaxAttemptsInput" type="number" class="form-input" placeholder="Để trống = không giới hạn" min="1" style="border-radius:8px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467; text-transform:none;">Phòng ban thực hiện</label>
+                    <select id="editExamTargetDeptInput" class="form-input" style="border-radius:8px;"><option value="">-- Tất cả phòng ban --</option></select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467; text-transform:none;">Ngày bắt đầu</label>
+                    <input id="editExamStartDateInput" type="datetime-local" class="form-input" style="border-radius:8px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467; text-transform:none;">Ngày kết thúc</label>
+                    <input id="editExamEndDateInput" type="datetime-local" class="form-input" style="border-radius:8px;">
+                </div>
+            </div>
+            <div style="margin-top: 15px; border-top: 1px solid #E5E7EB; padding-top: 15px;">
+                <button type="button" class="btn" style="width:100%; border:none; border-radius:8px; height: 38px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; background: #F3F4F6; color: #374151; transition: background 0.2s;" onmouseover="this.style.background='#E5E7EB'" onmouseout="this.style.background='#F3F4F6'" onclick="closeModal('editExamModal'); openExamQuestionsManagementModal(document.getElementById('editExamId').value);">
+                    <i class="ph ph-gear"></i> Xem & Thiết kế câu hỏi Quiz
+                </button>
+            </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitEditExam()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Document Library Create Module Modal -->
+<div class="modal-backdrop" style="z-index:1260" id="libraryModuleModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Tạo Chương Mới</div><button class="modal-close" onclick="closeModal('libraryModuleModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="libraryModuleId">
+            <div style="margin-bottom: 20px; padding: 16px; background: rgba(99,102,241,0.03); border: 1px solid rgba(99,102,241,0.2); border-radius: 8px;">
+                <label class="form-label" style="color: #6366f1;">💡 Gợi ý chương từ AI</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="aiLibraryModulePrompt" class="form-input" placeholder="VD: Chương về bảo mật thông tin...">
+                    <button class="btn btn-primary" style="background: linear-gradient(135deg, #6366f1, #4f46e5); border:none;" onclick="generateModuleWithAI('library')" id="btnGenerateLibraryModuleAI">Gợi ý</button>
+                </div>
+                <div id="aiLibraryModuleStatus" style="font-size:11px; margin-top:6px; color:#64748b"></div>
+            </div>
+            <div class="form-group"><label>Phòng ban thực hiện *</label><select id="libraryModuleDeptInput" class="form-input"></select></div>
+            <div class="form-group"><label>Tên chương *</label><input id="libraryModuleTitleInput" type="text" class="form-input"></div>
+            <div class="form-group"><label>Level</label><select id="libraryModuleLevelInput" class="form-input"><option value="">-- Chọn level --</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitLibraryModule()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Document Library Create Lesson Modal -->
+<div class="modal-backdrop" style="z-index:1260" id="libraryLessonModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Tạo Bài Học Mới</div><button class="modal-close" onclick="closeModal('libraryLessonModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="libraryLessonId">
+            <div class="form-group"><label>Chương *</label><select id="libraryLessonModuleInput" class="form-input"></select></div>
+            <div class="form-group"><label>Tên bài học *</label><input id="libraryLessonTitleInput" type="text" class="form-input"></div>
+            <div class="form-group"><label>Level</label><select id="libraryLessonLevelInput" class="form-input"><option value="">-- Chọn level --</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select></div>
+            
+            <input type="hidden" id="libraryLessonTypeInput" value="Video">
+
+            <!-- Source Selection Tabs -->
+            <div style="display: flex; gap: 4px; margin-bottom: 20px; background: rgba(15,23,42,0.05); padding: 4px; border-radius: 8px;">
+                <button type="button" class="btn btn-sm library-lesson-source-tab active" data-source="video" onclick="switchLessonSource('video', 'library')" style="flex: 1; border:none; border-radius: 6px; padding: 8px;">🎥 Video bài học</button>
+                <button type="button" class="btn btn-sm library-lesson-source-tab" data-source="ai" onclick="switchLessonSource('ai', 'library')" style="flex: 1; border:none; border-radius: 6px; background:transparent; color:#64748b; padding: 8px;">✨ AI / Văn bản</button>
+            </div>
+
+            <div id="libraryLessonSourceVideo" class="library-lesson-source-section">
+                <div class="form-group">
+                    <label>Tải Video *</label>
+                    <input id="libraryLessonVideoFileInput" type="file" class="form-input" style="padding:10px" accept="video/*">
+                    <div style="margin:8px 0; text-align:center; color:#94a3b8; font-size:12px;">hoặc</div>
+                    <input id="libraryLessonVideoLinkInput" type="text" class="form-input" placeholder="Dán link video Youtube / MP4 trực tiếp">
+                </div>
+            </div>
+
+            <div id="libraryLessonSourceDocument" class="library-lesson-source-section" style="display:none"></div>
+            <div id="libraryLessonSourceLink" class="library-lesson-source-section" style="display:none"></div>
+
+            <div style="margin-top:20px; padding-top:20px; border-top:1px solid #e2e8f0;">
+                <label style="font-weight:600; font-size:13px; color:#475569; display:block; margin-bottom:12px;">📁 Tài liệu & Link bổ sung (hiển thị phần dưới)</label>
+                <div class="grid-2">
+                    <div class="form-group"><label style="font-size:12px;">Tải file đính kèm</label><input id="libraryLessonDocFileInput" type="file" class="form-input" style="padding:6px; font-size:12px;"></div>
+                    <div class="form-group"><label style="font-size:12px;">Hoặc dán Link tài liệu</label><input id="libraryLessonExternalDocLinkInput" type="text" class="form-input" placeholder="Google Drive, PDF..." style="font-size:12px;"></div>
+                </div>
+            </div>
+
+            <div id="libraryLessonSourceAI" class="library-lesson-source-section" style="display:none">
+                <div style="margin-bottom: 15px; padding: 12px; background: rgba(16,185,129,0.03); border: 1px solid rgba(16,185,129,0.2); border-radius: 8px;">
+                    <label class="form-label" style="color: #10b981; font-size:12px;">💡 Soạn bài học bằng AI</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="aiLibraryLessonPrompt" class="form-input" style="height: 38px;" placeholder="Nhập chủ đề...">
+                        <button type="button" class="btn btn-primary" style="background: #10b981; border:none; height: 38px; white-space:nowrap" onclick="generateLessonWithAI('library')" id="btnGenerateLibraryLessonAI">Soạn thảo</button>
+                    </div>
+                    <div id="aiLibraryLessonStatus" style="font-size:11px; margin-top:6px; color:#64748b"></div>
+                </div>
+                <div class="form-group"><label>Nội dung text</label><textarea id="libraryLessonBodyInput" class="form-input" rows="6"></textarea></div>
+            </div>
+
+            <input type="hidden" id="libraryLessonLinkInput">
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitLibraryLesson()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Document Library Create Exam Modal -->
+<div class="modal-backdrop" style="z-index:1260" id="libraryExamModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Tạo Quiz Mới</div><button class="modal-close" onclick="closeModal('libraryExamModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="libraryExamId">
+            <!-- ── AI Quiz Generator Block ── -->
+            <div style="margin-bottom:20px; padding:16px; background:#FFF9F0; border:1px solid #FFD8A8; border-radius:12px;">
+                <label class="form-label" style="font-size:12px; font-weight:700; color:#d97706; text-transform:none; letter-spacing:0; display:block; margin-bottom:10px;">💡 Tạo Quiz tự động bằng AI</label>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="aiQuizPrompt" class="form-input" placeholder="Nhập chủ đề (VD: 10 câu về an toàn...)">
+                        <button class="btn btn-primary" style="background:linear-gradient(135deg,#f59e0b,#f97316); border:none; white-space:nowrap;" onclick="generateQuizWithAI()" id="btnGenerateQuizAI">Tạo từ Text</button>
+                    </div>
+                    <div style="border-top:1px solid #fed7aa; padding-top:10px; margin-top:2px; display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <!-- Hidden native file input — BẢO TOÀN logic, chỉ ẩn UI -->
+                            <input type="file" id="libraryExamFileAI" style="display:none;">
+                            <label for="libraryExamFileAI" class="btn btn-secondary btn-sm" style="cursor:pointer; border-radius:8px; padding:7px 14px; font-size:12px; font-weight:600; white-space:nowrap; margin:0;">📎 Tải tệp lên</label>
+                            <span id="libraryExamFileAIName" style="font-size:12px; color:#64748b; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Chưa chọn tệp</span>
+                            <button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="generateQuizFromFile('library')" id="btnGenerateLibraryFromFile">🚀 Tạo từ File</button>
+                        </div>
+                        <div style="font-size:11px; color:#92400e; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <span style="opacity:.7;">📥 File mẫu:</span>
+                            <a href="/uploads/TracNghiem_Mau.xlsx" download style="color:#64748b; text-decoration:underline; text-underline-offset:2px; font-size:11px;">Excel mẫu</a>
+                            <a href="/uploads/TracNghiem_Mau.docx" download style="color:#64748b; text-decoration:underline; text-underline-offset:2px; font-size:11px;">Word mẫu</a>
+                        </div>
+                    </div>
+                </div>
+                <div id="aiQuizStatus" style="font-size:11px; margin-top:6px; color:#64748b"></div>
+            </div>
+            <!-- ── Form Fields ── -->
+            <div class="form-group">
+                <label style="font-size:12px; font-weight:600; color:#475467;">Tiêu đề *</label>
+                <input id="libraryExamTitleInput" type="text" class="form-input" placeholder="VD: Kiểm tra định kỳ tháng 10" style="border-radius:8px;">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Level</label>
+                    <select id="libraryExamLevelInput" class="form-input" style="border-radius:8px; padding:7px 12px;">
+                        <option value="">Chọn level</option>
+                        <option value="1">Level 1</option>
+                        <option value="2">Level 2</option>
+                        <option value="3">Level 3</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Số lần làm tối đa</label>
+                    <input id="libraryExamMaxAttemptsInput" type="number" class="form-input" placeholder="Không giới hạn" min="1" style="border-radius:8px;">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Thời gian (Phút)</label>
+                    <input id="libraryExamDurationInput" type="number" class="form-input" value="30" min="1" style="border-radius:8px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Điểm đỗ</label>
+                    <input id="libraryExamPassScoreInput" type="number" class="form-input" value="50" min="0" max="100" style="border-radius:8px;">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Ngày bắt đầu (Ngày/Giờ)</label>
+                    <input id="libraryExamStartDateInput" type="datetime-local" class="form-input" style="border-radius:8px;">
+                </div>
+                <div class="form-group">
+                    <label style="font-size:12px; font-weight:600; color:#475467;">Ngày kết thúc (Ngày/Giờ)</label>
+                    <input id="libraryExamEndDateInput" type="datetime-local" class="form-input" style="border-radius:8px;">
+                </div>
+            </div>
+            <div class="form-group">
+                <label style="font-size:12px; font-weight:600; color:#475467;">Phòng ban thực hiện</label>
+                <select id="libraryExamTargetDeptInput" class="form-input" style="border-radius:8px; padding:7px 12px;"><option value="">Tất cả phòng ban</option></select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="submitLibraryExam()" style="border-radius:999px; padding:9px 28px; font-size:13px; font-weight:600;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg>
+                Lưu
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Quiz Question Management Modal (New Multi-Question Builder) -->
+<div class="modal-backdrop" style="z-index:1300" id="examQuestionsManagementModal">
+    <div class="modal-box" style="max-width:900px; width:90vw; max-height:90vh; display:flex; flex-direction:column;">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title" id="qMgmtTitle">Quản lý câu hỏi Quiz</div>
+                <div id="qMgmtSubtitle" style="font-size:12px; color:#64748b; margin-top:4px;">Thêm, sửa và xóa câu hỏi cho bài kiểm tra này.</div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button class="btn btn-primary btn-sm" style="background:linear-gradient(135deg, #8b5cf6, #6366f1); border:none;" onclick="suggestMultipleQuestionsAI()" id="btnGenerateMultiAI">🚀 AI Tạo Nhanh</button>
+                <button class="modal-close" onclick="closeModal('examQuestionsManagementModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
+            </div>
+        </div>
+        <div class="modal-body" style="flex:1; overflow-y:auto; padding:20px; background:#f8fafc;">
+            <input type="hidden" id="qMgmtExamId">
+            <div id="questionsListContainer" style="display:flex; flex-direction:column; gap:20px;">
+                <!-- Question rows will be injected here -->
+            </div>
+            
+            <div style="margin-top:20px; text-align:center;">
+                <button class="btn btn-secondary" style="border-style:dashed; width:100%; height:50px; background:#fff; color:#3b82f6;" onclick="addNewQuestionUI()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg> Thêm câu hỏi (Câu <span id="nextQuestionNum">1</span>)
+                </button>
+            </div>
+        </div>
+        <div class="modal-footer" style="padding:15px 20px; border-top:1px solid #e2e8f0; background:#fff;">
+            <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+                <div id="qMgmtStatus" style="font-size:13px; color:#64748b;"></div>
+                <button class="btn btn-primary" onclick="saveExamQuestionsBatch()" style="min-width:140px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu tất cả</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Permission Modal -->
+<div class="modal-backdrop" id="permissionModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Cập nhật quyền theo role</div><button class="modal-close" onclick="closeModal('permissionModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="permissionModalId">
+            <div class="form-group"><label>Permission</label><input id="permissionModalKey" class="form-input" disabled></div>
+            <div class="form-group"><label>Role được phép</label><select id="permissionModalRoles" class="form-input" multiple="multiple" style="height: 160px; padding: 4px;"></select></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitPermissionRoles()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<!-- Setting Modal -->
+<div class="modal-backdrop" id="settingModal">
+    <div class="modal-box">
+        <div class="modal-header"><div class="modal-title">Cập nhật cài đặt</div><button class="modal-close" onclick="closeModal('settingModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="settingModalKey">
+            <div class="form-group"><label>Khóa cài đặt</label><input id="settingModalLabel" class="form-input" disabled></div>
+            <div class="form-group"><label>Giá trị</label><textarea id="settingModalValue" class="form-input" rows="4"></textarea></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitSetting()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu</button></div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="scheduleModal">
+    <div class="modal-box" style="max-width:720px">
+        <div class="modal-header"><div class="modal-title" id="scheduleModalTitle">Thêm lịch học</div><button class="modal-close" onclick="closeModal('scheduleModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="scheduleId">
+            <div class="grid-2">
+                <div class="form-group"><label>Tiêu đề </label><input id="scheduleTitleInput" class="form-input" type="text" placeholder="VD: Lịch học IT201 ca tối"></div>
+                <div class="form-group"><label>Chọn khóa học</label><select id="scheduleCourseInput" class="form-input"></select></div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group"><label>Giảng viên / phụ trách</label><input id="scheduleInstructorInput" class="form-input" type="text"></div>
+                <div class="form-group"><label>Địa điểm</label><input id="scheduleLocationInput" class="form-input" placeholder="VD: Phòng họp A"></div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group"><label>Ca học (Shift)</label><input id="scheduleShiftInput" class="form-input" type="text" placeholder="VD: Ca 1, Full-day..."></div>
+                <div class="form-group"><label>Phòng ban tham gia</label><select id="scheduleDeptInput" class="form-input"></select></div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group"><label>Bắt đầu sự kiện *</label><input id="scheduleStartInput" class="form-input" type="datetime-local"></div>
+                <div class="form-group"><label>Kết thúc sự kiện *</label><input id="scheduleEndInput" class="form-input" type="datetime-local"></div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group"><label>Bắt đầu điểm danh</label><input id="scheduleAttendStartInput" class="form-input" type="datetime-local"></div>
+                <div class="form-group"><label>Kết thúc điểm danh</label><input id="scheduleAttendEndInput" class="form-input" type="datetime-local"></div>
+            </div>
+            <div class="form-group"><label>Ghi chú</label><textarea id="scheduleNotesInput" class="form-input" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-primary" onclick="submitSchedule()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="margin-right:6px"><path d="M208,40H48A8,8,0,0,0,40,48V208a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V48A8,8,0,0,0,208,40Zm-72,160H120V152h16Zm40,0H152V144a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v56H56V56h24V96a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V56h24V200Z"/></svg> Lưu lịch học</button></div>
+    </div>
+</div>
+
+<!-- Modal xem chi tiết phê duyệt -->
+<div class="modal-backdrop" id="approvalDetailModal">
+    <div class="modal-box" style="max-width:800px; max-height:90vh; display:flex; flex-direction:column;">
+        <div class="modal-header"><div class="modal-title">📋 Chi tiết yêu cầu phê duyệt</div><button class="modal-close" onclick="closeModal('approvalDetailModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button></div>
+        <div class="modal-body" id="approvalDetailBody" style="flex:1; overflow-y:auto;">
+            <!-- Nội dung chi tiết tài liệu sẽ load qua JS -->
+        </div>
+        <div class="modal-footer" style="padding:15px 20px; background:#fff; border-top:1px solid #e2e8f0;">
+            <button class="btn btn-secondary" onclick="closeModal('approvalDetailModal')">Đóng</button>
+            <button class="btn btn-danger" onclick="rejectDocument()">❌ Từ chối</button>
+            <button class="btn btn-primary" onclick="approveDocument()">✅ Phê duyệt</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal nhập lý do từ chối -->
+<div class="modal-backdrop" id="rejectReasonModal">
+    <div class="modal-box" style="max-width:480px;">
+        <div class="modal-header">
+            <div class="modal-title">❌ Lý do từ chối</div>
+            <button class="modal-close" onclick="closeModal('rejectReasonModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label" style="font-weight:700; color:#dc2626;">Vui lòng nhập lý do từ chối yêu cầu này *</label>
+                <textarea id="rejectReasonText" class="form-input" rows="5" placeholder="VD: Nội dung không phù hợp, thiếu thông tin, sai khóa học..."></textarea>
+            </div>
+            <div style="font-size:12px; color:#64748b; margin-top:8px;">
+                * Lý do từ chối sẽ được lưu lại và hiển thị cho HR Manager xem xét.
+            </div>
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Đẩy NV vào phòng ban hàng loạt -->
+<div class="modal-backdrop" id="bulkDeptModal">
+    <div class="modal-box" style="max-width:500px;">
+        <div class="modal-header">
+            <div class="modal-title"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256"><path d="M240,116.25a8,8,0,0,1-8,8H187.67l-26.84,40.25a8,8,0,0,1-13.31,0L120.67,124.25H40a8,8,0,0,1,0-16h87.89l33.68-50.53a8,8,0,0,1,13.31,0L201.73,108.25H232A8,8,0,0,1,240,116.25Z"/></svg> Đẩy NV vào phòng ban hàng loạt</div>
+            <button class="modal-close" onclick="closeModal('bulkDeptModal')">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="alert alert-info" style="margin-bottom:15px; font-size:13px;">
+                Chọn phòng ban đích cho các nhân viên đã chọn trong danh sách.
+            </div>
+            <div class="form-group">
+                <label class="form-label">Chọn phòng ban mới *</label>
+                <select id="bulkDeptSelect" class="form-input">
+                    <option value="">-- Chọn phòng ban --</option>
+                </select>
+            </div>
+            <div id="bulkDeptInfo" style="font-size:12px; color:#64748b; margin-top:10px;">
+                Số lượng nhân viên đã chọn: <span id="selectedUsersCount" style="font-weight:700; color:#3b82f6;">0</span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('bulkDeptModal')">Hủy bỏ</button>
+            <button class="btn btn-primary" onclick="submitBulkDeptUpdate()">🚀 Xác nhận cập nhật</button>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Library Modal (2-Column Structure) -->
+<div class="modal-backdrop" id="previewLibraryModal">
+    <div class="modal-box" style="max-width: 1200px; width: 95vw; height: 85vh; display: flex; flex-direction: column;">
+        <div class="modal-header">
+            <div class="modal-title" id="previewLibraryTitle">Xem nội dung tài liệu</div>
+            <button class="modal-close" onclick="closeModal('previewLibraryModal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66a8,8,0,0,1,11.32-11.32L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg></button>
+        </div>
+        <div class="modal-body" style="flex: 1; display: flex; padding: 0; overflow: hidden; background: #fff;">
+            <!-- Left: Sidebar Tree -->
+            <div style="width: 340px; background: #f8fafc; border-right: 1px solid #e2e8f0; height: 100%; overflow-y: auto; padding: 15px;" id="previewLibrarySidebar">
+                <!-- Structure will be rendered here -->
+            </div>
+            <!-- Right: Content View -->
+            <div style="flex: 1; height: 100%; overflow-y: auto; padding: 25px;" id="previewLibraryContent">
+                <div style="text-align: center; color: #64748b; margin-top: 100px;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">📖</div>
+                    <h4>Chọn một bài học ở menu bên trái</h4>
+                    <p style="font-size: 13px;">Nội dung bài học, video và tài liệu đính kèm sẽ hiển thị tại đây.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

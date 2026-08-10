@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Corporate LMS - Nền Tảng Đào Tạo";
+    ViewData["Title"] = "Corporate LMS - Nền Tảng Đào Tạo Nội Bộ";
     Layout = null; // Bỏ qua layout admin
 }
 <!DOCTYPE html>
@@ -7,26 +7,19 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kênh Đào Tạo Nội Bộ - Corporate LMS</title>
-    
+    <title>Nền Tảng Đào Tạo Nội Bộ Doanh Nghiệp - Corporate LMS</title>
     <!-- Google Fonts -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@@phosphor-icons/web"></script>
 
+    <link rel="stylesheet" href="~/css/base/tokens.css" />
     <style>
         :root {
-            --primary: #4F46E5;
-            --primary-light: #818cf8;
-            --secondary: #06B6D4;
-            --accent: #F43F5E;
-            --dark: #0f172a;
-            --dark-light: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
             --glass-bg: rgba(255, 255, 255, 0.03);
             --glass-border: rgba(255, 255, 255, 0.1);
         }
@@ -37,53 +30,69 @@
             box-sizing: border-box;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--dark);
-            color: var(--text-main);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
             overflow-x: hidden;
             line-height: 1.6;
         }
 
         h1, h2, h3, h4, .outfit {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Outfit', 'Segoe UI', system-ui, -apple-system, sans-serif;
         }
 
         /* --- Background Animation --- */
         .bg-mesh {
-            position: absolute;
+            position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
             overflow: hidden;
             z-index: -1;
-            background: linear-gradient(to bottom right, #0f172a, #111827);
+            background: linear-gradient(to bottom right, #090d16, #0f172a);
         }
         
         .blob {
             position: absolute;
-            filter: blur(100px);
+            filter: blur(120px);
             border-radius: 50%;
-            opacity: 0.6;
+            opacity: 0.45;
             animation: float 20s infinite ease-in-out alternate;
         }
 
-        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(79, 70, 229, 0.4); animation-delay: 0s; }
-        .blob-2 { bottom: -20%; right: -10%; width: 60vw; height: 60vw; background: rgba(6, 182, 212, 0.3); animation-delay: -5s; }
-        .blob-3 { top: 40%; left: 40%; width: 40vw; height: 40vw; background: rgba(244, 63, 94, 0.2); animation-delay: -10s; }
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(37, 99, 235, 0.35); animation-delay: 0s; }
+        .blob-2 { bottom: -10%; right: -10%; width: 55vw; height: 55vw; background: rgba(126, 34, 206, 0.3); animation-delay: -5s; }
+        .blob-3 { top: 30%; left: 30%; width: 40vw; height: 40vw; background: rgba(6, 182, 212, 0.2); animation-delay: -10s; }
 
         @@keyframes float {
             0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(10%, 15%) scale(1.2); }
+            100% { transform: translate(8%, 12%) scale(1.15); }
         }
 
-        /* --- Navbar --- */
-        nav {
-            padding: 24px 5%;
+        /* --- Header / Navbar --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 5%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            position: absolute;
-            top: 0; left: 0; width: 100%;
-            z-index: 10;
+            z-index: 100;
+            background: rgba(9, 13, 22, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            padding: 15px 5%;
+            background: rgba(9, 13, 22, 0.85);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
         }
 
         .brand {
@@ -93,225 +102,378 @@
             font-family: 'Outfit', sans-serif;
             font-size: 24px;
             font-weight: 800;
-            color: white;
+            color: #ffffff;
             text-decoration: none;
+            transition: transform 0.3s ease;
         }
 
-        .brand i {
-            font-size: 32px;
-            background: linear-gradient(135deg, var(--secondary), var(--primary));
+        .brand:hover {
+            transform: scale(1.02);
+        }
+
+        .brand img {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            object-fit: cover;
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .brand span {
+            background: linear-gradient(135deg, #ffffff, #93c5fd);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .nav-links {
             display: flex;
-            gap: 32px;
+            gap: 36px;
             align-items: center;
         }
 
         .nav-links a {
-            color: var(--text-muted);
+            color: #94a3b8;
             text-decoration: none;
             font-weight: 500;
-            transition: color 0.3s;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            position: relative;
         }
 
         .nav-links a:hover {
-            color: white;
+            color: #ffffff;
         }
 
-        .btn-glow {
-            padding: 12px 28px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: white !important;
-            border-radius: 50px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            position: relative;
-            overflow: hidden;
-            display: inline-block;
-        }
-
-        .btn-glow::before {
+        .nav-links a::after {
             content: '';
             position: absolute;
-            top: 0; left: -100%;
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-            transition: left 0.6s;
+            bottom: -6px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #2563EB;
+            transition: width 0.3s ease;
         }
 
-        .btn-glow:hover {
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .btn-login {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #2563EB, #7E22CE);
+            color: #ffffff !important;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14.5px;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-login:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.5);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
+            border-color: rgba(255, 255, 255, 0.3);
         }
 
-        .btn-glow:hover::before {
-            left: 100%;
+        .btn-login i {
+            transition: transform 0.3s ease;
+        }
+
+        .btn-login:hover i {
+            transform: translateX(3px);
         }
 
         /* --- Hero Section --- */
         .hero {
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 0 20px;
+            padding: 120px 20px 80px;
             position: relative;
         }
 
-        .badge-new {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 8px 16px;
+        .hero-tag {
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            padding: 8px 20px;
             border-radius: 50px;
             font-size: 14px;
-            font-weight: 500;
-            color: var(--secondary);
-            margin-bottom: 24px;
+            font-weight: 600;
+            color: #60a5fa;
+            margin-bottom: 28px;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            animation: slideDown 0.8s ease-out;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .hero-tag span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #60a5fa;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #60a5fa;
+            animation: pulse 1.5s infinite;
         }
 
         .hero h1 {
-            font-size: clamp(40px, 6vw, 80px);
+            font-size: clamp(38px, 5.5vw, 76px);
             font-weight: 900;
-            line-height: 1.1;
+            line-height: 1.15;
             margin-bottom: 24px;
-            max-width: 900px;
-            animation: slideUp 1s ease-out;
+            max-width: 950px;
+            color: #ffffff;
+            animation: fadeInUp 0.9s ease-out;
         }
 
         .text-gradient {
-            background: linear-gradient(135deg, #fff 10%, var(--secondary) 50%, var(--primary) 90%);
+            background: linear-gradient(135deg, #ffffff 30%, #60a5fa 70%, #a78bfa 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .hero p {
-            font-size: clamp(16px, 2vw, 20px);
-            color: var(--text-muted);
-            max-width: 700px;
+            font-size: clamp(16px, 1.8vw, 20px);
+            color: #94a3b8;
+            max-width: 720px;
             margin-bottom: 40px;
-            animation: slideUp 1s ease-out 0.2s backwards;
+            animation: fadeInUp 0.9s ease-out 0.2s backwards;
         }
 
         .hero-actions {
             display: flex;
             gap: 20px;
-            animation: slideUp 1s ease-out 0.4s backwards;
+            animation: fadeInUp 0.9s ease-out 0.4s backwards;
         }
 
-        .btn-outline {
-            padding: 12px 28px;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            color: white;
+        .btn-hero-primary {
+            padding: 16px 40px;
+            font-size: 17px;
+            background: linear-gradient(135deg, #2563EB, #7E22CE);
+            color: #ffffff;
             border-radius: 50px;
             font-weight: 600;
             text-decoration: none;
-            transition: all 0.3s;
-            border: 1px solid var(--glass-border);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 30px rgba(37, 99, 235, 0.35);
         }
 
-        .btn-outline:hover {
+        .btn-hero-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(37, 99, 235, 0.55);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-hero-secondary {
+            padding: 16px 40px;
+            font-size: 17px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-hero-secondary:hover {
             background: rgba(255, 255, 255, 0.1);
             transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.2);
         }
 
-        /* --- Stats Row --- */
-        .stats-row {
+        /* --- Intro Section (Giới thiệu) --- */
+        .intro {
+            padding: 100px 5%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .intro-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 32px;
+            padding: 60px 50px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .intro-content h2 {
+            font-size: 38px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 20px;
+            line-height: 1.25;
+        }
+
+        .intro-content p {
+            color: #94a3b8;
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .intro-features {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .intro-feat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            color: #e2e8f0;
+        }
+
+        .intro-feat-item i {
+            color: #10b981;
+            font-size: 20px;
+        }
+
+        .intro-visual {
+            position: relative;
             display: flex;
             justify-content: center;
-            gap: 60px;
-            margin-top: 80px;
-            border-top: 1px solid var(--glass-border);
-            padding-top: 40px;
-            animation: fadeIn 1s ease-out 0.6s backwards;
+            align-items: center;
         }
 
-        .stat-item {
-            text-align: center;
+        .intro-card-stack {
+            width: 100%;
+            max-width: 380px;
+            height: 260px;
+            position: relative;
         }
 
-        .stat-item h3 {
-            font-size: 36px;
-            font-weight: 800;
-            color: white;
-            margin-bottom: 4px;
+        .intro-card-3d {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(126, 34, 206, 0.15));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transform: rotate(-3deg) translateY(0);
+            transition: all 0.5s ease;
         }
 
-        .stat-item p {
+        .intro-container:hover .intro-card-3d {
+            transform: rotate(0deg) translateY(-10px);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+
+        .intro-card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: #60a5fa;
+        }
+
+        .intro-card-3d h3 {
+            font-size: 22px;
+            color: #ffffff;
+        }
+
+        .intro-card-3d p {
+            color: #94a3b8;
             font-size: 14px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 600;
         }
 
-        /* --- Features Section --- */
+        /* --- Features Section (Tính năng - 4 Cards) --- */
         .features {
             padding: 100px 5%;
-            background: var(--dark-light);
             position: relative;
+            z-index: 10;
         }
 
         .section-header {
             text-align: center;
-            margin-bottom: 60px;
+            margin-bottom: 70px;
         }
 
         .section-header h2 {
             font-size: 40px;
             font-weight: 800;
+            color: #ffffff;
             margin-bottom: 16px;
         }
 
         .section-header p {
-            color: var(--text-muted);
-            font-size: 18px;
+            color: #94a3b8;
+            font-size: 17px;
+            max-width: 600px;
+            margin: 0 auto;
         }
 
         .feature-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 30px;
             max-width: 1200px;
             margin: 0 auto;
         }
 
         .feature-card {
-            background: var(--glass-bg);
+            background: rgba(255, 255, 255, 0.02);
             backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
+            border: 1px solid rgba(255, 255, 255, 0.06);
             border-radius: 24px;
-            padding: 40px 30px;
-            transition: all 0.4s;
+            padding: 40px 32px;
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
             position: relative;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
         }
 
         .feature-card::before {
             content: '';
             position: absolute;
             top: 0; left: 0; width: 100%; height: 4px;
-            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            background: linear-gradient(90deg, #2563EB, #7E22CE);
             opacity: 0;
-            transition: opacity 0.4s;
+            transition: opacity 0.4s ease;
         }
 
         .feature-card:hover {
-            transform: translateY(-10px);
+            transform: translateY(-8px);
             background: rgba(255, 255, 255, 0.05);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
         }
 
         .feature-card:hover::before {
@@ -319,200 +481,836 @@
         }
 
         .feature-icon {
-            width: 60px;
-            height: 60px;
-            background: rgba(79, 70, 229, 0.1);
-            border-radius: 16px;
+            width: 64px;
+            height: 64px;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 18px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 32px;
-            color: var(--primary-light);
-            margin-bottom: 24px;
+            color: #60a5fa;
+            margin-bottom: 28px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            background: rgba(37, 99, 235, 0.2);
+            color: #ffffff;
+            transform: scale(1.05);
         }
 
         .feature-card h3 {
-            font-size: 24px;
-            margin-bottom: 12px;
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 14px;
         }
 
         .feature-card p {
-            color: var(--text-muted);
+            color: #94a3b8;
             line-height: 1.6;
+            font-size: 14.5px;
+            flex-grow: 1;
         }
 
         /* --- Footer --- */
         footer {
-            background: var(--dark);
-            padding: 60px 5% 40px;
-            border-top: 1px solid rgba(255,255,255,0.05);
+            background: #090d16;
+            padding: 50px 5% 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
             text-align: center;
+            position: relative;
+            z-index: 10;
         }
 
         .footer-logo {
-            font-size: 28px;
+            font-size: 26px;
             font-weight: 800;
             font-family: 'Outfit', sans-serif;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
+            color: #ffffff;
         }
 
-        .footer-logo i {
-            color: var(--secondary);
+        .footer-logo img {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+        }
+
+        .footer-logo span {
+            background: linear-gradient(135deg, #ffffff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .footer-text {
-            color: var(--text-muted);
-            font-size: 15px;
-            margin-bottom: 40px;
+            color: #64748b;
+            font-size: 14.5px;
+            margin-bottom: 30px;
         }
 
         .copyright {
-            padding-top: 30px;
-            border-top: 1px solid rgba(255,255,255,0.05);
-            color: rgba(255,255,255,0.4);
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            color: #475569;
+            font-size: 13.5px;
+        }
+
+        /* --- Stats Bar --- */
+        .stats-bar {
+            padding: 40px 5%;
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 10;
+        }
+
+        .stats-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 30px;
+            text-align: center;
+        }
+
+        .stat-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .stat-number {
+            font-family: 'Outfit', sans-serif;
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* --- How It Works --- */
+        .how-it-works {
+            padding: 100px 5%;
+            position: relative;
+            z-index: 10;
+            background: rgba(9, 13, 22, 0.4);
+        }
+
+        .timeline {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 50px;
+            right: 50px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 0;
+        }
+
+        .step {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            flex: 1;
+            padding: 0 15px;
+        }
+
+        .step-icon {
+            width: 80px;
+            height: 80px;
+            background: #0f172a;
+            border: 2px solid #2563EB;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #60a5fa;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.2);
+            position: relative;
+        }
+        
+        .step-number {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 24px;
+            height: 24px;
+            background: #7E22CE;
+            color: #fff;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #0f172a;
+        }
+
+        .step h3 {
+            font-size: 18px;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .step p {
+            color: #94a3b8;
             font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* --- Testimonials --- */
+        .testimonials {
+            padding: 100px 5%;
+            position: relative;
+            z-index: 10;
+            background: rgba(9, 13, 22, 0.4);
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .testimonial-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 40px 30px;
+            transition: transform 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .quote-icon {
+            color: #2563EB;
+            font-size: 32px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+
+        .testimonial-text {
+            color: #e2e8f0;
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563EB, #7E22CE);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .author-info h4 {
+            color: #ffffff;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .author-info p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* --- FAQ --- */
+        .faq {
+            padding: 100px 5%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .faq-item {
+            margin-bottom: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            overflow: hidden;
+        }
+
+        .faq-question {
+            padding: 24px 30px;
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .faq-icon {
+            color: #60a5fa;
+            font-size: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .faq-answer p {
+            padding: 0 30px 24px;
+            color: #94a3b8;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+        }
+
+        /* --- CTA Block --- */
+        .cta-block {
+            padding: 0 5% 100px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .cta-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(126, 34, 206, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            padding: 80px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-container::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .cta-container h2 {
+            font-size: 36px;
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .cta-container p {
+            color: #94a3b8;
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        /* --- Scroll Reveal Classes --- */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal-up.active {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         /* --- Animations --- */
-        @@keyframes slideUp {
+        @@keyframes fadeInUp {
             from { opacity: 0; transform: translateY(30px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        @@keyframes slideDown {
+        @@keyframes fadeInDown {
             from { opacity: 0; transform: translateY(-20px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        @@keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        @@keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.5; }
         }
 
-        /* Responsive */
+        /* --- Responsive Design --- */
+        @@media (max-width: 992px) {
+            .intro-container {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                padding: 40px 30px;
+            }
+            .intro-visual {
+                display: none;
+            }
+        }
+
         @@media (max-width: 768px) {
             .nav-links { display: none; }
-            .hero-actions { flex-direction: column; }
-            .stats-row { flex-direction: column; gap: 30px; align-items: center; }
+            header { padding: 15px 5%; }
+            .hero { padding-top: 100px; }
+            .hero-actions { flex-direction: column; width: 100%; max-width: 320px; }
+            .btn-hero-primary, .btn-hero-secondary { width: 100%; justify-content: center; }
+            .intro h2, .section-header h2 { font-size: 30px; }
+            .timeline {
+                flex-direction: column;
+                gap: 40px;
+            }
+            .timeline::before {
+                top: 0; bottom: 0; left: 50%; width: 2px; height: 100%;
+                transform: translateX(-50%);
+            }
+            .step { display: flex; flex-direction: column; align-items: center; }
+            .cta-container { padding: 50px 20px; }
+            .stat-item { width: 45%; }
+            .faq-question { font-size: 16px; padding: 20px; }
+            .faq-answer p { padding: 0 20px 20px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Background Decoration -->
+    <!-- Background Animation -->
     <div class="bg-mesh">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
         <div class="blob blob-3"></div>
     </div>
 
-    <!-- Navigation -->
-    <nav>
+    <!-- Header / Navigation -->
+    <header id="header">
         <a href="/" class="brand">
-            <i class="ph-fill ph-graduation-cap"></i>
-            Corporate LMS
+            <img src="/favicon.ico" alt="Logo" />
+            <span>Corporate LMS</span>
         </a>
         <div class="nav-links">
+            <a href="#intro">Giới thiệu</a>
             <a href="#features">Tính năng</a>
-            <a href="#explore">Khám phá</a>
-            <a href="/Student/Index" class="btn-glow">Học ngay <i class="ph-bold ph-arrow-right"></i></a>
+            <a href="/Auth/Login" class="btn-login">
+                Đăng nhập <i class="ph-bold ph-arrow-right"></i>
+            </a>
         </div>
-    </nav>
+    </header>
 
     <!-- Hero Section -->
-    <section class="hero">
-        <div class="badge-new">
-            <span style="display:flex;width:8px;height:8px;background:var(--secondary);border-radius:50%;box-shadow: 0 0 10px var(--secondary);"></span>
-            Nền tảng học tập thế hệ mới
+    <section class="hero" id="hero">
+        <div class="hero-tag">
+            <span></span>
+            Giải pháp phát triển năng lực doanh nghiệp
         </div>
         
-        <h1>Phát triển kỹ năng <br><span class="text-gradient">đột phá giới hạn</span></h1>
+        <h1 class="text-gradient">Nền tảng đào tạo nội bộ doanh nghiệp</h1>
         
-        <p>Hệ thống quản lý đào tạo nội bộ thông minh giúp bạn tiếp cận kho tàng kiến thức, trau dồi chuyên môn và nhận chứng chỉ danh giá ngay hôm nay.</p>
+        <p>Chuẩn hóa kiến thức, tự động hóa lộ trình học tập và theo dõi sát sao tiến độ phát triển của đội ngũ nhân sự.</p>
         
         <div class="hero-actions">
-            <a href="/Auth/Login" class="btn-glow" style="padding: 16px 40px; font-size: 18px;">
-                Bắt đầu học ngay
+            <a href="/Auth/Login" class="btn-hero-primary">
+                Đăng nhập <i class="ph-bold ph-sign-in"></i>
             </a>
-            <a href="#features" class="btn-outline" style="padding: 16px 40px; font-size: 18px;">
-                Tìm hiểu thêm
+            <a href="#intro" class="btn-hero-secondary">
+                Tìm hiểu thêm <i class="ph-bold ph-arrow-down"></i>
             </a>
         </div>
+    </section>
 
-        <div class="stats-row">
+    <!-- Stats Bar -->
+    <section class="stats-bar reveal-up">
+        <div class="stats-container">
             <div class="stat-item">
-                <h3>50+</h3>
-                <p>Khóa học</p>
+                <div class="stat-number"><span class="counter" data-target="500">0</span>+</div>
+                <div class="stat-label">Doanh nghiệp</div>
             </div>
             <div class="stat-item">
-                <h3>1k+</h3>
-                <p>Học viên</p>
+                <div class="stat-number"><span class="counter" data-target="10000">0</span>+</div>
+                <div class="stat-label">Giờ đào tạo</div>
             </div>
             <div class="stat-item">
-                <h3>100%</h3>
-                <p>Khung bảo mật</p>
+                <div class="stat-number"><span class="counter" data-target="95">0</span>%</div>
+                <div class="stat-label">Tỷ lệ hoàn thành</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number"><span class="counter" data-target="24">0</span>/7</div>
+                <div class="stat-label">Hỗ trợ kỹ thuật</div>
             </div>
         </div>
     </section>
 
-    <!-- Features Section -->
+    <!-- Intro Section (Giới thiệu) -->
+    <section class="intro" id="intro">
+        <div class="intro-container">
+            <div class="intro-content">
+                <h2>Học tập thông minh hơn, phát triển nhanh hơn</h2>
+                <p>Corporate LMS là giải pháp đào tạo nội bộ tối ưu giúp các doanh nghiệp xây dựng văn hóa học tập chủ động. Hệ thống giúp đơn giản hóa việc chuyển giao tri thức, tăng cường gắn kết nhân viên và cải thiện hiệu suất công việc vượt trội.</p>
+                <div class="intro-features">
+                    <div class="intro-feat-item">
+                        <i class="ph-bold ph-check-circle"></i>
+                        <span>Tiếp cận kho bài giảng mọi lúc, mọi nơi trên mọi thiết bị.</span>
+                    </div>
+                    <div class="intro-feat-item">
+                        <i class="ph-bold ph-check-circle"></i>
+                        <span>Lộ trình đào tạo được cá nhân hóa phù hợp từng vị trí công việc.</span>
+                    </div>
+                    <div class="intro-feat-item">
+                        <i class="ph-bold ph-check-circle"></i>
+                        <span>Chứng chỉ đào tạo tự động được lưu trữ trực tuyến.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="intro-visual">
+                <div class="intro-card-stack">
+                    <div class="intro-card-3d">
+                        <div class="intro-card-icon">
+                            <i class="ph-fill ph-rocket-launch"></i>
+                        </div>
+                        <div>
+                            <h3>Nâng Tầm Nhân Sự</h3>
+                            <p style="margin-top: 8px;">Đồng hành cùng sự chuyển dịch số và định hướng phát triển toàn diện của doanh nghiệp.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works">
+        <div class="section-header reveal-up">
+            <h2>Cách thức hoạt động</h2>
+            <p>Quy trình triển khai đơn giản, hiệu quả giúp doanh nghiệp bắt đầu ngay lập tức.</p>
+        </div>
+        <div class="timeline">
+            <div class="step reveal-up" style="transition-delay: 0.1s">
+                <div class="step-icon">
+                    <i class="ph-fill ph-user-plus"></i>
+                    <div class="step-number">1</div>
+                </div>
+                <h3>Import nhân sự</h3>
+                <p>Tạo hoặc tải lên danh sách nhân viên hàng loạt.</p>
+            </div>
+            <div class="step reveal-up" style="transition-delay: 0.2s">
+                <div class="step-icon">
+                    <i class="ph-fill ph-map-trifold"></i>
+                    <div class="step-number">2</div>
+                </div>
+                <h3>Gán lộ trình học</h3>
+                <p>Phân bổ khóa học theo chức danh và phòng ban.</p>
+            </div>
+            <div class="step reveal-up" style="transition-delay: 0.3s">
+                <div class="step-icon">
+                    <i class="ph-fill ph-laptop"></i>
+                    <div class="step-number">3</div>
+                </div>
+                <h3>Học & kiểm tra</h3>
+                <p>Nhân sự tham gia học và làm bài test đánh giá.</p>
+            </div>
+            <div class="step reveal-up" style="transition-delay: 0.4s">
+                <div class="step-icon">
+                    <i class="ph-fill ph-chart-pie-slice"></i>
+                    <div class="step-number">4</div>
+                </div>
+                <h3>Theo dõi báo cáo</h3>
+                <p>Trích xuất dữ liệu, theo dõi tiến độ tự động.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section (4 Cards) -->
     <section class="features" id="features">
         <div class="section-header">
-            <h2>Học Tập Hiệu Quả Chưa Từng Có</h2>
-            <p>Khám phá môi trường học tập tiên tiến với trải nghiệm hoàn hảo.</p>
+            <h2>Tính năng cốt lõi</h2>
+            <p>Hệ thống tích hợp đầy đủ công cụ cần thiết để quản trị và phát triển nguồn nhân lực chất lượng cao.</p>
         </div>
 
         <div class="feature-grid">
-            <div class="feature-card">
+            <!-- Card 1: Quản lý khóa học -->
+            <div class="feature-card reveal-up" style="transition-delay: 0.1s">
                 <div class="feature-icon">
-                    <i class="ph-fill ph-lightning"></i>
+                    <i class="ph-fill ph-book-open"></i>
                 </div>
-                <h3>Lộ Trình Cá Nhân Hóa</h3>
-                <p>Hệ thống tự động đề xuất lộ trình học dựa trên phòng ban và kỹ năng định hướng của riêng bạn, giúp tối ưu hóa thời gian.</p>
+                <h3>Quản lý khóa học</h3>
+                <p>Thiết lập kho học liệu đa dạng với video, tài liệu PDF, bài kiểm tra trắc nghiệm. Phân loại theo chuyên mục và quản lý cấu trúc bài giảng linh hoạt.</p>
             </div>
             
-            <div class="feature-card">
+            <!-- Card 2: Nhân sự -->
+            <div class="feature-card reveal-up" style="transition-delay: 0.2s">
                 <div class="feature-icon">
-                    <i class="ph-fill ph-certificate"></i>
+                    <i class="ph-fill ph-users-three"></i>
                 </div>
-                <h3>Chứng Chỉ Nội Bộ Nội Bật</h3>
-                <p>Hoàn thành xuất sắc khóa học để nhận ngay các chứng chỉ vinh danh, tự động cập nhật vào hồ sơ năng lực cá nhân và chia sẻ.</p>
+                <h3>Nhân sự</h3>
+                <p>Quản lý tài khoản học viên, tổ chức phòng ban theo sơ đồ công ty, phân quyền truy cập thông minh và chỉ định lộ trình học tập bắt buộc cho từng nhân sự.</p>
             </div>
 
-            <div class="feature-card">
+            <!-- Card 3: Tiến độ học tập -->
+            <div class="feature-card reveal-up" style="transition-delay: 0.3s">
                 <div class="feature-icon">
-                    <i class="ph-fill ph-game-controller"></i>
+                    <i class="ph-fill ph-chart-line-up"></i>
                 </div>
-                <h3>Game Hóa (Gamification)</h3>
-                <p>Tích lũy điểm số, nhận huy hiệu qua từng bài học để bứt phá lên đỉnh bảng xếp hạng (Leaderboard) của công ty.</p>
+                <h3>Tiến độ học tập</h3>
+                <p>Giám sát thời gian tham gia học, thống kê tỷ lệ hoàn thành bài học, lịch sử làm bài kiểm tra và tự động gửi thông báo nhắc nhở khi đến hạn.</p>
             </div>
+
+            <!-- Card 4: Báo cáo -->
+            <div class="feature-card reveal-up" style="transition-delay: 0.4s">
+                <div class="feature-icon">
+                    <i class="ph-fill ph-chart-bar"></i>
+                </div>
+                <h3>Báo cáo</h3>
+                <p>Hệ thống báo cáo trực quan, xuất dữ liệu học tập chi tiết của từng cá nhân hoặc phòng ban, hỗ trợ đánh giá hiệu quả đào tạo chính xác.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials">
+        <div class="section-header reveal-up">
+            <h2>Khách hàng nói gì về chúng tôi</h2>
+            <p>Hàng trăm doanh nghiệp tại Việt Nam đã chuyển đổi số thành công công tác đào tạo.</p>
+        </div>
+        <div class="testimonial-grid">
+            <div class="testimonial-card reveal-up" style="transition-delay: 0.1s">
+                <div class="quote-icon"><i class="ph-fill ph-quotes"></i></div>
+                <p class="testimonial-text">"Hệ thống trực quan, dễ dùng. Từ khi áp dụng Corporate LMS, thời gian onboarding nhân sự mới của chúng tôi giảm từ 2 tuần xuống còn 3 ngày, tiết kiệm đáng kể chi phí đào tạo."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">MT</div>
+                    <div class="author-info">
+                        <h4>Nguyễn Minh Tuấn</h4>
+                        <p>Giám đốc Nhân sự, TechViet Solutions</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal-up" style="transition-delay: 0.2s">
+                <div class="quote-icon"><i class="ph-fill ph-quotes"></i></div>
+                <p class="testimonial-text">"Tính năng giao lộ trình học tập bắt buộc cho từng phòng ban hoạt động rất hiệu quả. Chúng tôi có thể dễ dàng đo lường năng lực và tỷ lệ hoàn thành của nhân viên."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">HL</div>
+                    <div class="author-info">
+                        <h4>Trần Hoàng Lan</h4>
+                        <p>Trưởng phòng L&D, VinaCorp</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card reveal-up" style="transition-delay: 0.3s">
+                <div class="quote-icon"><i class="ph-fill ph-quotes"></i></div>
+                <p class="testimonial-text">"Việc số hóa tài liệu nội bộ chưa bao giờ dễ dàng đến thế. Đội ngũ kỹ thuật hỗ trợ rất nhiệt tình, hệ thống chạy mượt mà và bảo mật dữ liệu tuyệt đối."</p>
+                <div class="testimonial-author">
+                    <div class="author-avatar">QP</div>
+                    <div class="author-info">
+                        <h4>Lê Quang Phát</h4>
+                        <p>CEO, Alpha Retail Group</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq">
+        <div class="section-header reveal-up">
+            <h2>Câu hỏi thường gặp</h2>
+            <p>Giải đáp những thắc mắc chung về hệ thống Corporate LMS.</p>
+        </div>
+        <div class="faq-container">
+            <div class="faq-item reveal-up" style="transition-delay: 0.1s">
+                <button class="faq-question">
+                    Dữ liệu nội bộ của công ty có được bảo mật không?
+                    <i class="ph-bold ph-caret-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Hệ thống sử dụng các tiêu chuẩn mã hóa dữ liệu tiên tiến nhất (AES-256) và được lưu trữ trên hạ tầng cloud bảo mật cao. Chúng tôi cam kết không chia sẻ dữ liệu với bất kỳ bên thứ ba nào, đảm bảo an toàn tuyệt đối cho tài sản trí tuệ của doanh nghiệp.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal-up" style="transition-delay: 0.2s">
+                <button class="faq-question">
+                    Chi phí triển khai hệ thống như thế nào?
+                    <i class="ph-bold ph-caret-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Chi phí được tính dựa trên số lượng user (người dùng) và gói tính năng doanh nghiệp lựa chọn. Chúng tôi có các gói linh hoạt từ quy mô nhỏ (dưới 50 nhân sự) đến quy mô tập đoàn. Bạn có thể liên hệ để nhận báo giá chi tiết.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal-up" style="transition-delay: 0.3s">
+                <button class="faq-question">
+                    Mất bao lâu để setup hệ thống và bắt đầu sử dụng?
+                    <i class="ph-bold ph-caret-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Quá trình khởi tạo môi trường mất chưa tới 24h. Đội ngũ CSM (Customer Success) của chúng tôi sẽ đồng hành cùng doanh nghiệp để import dữ liệu, tùy chỉnh giao diện (logo, màu sắc) và training sử dụng trong tuần đầu tiên.</p>
+                </div>
+            </div>
+            <div class="faq-item reveal-up" style="transition-delay: 0.4s">
+                <button class="faq-question">
+                    Có hỗ trợ kỹ thuật trong quá trình sử dụng không?
+                    <i class="ph-bold ph-caret-down faq-icon"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Chắc chắn rồi. Chúng tôi cung cấp kênh hỗ trợ kỹ thuật 24/7 qua hệ thống ticket, email và tổng đài. Mọi sự cố hoặc thắc mắc trong quá trình vận hành sẽ được đội ngũ kỹ sư xử lý kịp thời.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Block -->
+    <section class="cta-block reveal-up">
+        <div class="cta-container">
+            <h2>Sẵn sàng nâng tầm đội ngũ của bạn?</h2>
+            <p>Bắt đầu xây dựng văn hóa học tập chủ động và tối ưu chi phí đào tạo nội bộ ngay hôm nay.</p>
+            <a href="/Auth/Login" class="btn-hero-primary">
+                Bắt đầu ngay <i class="ph-bold ph-arrow-right"></i>
+            </a>
         </div>
     </section>
 
     <!-- Footer -->
     <footer>
         <div class="footer-logo">
-            <i class="ph-fill ph-graduation-cap"></i> Corporate LMS Pro
+            <img src="/favicon.ico" alt="Logo" />
+            <span>Corporate LMS</span>
         </div>
-        <p class="footer-text">Nền tảng đào tạo nhân sự hàng đầu, giúp doanh nghiệp phát triển bền vững qua từng cá nhân.</p>
+        <p class="footer-text">Hệ thống quản lý đào tạo nội bộ chuyên nghiệp dành cho doanh nghiệp hiện đại.</p>
         
         <div class="copyright">
-            &copy; @DateTime.Now.Year Corporate LMS Pro. All rights reserved.
+            &copy; @DateTime.Now.Year Corporate LMS. Tất cả các quyền được bảo lưu.
         </div>
     </footer>
 
-    <!-- Smooth Scroll JS -->
+    <!-- Header scroll background change effect -->
     <script>
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll Reveal
+        const revealElements = document.querySelectorAll('.reveal-up');
+        
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    
+                    // Trigger count up if it's stats bar
+                    if (entry.target.classList.contains('stats-bar')) {
+                        startCounters();
+                    }
+                    
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            root: null,
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Count Up Stats
+        let countersStarted = false;
+        function startCounters() {
+            if (countersStarted) return;
+            countersStarted = true;
+            
+            const counters = document.querySelectorAll('.counter');
+            const speed = 200; // The lower the slower
+
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const updateCount = () => {
+                    const count = +counter.innerText.replace(/,/g, '');
+                    const inc = target / speed;
+
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count + inc).toLocaleString('en-US');
+                        setTimeout(updateCount, 15);
+                    } else {
+                        counter.innerText = target.toLocaleString('en-US');
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // FAQ Accordion
+        const faqItems = document.querySelectorAll('.faq-item');
+        faqItems.forEach(item => {
+            const btn = item.querySelector('.faq-question');
+            btn.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                
+                // Close all others
+                faqItems.forEach(otherItem => {
+                    otherItem.classList.remove('active');
                 });
+
+                if (!isActive) {
+                    item.classList.add('active');
+                }
             });
         });
     </script>

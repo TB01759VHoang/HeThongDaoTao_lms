@@ -1,0 +1,116 @@
+﻿<div id="schedules" class="page-section" style="display:none">
+        <div class="stats-grid" id="scheduleStats" style="margin-bottom:18px"></div>
+
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-body" style="display:flex; gap:16px; flex-wrap:wrap">
+                <div style="flex:1; min-width:250px">
+                    <label style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px; display:block">Tìm lịch học</label>
+                    <input type="text" id="scheduleSearchInput" class="form-input" placeholder="Tìm theo tiêu đề, khóa học, giảng viên..." oninput="filterSchedules()">
+                </div>
+                <div style="width:200px">
+                    <label style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px; display:block">Trạng thái</label>
+                    <select id="scheduleStatusFilter" class="form-input" onchange="filterSchedules()">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Sắp diễn ra">Sắp diễn ra</option>
+                        <option value="Đang diễn ra">Đang diễn ra</option>
+                        <option value="Đã kết thúc">Đã kết thúc</option>
+                    </select>
+                </div>
+                <div style="width:200px">
+                    <label style="font-size:12px; font-weight:700; color:#475569; margin-bottom:6px; display:block">Buổi học</label>
+                    <select id="scheduleSessionFilter" class="form-input" onchange="filterSchedules()">
+                        <option value="">Tất cả buổi</option>
+                        <option value="Sáng">Sáng</option>
+                        <option value="Chiều">Chiều</option>
+                        <option value="Tối">Tối</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-body" style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                <div>
+                    <div style="font-size:16px;font-weight:700;color:#0f172a">Quản lý lịch học</div>
+                    <div style="font-size:13px;color:#64748b">Admin có thể thêm, sửa, xóa lịch học offline cho toàn hệ thống.</div>
+                </div>
+                <button class="btn btn-primary" onclick="openScheduleModal()">+ Thêm lịch học</button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Lịch học sắp diễn ra</div>
+                    <div class="card-subtitle">Chia theo từng buổi để dễ kiểm tra và chỉnh sửa nhanh.</div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="scheduleCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px"></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="table-wrapper">
+                <table class="lms-table">
+                    <thead>
+                        <tr>
+                            <th>Tiêu đề</th>
+                            <th>Khóa học</th>
+                            <th>Thời gian</th>
+                            <th>Địa điểm</th>
+                            <th>Phụ trách</th>
+                            <th>Phòng ban</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTable">
+                        <tr><td colspan="7"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    <!-- ====== PAGE: Attendance Management ====== -->
+    <div id="attendance" class="page-section" style="display:none">
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">📋 Quản lý điểm danh toàn hệ thống</div>
+                    <div class="card-subtitle">Theo dõi và chỉnh sửa lịch sử điểm danh của nhân viên.</div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div style="display:flex; gap:16px; flex-wrap:wrap">
+                    <div style="flex:1; min-width:250px">
+                        <label class="form-label">Chọn buổi học/Sự kiện</label>
+                        <select id="attendanceEventFilter" class="form-input" onchange="loadAttendanceList()"></select>
+                    </div>
+                    <div style="width:200px">
+                        <label class="form-label">Phòng ban</label>
+                        <select id="attendanceDeptFilter" class="form-input" onchange="loadAttendanceList()">
+                            <option value="">Tất cả phòng ban</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="table-wrapper">
+                <table class="lms-table">
+                    <thead>
+                        <tr>
+                            <th>Nhân viên</th>
+                            <th>Mã NV</th>
+                            <th>Phòng ban</th>
+                            <th>Sự kiện</th>
+                            <th>Thời gian</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                        <tr><td colspan="6" style="text-align:center; padding:20px; color:#94a3b8">Chọn một sự kiện hoặc phòng ban để xem dữ liệu.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

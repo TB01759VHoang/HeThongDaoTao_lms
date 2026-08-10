@@ -60,4 +60,7 @@ public partial class Department
 
     [InverseProperty("OwnerDepartment")]
     public virtual ICollection<Course> OwnedCourses { get; set; } = new List<Course>();
+
+    [InverseProperty("Department")]
+    public virtual ICollection<CategoryDepartment> CategoryDepartments { get; set; } = new List<CategoryDepartment>();
 }

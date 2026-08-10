@@ -1,0 +1,1204 @@
+/* =============================================================
+   LMS Design System — Cards
+   Không dùng box-shadow, dùng viền + chênh lệch màu nền
+   ============================================================= */
+
+.card,
+.glass-card,
+.modal-card,
+.calendar-shell,
+.course-card,
+.emp-card,
+.mgr-kpi,
+.stat-card,
+.profile-stat-box,
+.schedule-item,
+.rank-item,
+.info-item,
+.notif-card,
+.badge-card,
+.event-card,
+.survey-card {
+  background: var(--color-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+/* Hover: nổi nhẹ (box-shadow) + đổi màu viền sang xanh Primary để báo hiệu interactive */
+.card,
+.glass-card,
+.stat-card,
+.mgr-kpi,
+.course-card,
+.emp-card,
+.q-card,
+.modal-card,
+.notif-card,
+.event-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.card:hover,
+.glass-card:hover,
+.stat-card:hover,
+.mgr-kpi:hover,
+.course-card:hover,
+.emp-card:hover,
+.q-card:hover,
+.notif-card:hover,
+.event-card:hover {
+  border-color: #2563EB;
+  
+  transform: translateY(-2px);
+}
+
+/* ── Card layout ── */
+.card-header {
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.card-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.card-subtitle,
+.meta-line,
+.course-list-meta,
+.rank-note {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+/* ── Modern Course Card Anatomy (Layering & Depth) ── */
+.course-card.modern-course-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+}
+
+.course-card.modern-course-card:hover {
+  transform: translateY(-4px) !important;
+  border-color: #2563EB !important;
+  
+}
+
+.course-card-thumb {
+  width: 100%;
+  height: 140px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.course-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.course-card.modern-course-card:hover .course-card-thumb img {
+  transform: scale(1.05);
+}
+
+.course-card-badge-overlay {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}
+
+.course-card-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.course-card-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.course-card-title {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  color: #111827 !important;
+  margin: 0 0 6px 0 !important;
+  line-height: 1.4 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 42px;
+}
+
+.course-card-meta {
+  font-size: 12.5px;
+  color: #475467;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.course-card-progress {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.course-card-actions {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+}
+
+.course-card-actions .w-100 {
+  width: 100%;
+}
+
+.card-footer {
+  padding: 14px 20px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* ── Stat / KPI Cards ── */
+.kpi-card,
+.stat-card,
+.mgr-kpi {
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+
+
+/* ── Stat Icon (Badge circle) ── */
+.stat-icon,
+.mgr-kpi-icon,
+.course-icon-box,
+.permission-mini-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--badge-blue-bg);
+  color: var(--badge-blue-fg);
+  font-size: 16px;
+}
+
+.stat-icon.green,
+.mgr-kpi-icon.green { background: var(--badge-green-bg); color: var(--badge-green-fg); }
+.stat-icon.purple,
+.mgr-kpi-icon.purple { background: var(--badge-purple-bg); color: var(--badge-purple-fg); }
+.stat-icon.yellow,
+.mgr-kpi-icon.yellow { background: var(--badge-yellow-bg); color: var(--badge-yellow-fg); }
+
+/* ── Stat values ── */
+.stat-value,
+.mgr-kpi-value,
+.hero-number,
+.score-text,
+.profile-stat-num {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.mgr-kpi-label,
+.profile-stat-lbl,
+.timer-label,
+.question-label,
+.calendar-head,
+.form-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+}
+
+.stat-change {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.stat-change.up   { color: var(--badge-green-fg); }
+.stat-change.down { color: var(--color-danger); }
+
+/* ── Course cards ── */
+.courses-grid,
+.course-grid,
+.event-grid,
+.survey-grid,
+.notif-grid,
+.badge-grid,
+.emp-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.course-card,
+.course-list-item,
+.event-card,
+.survey-card,
+.notif-card,
+.badge-card,
+.emp-card,
+.rank-item,
+.info-item,
+.schedule-item {
+  padding: 16px;
+}
+
+/* ── Quick Profile List (Clean Text Display) ── */
+.quick-profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.quick-profile-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  
+}
+
+.quick-profile-label {
+  font-size: 12px;
+  color: #475467;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.quick-profile-value {
+  font-size: 14px;
+  color: #111827;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.course-thumb {
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 16px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-bottom: 1px solid var(--border-color);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.course-category {
+  margin-bottom: 8px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.course-title,
+.emp-card-name,
+.course-list-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text);
+  line-height: 1.35;
+}
+
+.course-body {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.course-footer {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ── Profile / Score ── */
+.profile-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(460px, 100vw);
+  height: 100vh;
+  background: var(--color-surface);
+  border-left: 1px solid var(--border-color);
+}
+
+.score-wrap,
+.score-panel {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+
+.timer-card,
+.score-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.timer-val {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.progress-circle {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(var(--color-primary) 0%, var(--color-surface-subtle) 0%);
+  position: relative;
+}
+
+.progress-circle::after {
+  content: "";
+  position: absolute;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.score-text {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Calendar ── */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar-cell {
+  min-height: 100px;
+  padding: 10px;
+  border-right: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--color-surface);
+}
+
+.calendar-cell:nth-child(7n) {
+  border-right: 0;
+}
+
+.calendar-cell.today {
+  background: var(--color-primary-light);
+}
+
+.calendar-cell.muted {
+  background: var(--color-surface-soft);
+  color: var(--color-text-muted);
+}
+
+.calendar-day-number {
+  display: flex;
+  justify-content: flex-end;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.calendar-event {
+  margin-bottom: 4px;
+  padding: 4px 8px;
+  border-radius: var(--radius-md);
+  background: var(--badge-blue-bg);
+  color: var(--badge-blue-fg);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.calendar-event.exam {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* ── Timeline & list ── */
+.timeline-mini,
+.timeline-mini-item,
+.rank-list,
+.info-list,
+.schedule-list {
+  display: grid;
+  gap: 10px;
+}
+
+.timeline-mini-item {
+  grid-template-columns: 12px 1fr;
+  align-items: flex-start;
+}
+
+.timeline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  margin-top: 6px;
+}
+
+/* ── Hero layout ── */
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* =============================================================
+   Course Card v2 — SaaS Grid Layout
+   Anatomy: Header (code + status badge + actions menu)
+            Body (icon + title + tags)
+            Footer (progress + CTA)
+   Không box-shadow, radius-md cho card, radius-pill cho badge/btn
+   ============================================================= */
+
+/* Grid container cho danh sách khóa học */
+.courses-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+/* Vỏ thẻ */
+.course-card-v2 {
+  background: var(--color-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
+  position: relative;
+  height: 100%;
+}
+
+.course-card-v2:hover {
+  border-color: var(--color-primary-outline);
+  background: color-mix(in srgb, var(--color-primary-light) 14%, var(--color-surface));
+}
+
+/* ── Header: code + status badge + actions menu ── */
+.ccv2-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ccv2-code {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ccv2-status-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 9px;
+}
+
+/* ── Actions Dropdown (3 chấm) ── */
+.ccv2-actions-wrap {
+  position: relative;
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.ccv2-menu-trigger {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+  line-height: 1;
+}
+
+.ccv2-menu-trigger:hover {
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  border-color: var(--border-color);
+}
+
+.ccv2-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 140px;
+  background: var(--color-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 50;
+}
+
+.ccv2-actions-wrap.open .ccv2-dropdown {
+  display: flex;
+}
+
+.ccv2-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--motion-fast), color var(--motion-fast);
+}
+
+.ccv2-dropdown-item:hover {
+  background: var(--color-surface-soft);
+  color: var(--color-primary);
+}
+
+.ccv2-dropdown-item.danger:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+/* ── Body: icon + title + tags ── */
+.ccv2-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.ccv2-course-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--badge-blue-bg);
+  color: var(--badge-blue-fg);
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.ccv2-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-text);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ccv2-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ccv2-tags .badge {
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+/* ── Footer: progress + CTA ── */
+.ccv2-footer {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ccv2-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1;
+}
+
+.ccv2-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  overflow: hidden;
+}
+
+.ccv2-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--badge-green-fg);
+  transition: width var(--motion-slow);
+}
+
+.ccv2-cta {
+  width: 100%;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 14px;
+  margin-top: 2px;
+  justify-content: center;
+}
+
+/* ── Empty / Error state ── */
+.ccv2-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 56px 24px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.ccv2-empty i {
+  display: block;
+  font-size: 36px;
+  margin-bottom: 12px;
+  color: var(--color-text-muted);
+}
+
+/* ========================================================= */
+/* COURSE CARD V3 (SAAS DESIGN)                              */
+/* ========================================================= */
+
+.course-card-v3 {
+  background: var(--color-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  height: 100%;
+  
+  transition: transform var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.course-card-v3:hover {
+  transform: translateY(-4px);
+  
+}
+
+/* ── Thumbnail Area ── */
+.ccv3-thumbnail {
+  height: 140px;
+  background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ccv3-thumbnail i {
+  font-size: 48px;
+  opacity: 0.8;
+}
+
+.ccv3-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+}
+
+.ccv3-actions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.ccv3-btn-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: white;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  
+  transition: color 0.2s, background 0.2s;
+}
+
+.ccv3-btn-circle:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+/* ── Body Area ── */
+.ccv3-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.ccv3-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-text);
+  line-height: 1.4;
+  margin-bottom: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ccv3-code {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-bottom: 12px;
+  font-family: monospace;
+}
+
+.ccv3-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.ccv3-tags .badge {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+/* ── Metrics Grid ── */
+.ccv3-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ccv3-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ccv3-metric-val {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ccv3-metric-val i {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.ccv3-metric-label {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* ── Progress ── */
+.ccv3-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
+}
+
+.ccv3-progress-track {
+  height: 6px;
+  background: var(--color-surface-soft);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.ccv3-progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 999px;
+}
+
+/* ── Footer ── */
+.ccv3-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.ccv3-instructor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ccv3-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ccv3-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ccv3-instructor-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.ccv3-instructor-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.ccv3-instructor-title {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.ccv3-footer-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.ccv3-btn-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  transition: all 0.2s;
+}
+
+.ccv3-btn-icon:hover {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+/* =============================================================
+   Course Card Selection Checkbox (Nút checkbox tròn chọn khóa học)
+   Áp dụng đồng loạt cho TẤT CẢ các trang có hiển thị Course Card
+   ============================================================= */
+
+/* Position wrapper và positioning trực tiếp ở góc trên phải của Card */
+.course-card .card-select-wrap,
+.course-card-v2 .card-select-wrap,
+.course-card-v3 .card-select-wrap,
+.modern-course-card .card-select-wrap,
+.ccv3-thumbnail .card-select-wrap,
+.card .card-select-wrap,
+.course-card > input[type="checkbox"],
+.course-card-v2 > input[type="checkbox"],
+.course-card-v3 > input[type="checkbox"],
+.modern-course-card > input[type="checkbox"],
+.ccv3-thumbnail > input[type="checkbox"],
+.course-card > .card-checkbox,
+.course-card-v2 > .card-checkbox,
+.course-card-v3 > .card-checkbox,
+.modern-course-card > .card-checkbox,
+.ccv3-thumbnail > .card-checkbox,
+.course-card > .course-card-select,
+.course-card-v2 > .course-card-select,
+.course-card-v3 > .course-card-select,
+.modern-course-card > .course-card-select,
+.ccv3-thumbnail > .course-card-select,
+.course-card > .round-checkbox,
+.course-card-v2 > .round-checkbox,
+.course-card-v3 > .round-checkbox,
+.modern-course-card > .round-checkbox,
+.ccv3-thumbnail > .round-checkbox {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+}
+
+/* Nút checkbox tròn chọn khóa học ở góc trên phải */
+.course-card-select,
+.card-checkbox,
+.course-card-checkbox,
+.course-select-check,
+.card-check-circle,
+.course-card-check,
+.round-checkbox,
+.circle-checkbox,
+.ccv3-select-btn,
+input[type="checkbox"].course-card-select,
+input[type="checkbox"].card-checkbox,
+input[type="checkbox"].course-card-checkbox,
+input[type="checkbox"].round-checkbox,
+input[type="checkbox"].circle-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+  border: 2px solid #94A3B8; /* Viền đậm hơn khi chưa chọn để dễ nhận biết */
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  outline: none;
+  
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 1. Icon dấu tích (✓) mờ nhạt khi ở trạng thái chưa chọn */
+.course-card-select::after,
+.card-checkbox::after,
+.course-card-checkbox::after,
+.course-select-check::after,
+.card-check-circle::after,
+.course-card-check::after,
+.round-checkbox::after,
+.circle-checkbox::after,
+.ccv3-select-btn::after,
+input[type="checkbox"].course-card-select::after,
+input[type="checkbox"].card-checkbox::after,
+input[type="checkbox"].course-card-checkbox::after,
+input[type="checkbox"].round-checkbox::after,
+input[type="checkbox"].circle-checkbox::after {
+  content: "✓";
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748B;
+  opacity: 0.4; /* Dấu tích mờ nhạt báo hiệu đây là nút có thể chọn */
+  line-height: 1;
+  transition: all 0.2s ease;
+  transform: scale(0.9);
+}
+
+/* 4. Tăng nhẹ vùng bấm (hit area) để dễ click trên mobile/tablet */
+.course-card-select::before,
+.card-checkbox::before,
+.course-card-checkbox::before,
+.course-select-check::before,
+.card-check-circle::before,
+.course-card-check::before,
+.round-checkbox::before,
+.circle-checkbox::before,
+.ccv3-select-btn::before,
+input[type="checkbox"].course-card-select::before,
+input[type="checkbox"].card-checkbox::before,
+input[type="checkbox"].course-card-checkbox::before,
+input[type="checkbox"].round-checkbox::before,
+input[type="checkbox"].circle-checkbox::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: -8px;
+  right: -8px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+/* 2. Hover vào: đổi con trỏ pointer + đổi màu nền/viền rõ ràng hơn */
+.course-card-select:hover,
+.card-checkbox:hover,
+.course-card-checkbox:hover,
+.course-select-check:hover,
+.card-check-circle:hover,
+.course-card-check:hover,
+.round-checkbox:hover,
+.circle-checkbox:hover,
+.ccv3-select-btn:hover,
+input[type="checkbox"].course-card-select:hover,
+input[type="checkbox"].card-checkbox:hover,
+input[type="checkbox"].course-card-checkbox:hover,
+input[type="checkbox"].round-checkbox:hover,
+input[type="checkbox"].circle-checkbox:hover {
+  cursor: pointer;
+  border-color: #10B981;
+  background-color: #FFFFFF;
+  
+  transform: scale(1.1);
+}
+
+.course-card-select:hover::after,
+.card-checkbox:hover::after,
+.course-card-checkbox:hover::after,
+.course-select-check:hover::after,
+.card-check-circle:hover::after,
+.course-card-check:hover::after,
+.round-checkbox:hover::after,
+.circle-checkbox:hover::after,
+.ccv3-select-btn:hover::after,
+input[type="checkbox"].course-card-select:hover::after,
+input[type="checkbox"].card-checkbox:hover::after,
+input[type="checkbox"].course-card-checkbox:hover::after,
+input[type="checkbox"].round-checkbox:hover::after,
+input[type="checkbox"].circle-checkbox:hover::after {
+  opacity: 0.8;
+  color: #059669;
+  transform: scale(1);
+}
+
+/* 3. Khi đã chọn (checked) → nền tô đầy màu xanh + icon dấu tích trắng hiện rõ */
+.course-card-select:checked,
+.card-checkbox:checked,
+.course-card-checkbox:checked,
+.course-select-check:checked,
+.card-check-circle.checked,
+.course-card-check.checked,
+.round-checkbox:checked,
+.circle-checkbox:checked,
+.ccv3-select-btn.active,
+.ccv3-select-btn.selected,
+input[type="checkbox"].course-card-select:checked,
+input[type="checkbox"].card-checkbox:checked,
+input[type="checkbox"].course-card-checkbox:checked,
+input[type="checkbox"].round-checkbox:checked,
+input[type="checkbox"].circle-checkbox:checked {
+  background-color: #10B981 !important; /* Xanh lá đậm nét tô đầy */
+  border-color: #059669 !important;
+  
+}
+
+.course-card-select:checked::after,
+.card-checkbox:checked::after,
+.course-card-checkbox:checked::after,
+.course-select-check:checked::after,
+.card-check-circle.checked::after,
+.course-card-check.checked::after,
+.round-checkbox:checked::after,
+.circle-checkbox:checked::after,
+.ccv3-select-btn.active::after,
+.ccv3-select-btn.selected::after,
+input[type="checkbox"].course-card-select:checked::after,
+input[type="checkbox"].card-checkbox:checked::after,
+input[type="checkbox"].course-card-checkbox:checked::after,
+input[type="checkbox"].round-checkbox:checked::after,
+input[type="checkbox"].circle-checkbox:checked::after {
+  content: "✓";
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+  font-weight: 900 !important;
+  transform: scale(1.15) !important;
+}
+

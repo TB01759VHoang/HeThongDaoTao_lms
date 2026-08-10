@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -30,4 +30,7 @@ public partial class Category
 
     [InverseProperty("Category")]
     public virtual ICollection<QuestionBank> QuestionBanks { get; set; } = new List<QuestionBank>();
+
+    [InverseProperty("Category")]
+    public virtual ICollection<CategoryDepartment> CategoryDepartments { get; set; } = new List<CategoryDepartment>();
 }

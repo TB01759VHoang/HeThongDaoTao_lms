@@ -1,0 +1,29 @@
+﻿<div id="hr-notifications" class="page-section" style="display:none">
+        <div class="card">
+            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <div class="card-title">🔔 Danh sách thông báo đề xuất</div>
+                    <div class="card-subtitle">Xem các đề xuất xin gia hạn khóa học và thông báo từ nhân viên.</div>
+                </div>
+                <div>
+                    <button class="btn btn-secondary btn-sm" onclick="markAllHrNotificationsRead()">Đọc tất cả</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-wrapper">
+                    <table class="lms-table">
+                        <thead>
+                            <tr>
+                                <th>Tiêu đề / Nội dung</th>
+                                <th>Trạng thái</th>
+                                <th style="width:200px; text-align:center;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hrNotificationsTable">
+                            <tr><td colspan="3"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>

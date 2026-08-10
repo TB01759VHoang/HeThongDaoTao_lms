@@ -1,0 +1,36 @@
+﻿<div id="exports" class="page-section" style="display:none">
+        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:20px">
+            <div class="card">
+                <div class="card-header"><div class="card-title">📥 Xuất Danh Sách Nhân Viên</div></div>
+                <div class="card-body">
+                    <p style="font-size:13px;color:#64748b;margin-bottom:16px">Xuất toàn bộ danh sách nhân viên ra file Excel bao gồm phòng ban, chức danh, roles.</p>
+                    <div class="form-group">
+                        <label style="font-size:12px;font-weight:600">Lọc theo trạng thái</label>
+                        <select id="exportUserStatus" class="form-input">
+                            <option value="">Tất cả</option>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" style="width:100%" onclick="exportExcel('users')">📥 Tải xuống Excel</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-title">📈 Báo Cáo Đào Tạo</div></div>
+                <div class="card-body">
+                    <p style="font-size:13px;color:#64748b;margin-bottom:16px">Xuất báo cáo phân công đào tạo, trạng thái hoàn thành, hạn nộp theo từng nhân viên.</p>
+                    <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:10px;margin-bottom:16px;font-size:12px;color:#065f46">💡 Các dòng quá hạn sẽ được tô đỏ trong Excel</div>
+                    <button class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,#059669,#10b981)" onclick="exportExcel('training-report')">📥 Tải xuống Excel</button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-title">📝 Kết Quả Bài Kiểm Tra</div></div>
+                <div class="card-body">
+                    <p style="font-size:13px;color:#64748b;margin-bottom:16px">Xuất kết quả bài kiểm tra đã hoàn thành, điểm số và kết quả Đạt/Không Đạt.</p>
+                    <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:10px;margin-bottom:16px;font-size:12px;color:#7f1d1d">❌ Kết quả Không Đạt sẽ được tô đỏ</div>
+                    <button class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,#dc2626,#ef4444)" onclick="exportExcel('exam-results')">📥 Tải xuống Excel</button>
+                </div>
+            </div>
+        </div>
+        <div id="exportMsg" style="margin-top:16px;padding:12px 20px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.3);border-radius:8px;font-size:13px;color:#1e40af;display:none">⏳ Đang tạo file Excel, vui lòng chờ ...</div>
+    </div>

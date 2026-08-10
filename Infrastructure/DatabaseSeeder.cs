@@ -132,7 +132,7 @@ public static class DatabaseSeeder
             if (ru.CustomUsername != null)
             {
                 username = ru.CustomUsername;
-                email = ru.CustomUsername + "@basau.net";
+                email = ru.CustomUsername + "@gmail.com";
             }
             else
             {
@@ -878,7 +878,7 @@ public static class DatabaseSeeder
         if (string.IsNullOrWhiteSpace(fullName))
         {
             username = "user" + Guid.NewGuid().ToString("N").Substring(0, 8);
-            email = username + "@basau.net";
+            email = username + "@gmail.com";
             return;
         }
 
@@ -888,7 +888,7 @@ public static class DatabaseSeeder
         if (parts.Length == 0)
         {
             username = "user" + Guid.NewGuid().ToString("N").Substring(0, 8);
-            email = username + "@basau.net";
+            email = username + "@gmail.com";
             return;
         }
 
@@ -906,7 +906,7 @@ public static class DatabaseSeeder
         string normalizedEmpCode = (employeeCode ?? "").Trim().ToLower();
 
         username = ten + hoDemChars + normalizedEmpCode;
-        email = username + "@basau.net";
+        email = username + "@gmail.com";
     }
 
     private static readonly string[] VietNameseSigns = new string[]

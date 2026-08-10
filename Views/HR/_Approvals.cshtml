@@ -1,0 +1,43 @@
+<div id="approvals" class="page-section" style="display:none">
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">⚖️ Phê duyệt tài liệu đào tạo</div>
+                    <div class="card-subtitle">Xem xét và phê duyệt các tài liệu (Chương, Bài học, Quiz) do Giảng viên/Manager gửi lên.</div>
+                </div>
+            </div>
+            <div class="card-body" style="padding: 14px 20px; border-top: 1px solid #e2e8f0;">
+                <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center">
+                    <div class="input-wrap" style="flex:1; min-width:200px">
+                        <span class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg></span>
+                        <input id="approvalSearch" type="text" class="form-input with-icon" placeholder="Tìm tên tài liệu hoặc mã người tạo..." oninput="filterApprovals()">
+                    </div>
+                    <select id="approvalStatusFilter" class="form-input" style="width:180px" onchange="filterApprovals()">
+                        <option value="Pending">Chờ duyệt</option>
+                        <option value="Approved">Đã duyệt</option>
+                        <option value="Rejected">Từ chối</option>
+                        <option value="">Tất cả trạng thái</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="table-wrapper">
+                <table class="lms-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tiêu đề</th>
+                            <th>Loại</th>
+                            <th>Người tạo</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="approvalsTable">
+                        <tr><td colspan="6"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>

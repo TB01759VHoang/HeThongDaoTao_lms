@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -22,6 +22,8 @@ public partial class UserExam
     public decimal? Score { get; set; }
 
     public bool? IsFinish { get; set; }
+
+    public bool? IsCheated { get; set; }
 
     [Column(TypeName = "datetime")]
     public DateTime? StartTime { get; set; }

@@ -10,15 +10,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@courseTitle - LMS</title>
-    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dashboard.css?v=2" asp-append-version="true" />
     <script src="https://www.youtube.com/iframe_api"></script>
     <script src="~/js/app.js" asp-append-version="true"></script>
     <style>
         :root {
             --brand: var(--color-primary);
-            --brand-light: var(--color-accent);
-            --brand-dark: var(--color-primary-dark);
-            --brand-2: var(--color-accent);
+            --brand-light: var(--color-primary-light);
+            --brand-dark: var(--color-primary-hover);
+            --brand-2: var(--color-primary-hover);
             --bg: var(--color-page);
             --ink: var(--color-text);
             --muted: var(--color-text-secondary);
@@ -48,12 +48,12 @@
 
         /* Sidebar Styling */
         .side {
-            background: var(--sidebar-bg);
-            color: #fff;
+            background: var(--color-surface);
+            color: var(--color-text);
             padding: 24px 20px;
             display: flex;
             flex-direction: column;
-            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            border-right: 1px solid var(--border-color);
             width: 340px;
             position: fixed;
             left: 0;
@@ -61,48 +61,46 @@
             bottom: 0;
             overflow-y: auto;
             z-index: 1000;
-            box-shadow: 20px 0 60px rgba(0,0,0,0.2);
         }
         
         .side::-webkit-scrollbar { width: 4px; }
-        .side::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        .side::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
 
         .brand { margin-bottom: 32px; animation: slideInLeft 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
         .back { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 700; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; opacity: 0.7; }
-        .back:hover { color: #fff; opacity: 1; transform: translateX(-4px); }
-        .title { font-size: 26px; font-weight: 800; line-height: 1.25; margin: 16px 0 8px; letter-spacing: -0.02em; }
+        .back:hover { color: var(--color-primary); opacity: 1; transform: translateX(-4px); }
+        .title { font-size: 22px; font-weight: 500; line-height: 1.25; margin: 16px 0 8px; letter-spacing: -0.02em; }
 
         .meter {
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(10px);
+            background: var(--color-surface-soft);
             border-radius: var(--radius-xl);
             padding: 24px;
             margin-bottom: 24px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
             animation: fadeIn 0.8s ease-out;
-            transition: transform 0.3s;
+            transition: transform 0.3s, box-shadow 0.3s;
         }
-        .meter:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.15); }
-        .meter-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255,255,255,0.4); font-weight: 800; }
-        .progress-val { font-size: 36px; font-weight: 800; margin-top: 4px; display: block; background: linear-gradient(135deg, #fff, rgba(255,255,255,0.5)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .meter-bar { height: 10px; background: rgba(255, 255, 255, 0.05); border-radius: 999px; margin-top: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); }
-        .meter-fill { height: 100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); border-radius: 999px; transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 0 20px rgba(99, 102, 241, 0.5); position: relative; overflow: hidden; }
+        .meter:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+        .meter-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #6B7A8C; font-weight: 500; }
+        .progress-val { font-size: 22px; font-weight: 500; margin-top: 4px; display: block; color: var(--color-primary); }
+        .meter-bar { height: 10px; background: rgba(0, 0, 0, 0.05); border-radius: 999px; margin-top: 16px; overflow: hidden; border: 1px solid rgba(0,0,0,0.05); }
+        .meter-fill { height: 100%; background: linear-gradient(90deg, var(--color-primary), var(--color-primary-hover)); border-radius: 999px; transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 0 20px var(--color-primary-soft); position: relative; overflow: hidden; }
         .meter-fill::after { content: ''; position: absolute; top:0; left:0; right:0; bottom:0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); animation: shimmer 2s infinite; }
 
         .eval {
-            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: var(--color-surface-soft);
+            border: 1px solid var(--border-color);
             border-radius: var(--radius-xl);
             padding: 20px;
             margin-bottom: 24px;
             font-size: 13px;
             transition: all 0.3s;
         }
-        .eval:hover { background: rgba(255,255,255,0.07); }
+        .eval:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
 
-        .tabs { display: flex; background: rgba(0,0,0,0.3); padding: 5px; border-radius: 18px; margin-bottom: 24px; position: relative; }
-        .tab { flex: 1; border: 0; background: transparent; color: rgba(255,255,255,0.5); padding: 12px; border-radius: 14px; cursor: pointer; font-weight: 700; font-size: 13px; transition: all 0.3s; z-index: 1; }
-        .tab.active { background: #fff; color: var(--ink); box-shadow: 0 8px 16px rgba(0,0,0,0.2); }
+        .tabs { display: flex; background: #F1F5F9; padding: 5px; border-radius: var(--radius-lg); margin-bottom: 24px; position: relative; }
+        .tab { flex: 1; border: 0; background: transparent; color: var(--muted); padding: 12px; border-radius: 14px; cursor: pointer; font-weight: 700; font-size: 13px; transition: all 0.3s; z-index: 1; }
+        .tab.active { background: #fff; color: var(--color-primary); }
 
         .list { padding-right: 8px; scroll-behavior: smooth; }
         .list::-webkit-scrollbar { width: 5px; }
@@ -110,8 +108,8 @@
         .list::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
         .group { margin-bottom: 28px; }
-        .group-title { font-size: 11px; color: rgba(255,255,255,0.3); font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 14px 12px; display: flex; align-items: center; gap: 10px; }
-        .group-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.05); }
+        .group-title { font-size: 11px; color: #6B7A8C; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 14px 12px; display: flex; align-items: center; gap: var(--space-sm); }
+        .group-title::after { content: ''; flex: 1; height: 1px; background: var(--color-surface-subtle); }
         
         .item { 
             padding: 16px; border-radius: 20px; margin-bottom: 10px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
@@ -122,18 +120,18 @@
         .item.active { background: linear-gradient(135deg, rgba(99, 102, 241, 0.4), rgba(99, 102, 241, 0.1)); border-color: var(--brand); box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2); }
         .item.active::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 6px; background: var(--brand); border-radius: 0 4px 4px 0; box-shadow: 0 0 15px var(--brand); }
         
-        .item-title { font-size: 14px; font-weight: 700; line-height: 1.5; color: rgba(255,255,255,0.9); }
-        .item.active .item-title { color: #fff; }
-        .item-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; color: rgba(255,255,255,0.4); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
-        .status-badge { padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.05); transition: all 0.3s; }
-        .item.active .status-badge { background: var(--brand); color: #fff; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3); }
+        .item-title { font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--color-text); }
+        .item.active .item-title { color: var(--color-primary); }
+        .item-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; color: #6B7A8C; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+        .status-badge { padding: 4px 8px; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-text-secondary); transition: all 0.3s; font-weight: 500; font-size: 11px; text-transform: none; }
+        .item.active .status-badge { background: var(--color-primary-soft); color: var(--color-primary); box-shadow: none; }
 
         .ai-summary-btn {
             background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(45, 212, 191, 0.2));
             border: 1px solid rgba(255, 255, 255, 0.1);
             color: #fff;
             padding: 4px 10px;
-            border-radius: 12px;
+            border-radius: var(--radius-pill);
             font-size: 10px;
             font-weight: 800;
             cursor: pointer;
@@ -253,7 +251,7 @@
 
         .actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; }
         .btn { 
-            border: 0; border-radius: 18px; padding: 16px 32px; font-weight: 800; font-size: 15px; 
+            border: 0; border-radius: var(--radius-pill); padding: 16px 32px; font-weight: 500; font-size: 15px; 
             cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
             display: inline-flex; align-items: center; gap: 8px;
         }
@@ -319,7 +317,7 @@
         <div class="brand">
             <a class="back" href="/Student/Index"><span>←</span> Quay lại dashboard</a>
             <div class="title">@courseTitle</div>
-            <div class="muted" style="color: rgba(255,255,255,0.5)">Học tập và phát triển kỹ năng với lộ trình tối ưu.</div>
+            <div class="muted" style="color: #6B7A8C;">Học tập và phát triển kỹ năng với lộ trình tối ưu.</div>
         </div>
 
         <div class="meter">
@@ -328,7 +326,7 @@
             <div class="meter-bar"><div class="meter-fill" id="progressBar"></div></div>
         </div>
 
-        <div class="eval" id="evalBox" style="border-radius: 20px; color: rgba(255,255,255,0.7);">
+        <div class="eval" id="evalBox" style="border-radius: 20px; color: #6B7A8C;">
             @* Chờ Javascript renderEvaluation *@
         </div>
 
@@ -350,8 +348,8 @@
                     </div>
                     <!-- Toggle Video/Doc -->
                     <div id="videoDocToggle" style="display:none; gap: 4px; background: rgba(99,102,241,0.05); padding: 4px; border-radius: 12px; border: 1px solid rgba(99,102,241,0.1);">
-                        <button type="button" class="btn" id="btnShowVideo" onclick="switchVideoDocMode('video')" style="padding: 6px 16px; font-size: 12px; font-weight: 800; border-radius: 8px; border:0; cursor:pointer; background: linear-gradient(135deg, var(--brand), var(--brand-dark)); color:#fff; box-shadow: 0 4px 10px rgba(99,102,241,0.2);">🎥 Video bài học</button>
-                        <button type="button" class="btn" id="btnShowDoc" onclick="switchVideoDocMode('doc')" style="padding: 6px 16px; font-size: 12px; font-weight: 800; border-radius: 8px; border:0; cursor:pointer; background:transparent; color:var(--muted); box-shadow:none;">🔗 Xem Tài liệu</button>
+                        <button type="button" class="btn" id="btnShowVideo" onclick="switchVideoDocMode('video')" style="padding: 6px 16px; font-size: 12px; font-weight: 800; border-radius: 8px; border:0; cursor:pointer; background: linear-gradient(135deg, var(--brand), var(--brand-dark)); color:#fff; box-shadow: 0 4px 10px rgba(99,102,241,0.2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Video bài học</button>
+                        <button type="button" class="btn" id="btnShowDoc" onclick="switchVideoDocMode('doc')" style="padding: 6px 16px; font-size: 12px; font-weight: 800; border-radius: 8px; border:0; cursor:pointer; background:transparent; color:var(--muted); box-shadow:none;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Xem Tài liệu</button>
                     </div>
                 </div>
                 <div class="viewer-body" id="contentHost">
@@ -406,7 +404,7 @@
                 <div id="commentsList" style="max-height:320px; overflow-y:auto; margin-bottom: 24px; padding-right: 8px;"></div>
                 <div style="display:flex; gap:16px; align-items:flex-end; background: #fff; padding: 12px; border-radius: 24px; border: 1px solid var(--line);">
                     <textarea id="newComment" class="comment-input" style="border:0; padding: 8px; min-height: 44px; max-height: 120px;" placeholder="Chia sẻ cảm nghĩ hoặc thắc mắc của bạn..."></textarea>
-                    <button class="btn btn-primary" style="padding: 10px 24px; border-radius: 14px;" onclick="postComment()">Gửi 📤</button>
+                    <button class="btn btn-primary" style="padding: 10px 24px; border-radius: 14px;" onclick="postComment()">Gửi <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-left: 4px;"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
                 </div>
             </div>
         </section>
@@ -418,7 +416,7 @@
     <div class="ai-modal-box">
         <div class="ai-modal-header">
             <div>
-                <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.1em; color:var(--brand); font-weight:800; margin-bottom:4px;">✨ AI Chapter Summary</div>
+                <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.1em; color:var(--brand); font-weight:800; margin-bottom:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>AI Chapter Summary</div>
                 <div id="aiSummaryTitle" style="font-size:22px; font-weight:800; color:var(--ink)">Tóm tắt chương</div>
             </div>
             <button class="close-ai-modal" onclick="closeAISummary()">✕</button>
@@ -505,9 +503,9 @@ function renderEvaluation() {
     const rankColors = { 'Xuất sắc': '#10b981', 'Giỏi': '#6366f1', 'Khá': '#f59e0b', 'Trung bình': '#64748b', 'Không đạt': '#ef4444' };
     const rankColor = rankColors[e.ranking] || '#fff';
     document.getElementById('evalBox').innerHTML = `
-        <div class="muted" style="color:rgba(255,255,255,0.5)">Xếp loại đề xuất</div>
+        <div class="muted" style="color:#6B7A8C">Xếp loại đề xuất</div>
         <div style="font-size:26px;font-weight:800;margin:8px 0 4px;color:${rankColor}">${e.ranking}</div>
-        <div class="muted" style="color:rgba(255,255,255,0.5)">Tổng điểm ${e.weightedScore}% | Quiz TB ${e.quizAverage}%</div>
+        <div class="muted" style="color:#6B7A8C">Tổng điểm ${e.weightedScore}% | Quiz TB ${e.quizAverage}%</div>
     `;
     const noteEl = document.getElementById('summaryNote');
     if (noteEl) noteEl.textContent = e.note;
@@ -531,18 +529,18 @@ function renderSidebar() {
                 const pct = getLessonProgressPct(l);
                 const isActive = currentLessonId === l.lessonId;
                 const isVideo = l.contentType === 'Video';
-                const barColor = l.isCompleted ? 'var(--success)' : (pct > 0 ? '#f59e0b' : 'rgba(255,255,255,0.1)');
+                const barColor = l.isCompleted ? 'var(--color-success)' : (pct > 0 ? '#f59e0b' : 'rgba(0,0,0,0.05)');
                 const badgeStyle = l.isCompleted ? 'background:var(--success);color:#fff' : (pct > 0 ? 'background:#f59e0b;color:#fff' : '');
-                const badgeText = l.isCompleted ? '✓ Xong' : (pct > 0 ? `${pct}%` : 'Học');
+                const badgeText = l.isCompleted ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 2px;"><polyline points="20 6 9 17 4 12"/></svg> Xong' : (pct > 0 ? `${pct}%` : 'Học');
                 const clickAction = m.isLocked ? `showToast('${escapeJs(m.lockReason)}', 'warning')` : `playLesson(${l.lessonId})`;
                 
                 return `<div class="item ${isActive ? 'active' : ''}" style="${m.isLocked ? 'opacity: 0.55; cursor: not-allowed;' : ''}" onclick="${clickAction}">
-                    <div class="item-title">${m.isLocked ? '🔒 ' : ''}${escapeHtml(l.title || 'Bài học')}</div>
+                    <div class="item-title">${m.isLocked ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' : ''}${escapeHtml(l.title || 'Bài học')}</div>
                     <div class="item-meta">
                         <span>${escapeHtml(l.contentType || 'Nội dung')}</span>
                         ${!m.isLocked ? `<span class="status-badge" style="${badgeStyle}">${badgeText}</span>` : ''}
                     </div>
-                    ${isVideo && !m.isLocked ? `<div style="margin-top:8px;height:4px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden">
+                    ${isVideo && !m.isLocked ? `<div style="margin-top:8px;height:4px;background:rgba(0,0,0,0.05);border-radius:99px;overflow:hidden">
                         <div style="height:100%;width:${pct}%;background:${barColor};border-radius:99px;transition:width 0.5s ease"></div>
                     </div>` : ''}
                 </div>`;
@@ -552,11 +550,11 @@ function renderSidebar() {
                 const isDone = e.lastAttempt && e.lastAttempt.isFinish;
                 const score = isDone ? e.lastAttempt.score : 0;
                 const isPerfect = score >= 100;
-                const lockHtml = e.isLocked ? `<div style="position:absolute; inset:0; background:rgba(255,255,255,0.65); backdrop-filter:blur(2px); z-index:2; cursor:not-allowed; display:flex; align-items:center; justify-content:center; color:#1e293b; font-size:10px; font-weight:800;" title="${escapeHtml(e.lockReason)}">🔒 ${escapeHtml(e.lockReason)}</div>` : '';
+                const lockHtml = e.isLocked ? `<div style="position:absolute; inset:0; background:rgba(255,255,255,0.65); backdrop-filter:blur(2px); z-index:2; cursor:not-allowed; display:flex; align-items:center; justify-content:center; color:#1e293b; font-size:10px; font-weight:800;" title="${escapeHtml(e.lockReason)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${escapeHtml(e.lockReason)}</div>` : '';
                 const clickAction = e.isLocked ? `showToast('${escapeJs(e.lockReason)}', 'warning')` : `openExam(${e.examId})`;
                 
                 return `<div class="item" style="position:relative; background: rgba(99,102,241,0.03); border-left: 3px solid var(--brand); ${e.isLocked ? 'opacity: 0.7;' : ''}" onclick="${clickAction}">
-                    <div class="item-title" style="font-weight:700; ${isPerfect ? 'color:var(--success)' : ''}">📝 Thi: ${escapeHtml(e.title || 'Bài kiểm tra')}</div>
+                    <div class="item-title" style="font-weight:700; ${isPerfect ? 'color:var(--success)' : ''}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Thi: ${escapeHtml(e.title || 'Bài kiểm tra')}</div>
                     <div class="item-meta">
                         <span>${e.questionCount} câu | ${e.durationMinutes} phút</span>
                         <span class="status-badge" style="${isPerfect ? 'background:var(--success); color:white; border:none' : (e.isLocked ? 'background:#f1f5f9; color:#94a3b8' : '')}">${isDone ? `${score}%` : (e.isLocked ? 'Khóa' : 'Thi')}</span>
@@ -568,7 +566,7 @@ function renderSidebar() {
             return `<div class="group">
                 <div class="group-title" style="display:flex; justify-content:space-between; align-items:center;">
                     <span>Chương ${i + 1}: ${escapeHtml(m.title || '')}</span>
-                    ${!m.isLocked ? `<button class="ai-summary-btn" onclick="showModuleSummary(${m.moduleId}, '${escapeHtml(m.title || '')}')" title="Tóm tắt bằng AI">✨ AI</button>` : ''}
+                    ${!m.isLocked ? `<button class="ai-summary-btn" onclick="showModuleSummary(${m.moduleId}, '${escapeHtml(m.title || '')}')" title="Tóm tắt bằng AI"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>AI</button>` : ''}
                 </div>
                 ${lessonsHtml}
                 ${examsHtml}
@@ -579,7 +577,7 @@ function renderSidebar() {
             const isDone = e.lastAttempt && e.lastAttempt.isFinish;
             const score = isDone ? e.lastAttempt.score : 0;
             const isPerfect = score >= 100;
-            const lockHtml = e.isLocked ? `<div style="position:absolute; inset:0; background:rgba(255,255,255,0.6); backdrop-filter:blur(3px); z-index:2; cursor:not-allowed; display:flex; align-items:center; justify-content:center; color:#1e293b; font-size:10px; font-weight:800;" title="${e.lockReason}">🔒 ${e.lockReason}</div>` : '';
+            const lockHtml = e.isLocked ? `<div style="position:absolute; inset:0; background:rgba(255,255,255,0.6); backdrop-filter:blur(3px); z-index:2; cursor:not-allowed; display:flex; align-items:center; justify-content:center; color:#1e293b; font-size:10px; font-weight:800;" title="${e.lockReason}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>${e.lockReason}</div>` : '';
             
             return `<div class="item" style="position:relative;" onclick="${e.isLocked ? `showToast('${escapeJs(e.lockReason)}', 'warning')` : `openExam(${e.examId})`}">
                 <div class="item-title" style="${isPerfect ? 'color:var(--success)' : ''}">Quiz ${idx + 1}: ${escapeHtml(e.title || 'Bài kiểm tra')}</div>
@@ -779,8 +777,8 @@ async function playLesson(id) {
         docListHtml = attachments.map(a => {
             const isGDrive = String(a.filePath || '').includes('drive.google.com');
             const isExternal = String(a.filePath || '').startsWith('http');
-            const btnText = isGDrive ? 'Tải xuống (Drive) 📥' : (isExternal ? 'Mở liên kết ↗' : 'Tải xuống tài liệu 📥');
-            const icon = isExternal ? '🔗' : '📄';
+            const btnText = isGDrive ? 'Tải xuống (Drive) <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-left: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' : (isExternal ? 'Mở liên kết <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-left: 4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' : 'Tải xuống tài liệu <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-left: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>');
+            const icon = isExternal ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; "><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>';
             return `
                 <div class="attach-item" style="cursor: pointer; border: 1px solid var(--line); border-radius:16px; padding:16px; background:#fff; display:flex; align-items:center; justify-content:space-between; transition:all 0.3s; margin-bottom:12px;" onclick="triggerDownload('${escapeJs(a.filePath)}', ${a.attachmentId})">
                     <div style="display:flex; align-items:center; gap:12px;">
@@ -842,7 +840,7 @@ async function playLesson(id) {
             </div>
             ${attachments.length > 0 ? `
             <div id="docAttachmentsContainer" style="display:none; padding:20px 0;">
-                <div style="margin-bottom:20px; font-size:14px; color:var(--muted); font-weight:600; text-align:left;">📁 TÀI LIỆU HỌC TẬP ĐÍNH KÈM:</div>
+                <div style="margin-bottom:20px; font-size:14px; color:var(--muted); font-weight:600; text-align:left;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> TÀI LIỆU HỌC TẬP ĐÍNH KÈM:</div>
                 <div style="display:flex; flex-direction:column; gap:12px;">
                     ${docListHtml}
                 </div>
@@ -956,7 +954,7 @@ async function playLesson(id) {
         // Hiển thị trực tiếp danh sách tài liệu nếu bài học không có video
         host.innerHTML = `
             <div style="padding: 20px 0; text-align:left;">
-                <div style="margin-bottom:20px; font-size:14px; color:var(--muted); font-weight:600;">📁 TÀI LIỆU HỌC TẬP ĐÍNH KÈM:</div>
+                <div style="margin-bottom:20px; font-size:14px; color:var(--muted); font-weight:600;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> TÀI LIỆU HỌC TẬP ĐÍNH KÈM:</div>
                 <div style="display:flex; flex-direction:column; gap:12px;">
                     ${docListHtml}
                 </div>
@@ -970,7 +968,7 @@ async function playLesson(id) {
     } else {
         if (toggleEl) toggleEl.style.display = 'none';
         host.innerHTML = `<div class="doc" style="text-align:center; padding: 60px 40px; background: rgba(99,102,241,0.02); border: 2px dashed rgba(99,102,241,0.1); border-radius: 12px;">
-            <div style="font-size: 48px; margin-bottom: 20px;">📚</div>
+            <div style="margin-bottom: 20px;"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></div>
             <h3 style="margin-bottom:8px; color:var(--text);">Tài liệu học tập</h3>
             <p style="color:var(--muted); max-width:400px; margin: 0 auto 24px;">Bài học này không có video. Vui lòng xem các tài liệu đính kèm ở phần dưới.</p>
             <button onclick="document.getElementById('bottomPanel').scrollIntoView({behavior:'smooth'})" class="btn btn-secondary btn-sm">Xem tài liệu ↓</button>
@@ -1171,10 +1169,10 @@ async function loadAttachments(lessonId) {
         el.innerHTML = attachments.map(a => {
             const isGDrive = String(a.filePath || '').includes('drive.google.com');
             const isExternal = String(a.filePath || '').startsWith('http');
-            const btnText = isGDrive ? 'Tải xuống (Drive) 📥' : (isExternal ? 'Mở liên kết ↗' : 'Tải xuống 📥');
+            const btnText = isGDrive ? 'Tải xuống (Drive) <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-left: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' : (isExternal ? 'Mở liên kết <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-left: 4px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' : 'Tải xuống <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-left: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>');
             return `
                 <div class="attach-item" style="cursor: pointer;" onclick="triggerDownload('${escapeJs(a.filePath)}', ${a.attachmentId})">
-                    <span style="font-size:24px">📁</span>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
                     <div style="flex:1"><div style="font-size:14px;font-weight:700">${escapeHtml(a.fileName || 'Tài liệu')}</div></div>
                     ${a.filePath ? `<button class="btn btn-soft" style="padding:10px 20px;font-size:12px;border-radius:12px;" onclick="event.stopPropagation(); triggerDownload('${escapeJs(a.filePath)}', ${a.attachmentId})">${btnText}</button>` : ''}
                 </div>

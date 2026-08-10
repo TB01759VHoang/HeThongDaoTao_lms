@@ -11,7 +11,29 @@ function escapeHtml(value) {
         .replaceAll("'", '&#39;');
 }
 
+let lastToastTime = 0;
+let lastToastMsg = '';
+
+function normalizeToastMsg(s) {
+    if (!s) return '';
+    return String(s)
+        .toLowerCase()
+        .replace(/^(lỗi|error|lỗi hệ thống|danger|warning|info|success)\s*:\s*/i, '')
+        .replace(/[^a-z0-9àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/g, '')
+        .trim();
+}
+
 function showToast(msg, type = 'success', opts = {}) {
+    const now = Date.now();
+    // Bỏ qua thông báo trùng lặp trong vòng 1.5 giây (dựa trên nội dung đã chuẩn hóa)
+    const norm = normalizeToastMsg(msg);
+    const lastNorm = normalizeToastMsg(lastToastMsg);
+    if (norm && norm === lastNorm && (now - lastToastTime) < 1500) {
+        return null;
+    }
+    lastToastMsg = msg;
+    lastToastTime = now;
+
     const container = document.getElementById('toastContainer') || (() => {
         const c = document.createElement('div');
         c.id = 'toastContainer';
@@ -41,8 +63,12 @@ function showToast(msg, type = 'success', opts = {}) {
     container.appendChild(toast);
     toast.querySelector('.toast-close')?.addEventListener('click', () => toast.remove());
 
+    const duration = opts.duration || (type === 'error' ? 8000 : 6000);
     if (!opts.persistent) {
-        setTimeout(() => toast.remove(), opts.duration || 4200);
+        setTimeout(() => toast.remove(), duration);
+    } else {
+        // Tự động đóng thông báo persistent sau 10 giây để không gây khó chịu
+        setTimeout(() => toast.remove(), 10000);
     }
 
     return toast;
@@ -50,14 +76,31 @@ function showToast(msg, type = 'success', opts = {}) {
 
 function fmtDate(dateStr) {
     if (!dateStr) return '--';
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    let d;
+    if (dateStr instanceof Date) {
+        d = dateStr;
+    } else {
+        let clean = String(dateStr);
+        const cleanDateStr = (clean.includes('Z') || clean.match(/[+-]\d{2}:\d{2}$/)) ? clean : clean + 'T00:00:00+07:00';
+        d = new Date(cleanDateStr);
+    }
+    return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
 }
 
 function fmtDateTime(dateStr) {
     if (!dateStr) return '--';
-    const d = new Date(dateStr);
-    return d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    let d;
+    if (dateStr instanceof Date) {
+        d = dateStr;
+    } else {
+        let clean = String(dateStr);
+        if (!clean.includes('T') && clean.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            clean += 'T00:00:00';
+        }
+        const cleanDateStr = (clean.includes('Z') || clean.match(/[+-]\d{2}:\d{2}$/)) ? clean : clean + '+07:00';
+        d = new Date(cleanDateStr);
+    }
+    return d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' });
 }
 
 function fmtCurrency(num) {
@@ -87,6 +130,9 @@ async function apiFetch(url, options = {}, timeoutMs = 15000) {
         const headers = { ...(options.headers || {}) };
         if (!isFormData && !headers['Content-Type']) {
             headers['Content-Type'] = 'application/json';
+        }
+        if (!isFormData && options.body && typeof options.body === 'object') {
+            options.body = JSON.stringify(options.body);
         }
 
         const res = await fetch(url, {
@@ -159,7 +205,7 @@ function statusBadge(status) {
 }
 
 function progressBar(pct, color = '') {
-    const c = pct >= 100 ? 'green' : pct >= 50 ? '' : 'orange';
+    const c = pct >= 100 ? 'green' : '';
     return `
     <div class="progress-wrap">
       <div class="progress-bar-track">
@@ -270,6 +316,12 @@ function initializeShell() {
             setSidebarOpen(false);
         }
     });
+
+    setupDateTimePreviews();
+}
+
+function setupDateTimePreviews() {
+    // Disabled intentionally to remove the green '--' UI bug as requested.
 }
 
 

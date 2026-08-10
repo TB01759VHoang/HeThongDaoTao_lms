@@ -1,0 +1,365 @@
+/* =============================================================
+   LMS Design System — Sidebar (Light SaaS style)
+   Sát mẫu Bizen System: nền trắng, nav item icon vuông nhỏ,
+   section label uppercase, active blue accent
+   ============================================================= */
+
+.sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  background: #FFFFFF;
+  color: #374151;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 12px;
+  height: calc(100vh - 24px);
+  z-index: 110;
+  border: 1px solid #E8ECF2;
+  border-radius: 20px;
+  margin-left: 12px;
+  margin-right: 12px;
+  transition: width var(--motion-base), min-width var(--motion-base), transform var(--motion-base);
+  overflow: hidden;
+  
+}
+
+/* ── Collapsed ── */
+.sidebar.collapsed {
+  width: 64px;
+  min-width: 64px;
+}
+
+.sidebar.collapsed .sidebar-logo-text,
+.sidebar.collapsed .nav-section-label,
+.sidebar.collapsed .brand-sub {
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.sidebar.collapsed .nav-text {
+  display: none !important;
+}
+
+.sidebar.collapsed .sidebar-user {
+  display: none;
+}
+
+.sidebar.collapsed .nav-item {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1px;
+}
+
+.sidebar.collapsed .nav-link {
+  justify-content: center;
+  padding: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  gap: 0;
+}
+
+.sidebar.collapsed .nav-link.active::before {
+  display: none;
+}
+
+.sidebar.collapsed .sidebar-brand {
+  padding: 14px 8px;
+}
+
+.sidebar.collapsed .sidebar-brand-stack > div:first-child {
+  margin-bottom: 0 !important;
+  justify-content: center !important;
+}
+
+/* ── Toggle button ── */
+.sidebar-toggle-btn-new {
+  background: transparent;
+  border: none;
+  color: #9CA3AF;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color var(--motion-fast), color var(--motion-fast);
+  padding: 0;
+}
+
+.sidebar-toggle-btn-new:hover {
+  background: #F3F4F6;
+  color: #374151;
+  outline: none;
+}
+
+.sidebar.collapsed .sidebar-toggle-btn-new {
+  margin: 0 auto;
+}
+
+.sidebar-close-btn {
+  background: transparent;
+  border: none;
+  color: #9CA3AF;
+  font-size: 18px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 0;
+}
+.sidebar-close-btn:hover {
+  background: #F3F4F6;
+  color: #374151;
+}
+
+/* ── Brand ── */
+.sidebar-brand,
+.sidebar-user,
+.sidebar-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.sidebar-brand {
+  padding: 16px 16px 14px;
+  border-bottom: 1px solid #F0F2F5;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.sidebar-logo-icon,
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #4A90C2 0%, #2d6fa4 100%);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.sidebar-logo-text,
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.brand-name {
+  color: #111827;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.brand-sub {
+  color: #9CA3AF;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+/* ── Nav ── */
+.sidebar-nav {
+  padding: 8px 10px 16px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.08) transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar { width: 4px; }
+.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.08);
+  border-radius: 4px;
+}
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,0,0,0.14);
+}
+
+.sidebar.collapsed .sidebar-nav {
+  padding: 8px 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sidebar.collapsed .sidebar-nav::-webkit-scrollbar { display: none; }
+
+.sidebar-nav ul {
+  margin: 0;
+  padding: 0;
+}
+
+/* Section label */
+.nav-section-label {
+  padding: 14px 8px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475467;
+}
+
+.nav-item {
+  list-style: none;
+  margin-bottom: 1px;
+}
+
+/* Nav link */
+.nav-link {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #475467;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  position: relative;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.nav-link:hover {
+  background: #F3F4F6;
+  color: #111827;
+  outline: none;
+}
+
+/* Active state: Chữ xanh đậm + Nền xanh lơ nhạt */
+.nav-link.active {
+  background: #EFF6FF;
+  color: #2563EB;
+  font-weight: 500;
+}
+
+/* Icon box — SVG line icon đơn sắc */
+.nav-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+  color: #6B7280;
+}
+.nav-icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+}
+
+.nav-link:hover .nav-icon {
+  color: #111827;
+}
+
+.nav-link.active .nav-icon {
+  color: #2563EB;
+}
+
+.nav-text {
+  flex: 1;
+  text-align: left;
+}
+
+.nav-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: #DBEAFE;
+  color: #1D4ED8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+/* ── User section (bottom of sidebar) ── */
+.sidebar-user {
+  padding: 12px 14px;
+  border-top: 1px solid #F0F2F5;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: auto;
+}
+
+.sidebar-footer {
+  padding: 12px 14px;
+  border-top: 1px solid #F0F2F5;
+}
+
+.sidebar-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sidebar-footer-label {
+  color: #9CA3AF;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Avatar: circle màu xanh */
+.sidebar-avatar,
+.user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--badge-purple-bg, #E4E1F5);
+  color: var(--badge-purple-fg, #4B3F91);
+  font-weight: 500;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.sidebar-avatar {
+  width: 34px;
+  height: 34px;
+}
+
+.user-name {
+  color: #111827;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.user-role,
+.user-meta {
+  color: #9CA3AF;
+  font-size: 11px;
+  line-height: 1.3;
+}

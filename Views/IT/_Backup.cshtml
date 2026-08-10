@@ -1,0 +1,36 @@
+﻿<div id="backup" class="page-section" style="display:none">
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-body" style="padding:20px">
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+                    <div>
+                        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">Loại Backup</label>
+                        <select id="backupTypeSelect" class="form-input" style="width:200px">
+                            <option value="Full">Full Backup</option>
+                            <option value="Incremental">Incremental</option>
+                            <option value="Manual">Manual</option>
+                        </select>
+                    </div>
+                    <div style="align-self:flex-end">
+                        <button class="btn btn-primary" onclick="createBackup()">💾 Tạo Backup Ngay</button>
+                    </div>
+                    <div style="align-self:flex-end">
+                        <button class="btn btn-secondary" onclick="loadBackupLogs()">🔄 Làm mới</button>
+                    </div>
+                </div>
+                <div id="backupMsg" style="margin-top:12px; font-size:13px; color:#10b981"></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-title">📜 Lịch sử Backup</div></div>
+            <div class="table-wrapper">
+                <table class="lms-table">
+                    <thead>
+                        <tr><th>ID</th><th>Tên file</th><th>Loại</th><th>Thời gian tạo</th><th style="width:180px">Thao tác</th></tr>
+                    </thead>
+                    <tbody id="backupLogsTable">
+                        <tr><td colspan="5"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>

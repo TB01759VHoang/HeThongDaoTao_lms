@@ -1,6 +1,9 @@
 @{
     ViewData["Title"] = "Đăng nhập - LMS Corporate";
     Layout = null;
+    // Chỉ hiện khối "Tài khoản demo" khi controller set ViewBag.ShowDemoLogins = true
+    // (khuyến nghị: gán bằng _hostEnvironment.IsDevelopment() trong AuthController)
+    var showDemoLogins = ViewBag.ShowDemoLogins as bool? ?? false;
 }
 <!DOCTYPE html>
 <html lang="vi" data-theme="light">
@@ -9,163 +12,75 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Đăng nhập - LMS Corporate</title>
     <meta name="description" content="Hệ thống quản lý đào tạo doanh nghiệp - Đăng nhập" />
-    <link rel="stylesheet" href="~/css/dashboard.css" />
+    <link rel="stylesheet" href="~/css/base/tokens.css" />
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
             font-family: var(--font-text);
             background: var(--color-page);
             min-height: 100vh;
             display: flex;
-            overflow: hidden;
-        }
-
-        /* Left side: illustration */
-        .left-panel {
-            flex: 1;
-            background: linear-gradient(180deg, #111214 0%, #1b1d22 100%);
-            display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 60px 40px;
-            position: relative;
-            overflow: hidden;
+            padding: 32px 16px;
         }
 
-        .left-panel::before {
-            content: '';
-            position: absolute;
-            width: 600px; height: 600px;
-            background: rgba(255,255,255,0.04);
-            border-radius: 50%;
-            top: -200px; right: -200px;
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: var(--color-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 40px 36px;
         }
 
-        .left-panel::after {
-            content: '';
-            position: absolute;
-            width: 400px; height: 400px;
-            background: rgba(255,255,255,0.04);
-            border-radius: 50%;
-            bottom: -150px; left: -150px;
-        }
-
-        .left-content {
-            position: relative;
-            z-index: 1;
-            text-align: center;
-        }
-
-        .brand-logo {
+        .brand-row {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             justify-content: center;
-            margin-bottom: 48px;
+            margin-bottom: 28px;
         }
 
         .brand-icon {
-            width: 52px; height: 52px;
-            background: rgba(255,255,255,0.08);
+            width: 40px; height: 40px;
+            background: var(--color-primary);
             border-radius: 12px;
             display: flex; align-items: center; justify-content: center;
-            font-size: 14px;
-            font-weight: 700;
-            letter-spacing: .08em;
-            border: 1px solid rgba(255,255,255,0.2);
-        }
-
-        .brand-text .name { font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
-        .brand-text .sub { font-size: 12px; color: rgba(255,255,255,0.6); letter-spacing: 1px; text-transform: uppercase; }
-
-        .hero-number {
-            font-size: 96px;
-            font-weight: 800;
-            color: rgba(255,255,255,0.08);
-            line-height: 1;
-            margin-bottom: 8px;
-            letter-spacing: -4px;
-        }
-
-        .hero-title {
-            font-size: 32px;
-            font-weight: 800;
             color: #fff;
-            line-height: 1.2;
-            margin-bottom: 16px;
-            letter-spacing: -0.5px;
+            font-size: 20px;
+            flex-shrink: 0;
         }
 
-        .hero-desc {
-            font-size: 15px;
-            color: rgba(255,255,255,0.65);
-            line-height: 1.7;
-            max-width: 380px;
+        .brand-name { font-size: 17px; font-weight: 600; color: var(--color-text); letter-spacing: -0.2px; }
+
+        .login-header { text-align: center; margin-bottom: 28px; }
+        .login-header h1 { font-size: 21px; font-weight: 600; color: var(--color-text); letter-spacing: -0.2px; }
+        .login-header p { font-size: 13.5px; color: var(--color-text-secondary); margin-top: 6px; }
+
+        #dept-logo-container { display: none; margin-bottom: 20px; text-align: center; }
+        #dept-logo {
+            width: 44px; height: 44px; border-radius: 12px; object-fit: cover;
+            border: 1px solid var(--border-color); background: var(--color-page);
         }
+        #dept-name { font-size: 15px; font-weight: 600; margin-top: 8px; color: var(--color-text); }
 
-        .roles-preview {
-            display: flex;
-            gap: 12px;
-            margin-top: 40px;
-            justify-content: center;
-        }
-
-        .role-chip {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 50px;
-            padding: 8px 16px;
-            font-size: 13px;
-            font-weight: 500;
-            color: rgba(255,255,255,0.85);
-            backdrop-filter: blur(8px);
-        }
-
-        .stats-row {
-            display: flex;
-            gap: 30px;
-            margin-top: 48px;
-            justify-content: center;
-        }
-
-        .stat-item { text-align: center; }
-        .stat-item .num { font-size: 26px; font-weight: 800; color: #fff; }
-        .stat-item .lbl { font-size: 11px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
-
-        /* Right side: login form */
-        .right-panel {
-            width: 480px;
-            background: var(--color-surface);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 60px 48px;
-            border-left: 1px solid var(--border-color);
-        }
-
-        .login-header { margin-bottom: 36px; }
-        .login-header h1 { font-size: 26px; font-weight: 600; color: var(--color-text); letter-spacing: -0.5px; }
-        .login-header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 6px; }
-
-        .form-group { margin-bottom: 20px; }
+        .form-group { margin-bottom: 16px; }
         .form-label {
             display: block;
-            font-size: 12px;
-            font-weight: 700;
+            font-size: 11.5px;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             color: var(--color-text-secondary);
-            margin-bottom: 8px;
+            margin-bottom: 7px;
         }
 
         .input-wrap { position: relative; }
         .input-icon {
             position: absolute;
-            left: 14px; top: 50%;
+            left: 16px; top: 50%;
             transform: translateY(-50%);
             font-size: 16px;
             color: var(--color-text-muted);
@@ -174,44 +89,73 @@
 
         .form-input {
             width: 100%;
-            padding: 13px 14px 13px 42px;
+            padding: 11px 14px 11px 42px;
             border: 1px solid var(--border-color);
-            border-radius: 14px;
+            border-radius: 999px;
             font-size: 14px;
             font-family: var(--font-text);
             color: var(--color-text);
-            background: var(--color-surface);
-            transition: all 0.2s;
+            background: var(--color-page);
+            transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
             outline: none;
         }
+
+        .form-input::placeholder { color: var(--color-text-muted); }
 
         .form-input:focus {
             border-color: var(--color-primary);
             background: var(--color-surface);
-            box-shadow: var(--shadow-focus);
+            box-shadow: 0 0 0 3px var(--color-primary-soft);
         }
 
         .password-toggle {
             position: absolute;
-            right: 14px; top: 50%;
+            right: 6px; top: 50%;
             transform: translateY(-50%);
             cursor: pointer;
             font-size: 16px;
             color: var(--color-text-muted);
             background: none;
             border: none;
-            padding: 0;
-            display: flex; align-items: center;
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: background 0.15s ease;
         }
+
+        .password-toggle:hover { background: var(--color-page); color: var(--color-text); }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 4px 0 22px;
+            font-size: 12.5px;
+        }
+
+        .remember-check {
+            display: flex; align-items: center; gap: 7px;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+        }
+
+        .remember-check input { width: 14px; height: 14px; accent-color: var(--color-primary); cursor: pointer; }
+
+        .forgot-link {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .forgot-link:hover { text-decoration: underline; }
 
         .error-alert {
             background: var(--color-danger-soft);
-            border: 1px solid rgba(196,60,47,0.2);
+            border: 1px solid rgba(179,38,30,0.2);
             border-radius: 14px;
-            padding: 12px 16px;
-            font-size: 13px;
+            padding: 11px 14px;
+            font-size: 12.5px;
             color: var(--color-danger);
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -219,176 +163,130 @@
 
         .btn-login {
             width: 100%;
-            padding: 14px;
+            padding: 12px;
             background: var(--color-primary);
             color: #fff;
             border: none;
-            border-radius: 9999px;
-            font-size: 15px;
+            border-radius: 999px;
+            font-size: 14.5px;
             font-weight: 600;
             font-family: var(--font-text);
             cursor: pointer;
-            transition: all 0.25s;
+            transition: background 0.2s ease, transform 0.1s ease;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: var(--shadow-sm);
-            margin-top: 8px;
         }
 
-        .btn-login:hover {
-            transform: translateY(-1px);
-            background: var(--color-primary-hover);
-            box-shadow: var(--shadow-md);
-        }
+        .btn-login:hover { background: var(--color-primary-hover); }
+        .btn-login:active { transform: scale(0.99); }
+        .btn-login:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
-        .btn-login:active { transform: translateY(0); }
+        .loading-btn { opacity: 0.7; pointer-events: none; }
 
         .login-footer {
-            margin-top: 32px;
-            padding-top: 24px;
+            margin-top: 26px;
+            padding-top: 20px;
             border-top: 1px solid var(--border-color);
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--color-text-muted);
             text-align: center;
         }
 
-        .loading-btn { opacity: 0.7; pointer-events: none; }
-
         .demo-login {
-            margin-top: 24px;
-            padding-top: 24px;
+            margin-top: 20px;
+            padding-top: 20px;
             border-top: 1px solid var(--border-color);
         }
 
         .demo-title {
-            font-size: 12px;
-            font-weight: 700;
+            font-size: 11px;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             color: var(--color-text-secondary);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
         }
 
         .demo-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
+            grid-template-columns: 1fr;
+            gap: 8px;
         }
 
-        .demo-grid form {
-            margin: 0;
-        }
+        .demo-grid form { margin: 0; }
 
         .demo-card {
             width: 100%;
             text-align: left;
-            padding: 14px 14px 12px;
+            padding: 8px 12px;
             border: 1px solid var(--border-color);
-            border-radius: 16px;
-            background: var(--color-surface);
+            border-radius: var(--radius-md);
+            background: var(--color-page);
             color: var(--color-text);
             cursor: pointer;
-            transition: transform .2s, box-shadow .2s, border-color .2s, background-color .2s;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .demo-card:hover {
-            transform: translateY(-1px);
             border-color: var(--color-primary-outline);
-            background: color-mix(in srgb, var(--color-primary-soft) 26%, var(--color-surface));
-            box-shadow: var(--shadow-sm);
+            background: var(--color-primary-soft);
         }
 
         .demo-card-role {
-            display: inline-flex;
+            display: flex;
             align-items: center;
             justify-content: center;
-            width: 28px;
-            height: 28px;
-            border-radius: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
             background: var(--color-primary-soft);
             color: var(--color-primary);
-            font-size: 14px;
-            margin-bottom: 10px;
+            flex-shrink: 0;
         }
 
-        .demo-card-name {
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 3px;
+        .demo-card-info {
+            flex: 1;
+            min-width: 0;
         }
 
-        .demo-card-meta {
-            font-size: 12px;
-            color: var(--color-text-secondary);
-            line-height: 1.45;
-        }
+        .demo-card-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+        .demo-card-meta { font-size: 11.5px; color: var(--color-text-secondary); line-height: 1.2; }
 
-        @@media (max-width: 900px) {
-            .left-panel { display: none; }
-            .right-panel { width: 100%; padding: 40px 32px; }
+        @@media (max-width: 480px) {
+            .login-card { padding: 32px 22px; }
             .demo-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-    <!-- Left Panel -->
-    <div class="left-panel">
-        <div class="left-content">
-            <div class="brand-logo">
-                <div class="brand-icon">🎓</div>
-                <div class="brand-text">
-                    <div class="name">Corporate LMS</div>
-                    <div class="sub">Learning Management System</div>
-                </div>
-            </div>
 
-            <div class="hero-number">LMS</div>
-            <div class="hero-title">Nền tảng đào tạo<br/>doanh nghiệp</div>
-            <div class="hero-desc">
-                Quản lý khóa học, theo dõi tiến độ học tập và phát triển kỹ năng cho toàn bộ đội ngũ nhân viên.
-            </div>
-
-            <div class="roles-preview">
-                <div class="role-chip">👤 Học viên</div>
-                <div class="role-chip">💻 IT Admin</div>
-                <div class="role-chip">👥 Nhân sự</div>
-            </div>
-
-            <div class="stats-row">
-                <div class="stat-item">
-                    <div class="num">3</div>
-                    <div class="lbl">Vai trò</div>
-                </div>
-                <div class="stat-item">
-                    <div class="num">∞</div>
-                    <div class="lbl">Khóa học</div>
-                </div>
-                <div class="stat-item">
-                    <div class="num">24/7</div>
-                    <div class="lbl">Truy cập</div>
-                </div>
-            </div>
+    <div class="login-card">
+        <div class="brand-row">
+            <img src="/favicon.ico" alt="Logo" class="brand-icon" style="padding:0; background:transparent; object-fit:contain;" />
+            <div class="brand-name">Corporate LMS</div>
         </div>
-    </div>
 
-    <!-- Right Panel: Login Form -->
-    <div class="right-panel">
         <div class="login-header" id="department-header">
-            <div id="dept-logo-container" style="display:none; margin-bottom: 20px; text-align: center;">
-                <h2 id="dept-name" style="font-size: 18px; margin-top: 10px; color: #1e3a8a;"></h2>
+            <div id="dept-logo-container">
+                <img id="dept-logo" alt="" />
+                <h2 id="dept-name"></h2>
             </div>
             <div id="default-header">
-                <h1>Chào mừng trở lại 👋</h1>
+                <h1>Chào mừng trở lại</h1>
                 <p>Đăng nhập để tiếp tục hành trình học tập của bạn</p>
             </div>
         </div>
 
         @if (!string.IsNullOrEmpty(ViewBag.Error as string))
         {
-            <div class="error-alert">
-                ⚠️ @ViewBag.Error
+            <div class="error-alert" role="alert">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                <span>@ViewBag.Error</span>
             </div>
         }
 
@@ -396,100 +294,132 @@
             <div class="form-group">
                 <label class="form-label" for="username">Tên đăng nhập</label>
                 <div class="input-wrap">
-                    <span class="input-icon">👤</span>
+                    <span class="input-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
                     <input type="text" id="username" name="username" class="form-input"
-                           placeholder="Nhập tên đăng nhập" autocomplete="username" required 
-                           onblur="fetchDeptInfo()"/>
+                           placeholder="Nhập tên đăng nhập" autocomplete="username" required
+                           onblur="fetchDeptInfo()" />
                 </div>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="password">Mật khẩu</label>
                 <div class="input-wrap">
-                    <span class="input-icon">🔒</span>
+                    <span class="input-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
                     <input type="password" id="password" name="password" class="form-input"
-                           placeholder="Nhập mật khẩu" autocomplete="current-password" required />
-                    <button type="button" class="password-toggle" onclick="togglePassword()" id="togglePwdBtn">👁️</button>
+                           placeholder="Nhập mật khẩu" autocomplete="current-password" required
+                           style="padding-right:42px;" />
+                    <button type="button" class="password-toggle" onclick="togglePassword()" id="togglePwdBtn"
+                            aria-label="Hiện mật khẩu" aria-pressed="false">
+                        <svg id="togglePwdIcon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
                 </div>
+            </div>
+
+            <div class="form-row">
+                <label class="remember-check">
+                    <input type="checkbox" name="rememberMe" value="true" />
+                    Ghi nhớ đăng nhập
+                </label>
+                <a href="/Auth/ForgotPassword" class="forgot-link">Quên mật khẩu?</a>
             </div>
 
             <button type="submit" class="btn-login" id="loginBtn">
                 <span>Đăng nhập</span>
-                <span>→</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
             </button>
         </form>
 
-        <div class="demo-login">
-            <div class="demo-title">Tai khoan demo de test giao dien</div>
-            <div class="demo-grid">
-                <form method="post" asp-action="DemoLogin" asp-controller="Auth">
-                    <input type="hidden" name="profile" value="it" />
-                    <button type="submit" class="demo-card">
-                        <div class="demo-card-role">⚙</div>
-                        <div class="demo-card-name">System / Admin</div>
-                        <div class="demo-card-meta">Vao dashboard quan tri he thong</div>
-                    </button>
-                </form>
-                <form method="post" asp-action="DemoLogin" asp-controller="Auth">
-                    <input type="hidden" name="profile" value="hr" />
-                    <button type="submit" class="demo-card">
-                        <div class="demo-card-role">👥</div>
-                        <div class="demo-card-name">Phong Nhan su</div>
-                        <div class="demo-card-meta">Vao giao dien manager phong HR</div>
-                    </button>
-                </form>
-                <form method="post" asp-action="DemoLogin" asp-controller="Auth">
-                    <input type="hidden" name="profile" value="manager" />
-                    <button type="submit" class="demo-card">
-                        <div class="demo-card-role">📈</div>
-                        <div class="demo-card-name">Truong phong</div>
-                        <div class="demo-card-meta">Vao giao dien quan ly dao tao trong phong</div>
-                    </button>
-                </form>
-                <form method="post" asp-action="DemoLogin" asp-controller="Auth" style="grid-column: 1 / -1;">
-                    <input type="hidden" name="profile" value="employee" />
-                    <button type="submit" class="demo-card">
-                        <div class="demo-card-role">🎓</div>
-                        <div class="demo-card-name">Nhan vien / Hoc vien</div>
-                        <div class="demo-card-meta">Vao giao dien hoc tap cua nhan vien</div>
-                    </button>
-                </form>
+        @if (showDemoLogins)
+        {
+            <div class="demo-login">
+                <div class="demo-title">Tài khoản demo hệ thống</div>
+                <div class="demo-grid">
+                        <button type="button" class="demo-card" onclick="document.getElementById('username').value='admin'; document.getElementById('password').value='123456';">
+                            <div class="demo-card-role">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </div>
+                            <div class="demo-card-info">
+                                <div class="demo-card-name">Nguyễn Văn Trị (Admin)</div>
+                                <div class="demo-card-meta">Quản trị toàn hệ thống</div>
+                            </div>
+                        </button>
+                        <button type="button" class="demo-card" onclick="document.getElementById('username').value='tuyetttHR0001'; document.getElementById('password').value='123456';">
+                            <div class="demo-card-role">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </div>
+                            <div class="demo-card-info">
+                                <div class="demo-card-name">Trần Thị Tuyết</div>
+                                <div class="demo-card-meta">Trưởng phòng Nhân sự & ĐT</div>
+                            </div>
+                        </button>
+                        <button type="button" class="demo-card" onclick="document.getElementById('username').value='lanhhGV0001'; document.getElementById('password').value='123456';">
+                            <div class="demo-card-role">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                            </div>
+                            <div class="demo-card-info">
+                                <div class="demo-card-name">Hoàng Hương Lan</div>
+                                <div class="demo-card-meta">Trưởng phòng - TT Đào tạo Nội bộ</div>
+                            </div>
+                        </button>
+                        <button type="button" class="demo-card" onclick="document.getElementById('username').value='namnhhr0003'; document.getElementById('password').value='123456';">
+                            <div class="demo-card-role">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                            </div>
+                            <div class="demo-card-info">
+                                <div class="demo-card-name">Nguyễn Hoàng Nam</div>
+                                <div class="demo-card-meta">Nhân viên (Student Dashboard)</div>
+                            </div>
+                        </button>
+                </div>
             </div>
-        </div>
+        }
 
         <div class="login-footer">
-            © @DateTime.Now.Year Corporate LMS Pro — Hệ thống quản lý đào tạo doanh nghiệp
+            &copy; @DateTime.Now.Year Corporate LMS Pro
         </div>
     </div>
 
     <script>
+        const EYE_SVG = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+        const EYE_OFF_SVG = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+
         function togglePassword() {
             const pwd = document.getElementById('password');
             const btn = document.getElementById('togglePwdBtn');
-            if (pwd.type === 'password') {
-                pwd.type = 'text';
-                btn.textContent = '🙈';
-            } else {
-                pwd.type = 'password';
-                btn.textContent = '👁️';
-            }
+            const icon = document.getElementById('togglePwdIcon');
+            const showing = pwd.type === 'password';
+            pwd.type = showing ? 'text' : 'password';
+            icon.innerHTML = showing ? EYE_OFF_SVG : EYE_SVG;
+            btn.setAttribute('aria-label', showing ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+            btn.setAttribute('aria-pressed', showing ? 'true' : 'false');
         }
 
         async function fetchDeptInfo() {
-            const username = document.getElementById('username').value;
-            if (!username) return;
+            const username = document.getElementById('username').value.trim();
+            const logoContainer = document.getElementById('dept-logo-container');
+            const defaultHeader = document.getElementById('default-header');
+
+            if (!username) {
+                logoContainer.style.display = 'none';
+                defaultHeader.style.display = 'block';
+                return;
+            }
 
             try {
                 const response = await fetch(`/Auth/GetDepartmentInfo?username=${encodeURIComponent(username)}`);
+                if (!response.ok) throw new Error('Request failed with status ' + response.status);
                 const data = await response.json();
 
-                const logoContainer = document.getElementById('dept-logo-container');
-                const defaultHeader = document.getElementById('default-header');
                 const deptLogo = document.getElementById('dept-logo');
                 const deptName = document.getElementById('dept-name');
 
                 if (data.success) {
-                    deptLogo.src = data.logoUrl || 'https://via.placeholder.com/150?text=Logo'; // Fallback nếu không có logo
+                    deptLogo.src = data.logoUrl || '/images/dept-logo-placeholder.svg';
+                    deptLogo.alt = data.deptName ? `Logo ${data.deptName}` : 'Logo phòng ban';
                     deptName.textContent = data.deptName;
                     logoContainer.style.display = 'block';
                     defaultHeader.style.display = 'none';
@@ -498,7 +428,10 @@
                     defaultHeader.style.display = 'block';
                 }
             } catch (err) {
+                // Không chặn luồng đăng nhập nếu API phụ này lỗi — chỉ rơi về header mặc định
                 console.error('Error fetching dept info:', err);
+                logoContainer.style.display = 'none';
+                defaultHeader.style.display = 'block';
             }
         }
 
@@ -508,5 +441,6 @@
             btn.innerHTML = '<span>Đang đăng nhập...</span>';
         });
     </script>
+
 </body>
 </html>

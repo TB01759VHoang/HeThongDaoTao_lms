@@ -1,0 +1,189 @@
+@{
+    Layout = null;
+    int courseId = ViewBag.CourseId;
+    string examTitle = ViewBag.ExamTitle ?? "Bài ki?m tra";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bài thi b? khóa - @examTitle</title>
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+    <style>
+        
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            margin: 0;
+            background: 
+                radial-gradient(circle at top right, rgba(255, 59, 48, 0.08), transparent 40%),
+                radial-gradient(circle at bottom left, rgba(255, 149, 0, 0.05), transparent 45%),
+                var(--color-page);
+            color: var(--color-text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--color-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: var(--radius-xl);
+            padding: 48px 40px;
+            
+            text-align: center;
+            animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @@keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .icon-wrapper {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 59, 48, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            color: var(--color-primary);
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {  }
+            70% {  }
+            100% {  }
+        }
+
+        .icon-wrapper svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 500;
+            margin: 0 0 12px;
+            color: #1d1d1f;
+        }
+
+        .exam-title {
+            color: var(--color-primary);
+            font-weight: 500;
+        }
+
+        .message {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #48484a;
+            margin: 0 0 32px;
+        }
+
+        .info-box {
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 32px;
+            text-align: left;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .info-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #3a3a3c;
+        }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-icon {
+            color: var(--color-primary);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--color-primary);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 14px 32px;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 16px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            
+        }
+
+        .btn:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-2px);
+            
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="icon-wrapper">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+        </div>
+        <h1>Bài thi dã b? khóa</h1>
+        <p class="message">
+            Bài thi <span class="exam-title">"@examTitle"</span> c?a b?n dã b? khóa do b?n vi ph?m quy ch? thi c? quá s? l?n cho phép (3 l?n).
+        </p>
+
+        <div class="info-box">
+            <div class="info-item">
+                <span class="info-icon">?</span>
+                <span>Ði?m c?a lu?t thi này dã b? d?t v? <strong>0%</strong> do hành vi vi ph?m.</span>
+            </div>
+            <div class="info-item">
+                <span class="info-icon">?</span>
+                <span><strong>Gi? nguyên ti?n d? h?c t?p:</strong> B?n v?n có th? ti?p t?c h?c các bài h?c, chuong h?c khác trong khóa h?c. Ti?n trình chung không b? ?nh hu?ng.</span>
+            </div>
+            <div class="info-item">
+                <span class="info-icon">?</span>
+                <span><strong>Ð? thi l?i:</strong> Vui lòng liên h? Tru?ng phòng ban ho?c Trung tâm dào t?o d? du?c xem xét và c?p quy?n thi l?i (m? khóa bài thi).</span>
+            </div>
+        </div>
+
+        @if (courseId > 0)
+        {
+            <a href="/Student/Learn?courseId=@courseId" class="btn">Quay l?i khóa h?c</a>
+        }
+        else
+        {
+            <a href="/Student" class="btn">Quay v? trang ch?</a>
+        }
+    </div>
+
+</body>
+</html>

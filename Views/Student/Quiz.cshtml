@@ -522,9 +522,141 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         initializeTheme();
-        init();
+        
+        // Show proctoring UI first instead of starting exam immediately
+        const proctoringUI = document.getElementById('proctoringOverlay');
+        if (proctoringUI) {
+            proctoringUI.style.display = 'flex';
+        } else {
+            init();
+        }
     });
+
+    // --- Tab-Switching Anti-Cheat Logic ---
+    let tabSwitchCount = 0;
+    
+    async function forceFailQuiz() {
+        if (!session?.userExamId) return;
+        try {
+            const res = await apiFetch('/api/student/submit-quiz', {
+                method: 'POST',
+                body: JSON.stringify({
+                    userExamId: session.userExamId,
+                    currentQuestionIndex: currentIndex,
+                    remainingSeconds: 0,
+                    answers: [], // Có thể gửi rỗng hoặc answers hiện tại
+                    textAnswers: {},
+                    forceZeroForCheating: true
+                })
+            });
+            
+            if (autoSaveTimer) clearInterval(autoSaveTimer);
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+            
+            Swal.fire({
+                icon: 'error',
+                title: 'ĐÌNH CHỈ THI',
+                text: 'Bài thi của bạn đã bị hủy và nhận điểm 0 do vi phạm quy chế (chuyển tab quá 3 lần). Báo cáo vi phạm đã được gửi cho HR.',
+                confirmButtonText: 'Xem kết quả',
+                confirmButtonColor: '#ef4444',
+                allowOutsideClick: false
+            }).then(() => {
+                window.location.href = `/Student/QuizResult/${res.userExamId}`;
+            });
+        } catch (e) {
+            console.error("Error failing quiz:", e);
+            alert("Đã xảy ra lỗi khi xử lý vi phạm: " + e.message);
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        const proctoringOverlay = document.getElementById('proctoringOverlay');
+        // Chỉ đếm vi phạm khi proctoringOverlay đã ẩn (tức là đã bắt đầu thi)
+        if (document.hidden && (!proctoringOverlay || proctoringOverlay.style.display === 'none')) {
+            tabSwitchCount++;
+            if (tabSwitchCount === 1 || tabSwitchCount === 2) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'CẢNH BÁO GIAN LẬN',
+                    text: `Bạn vừa chuyển khỏi tab làm bài (Lần ${tabSwitchCount}/3). Nếu vi phạm 3 lần, bài thi sẽ bị hủy ngay lập tức và nhận 0 điểm.`,
+                    confirmButtonText: 'Tôi đã hiểu',
+                    confirmButtonColor: '#f59e0b',
+                    allowOutsideClick: false
+                });
+            } else if (tabSwitchCount >= 3) {
+                forceFailQuiz();
+            }
+        }
+    });
+    // --- End Anti-Cheat Logic ---
+
+
+    // Proctoring Logic
+    async function startProctoring() {
+        const btn = document.getElementById('btnStartProctoring');
+        btn.disabled = true;
+        btn.textContent = 'Đang kết nối Camera...';
+        
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            const videoEl = document.getElementById('proctoringVideo');
+            videoEl.srcObject = stream;
+            
+            // Wait for video to start playing
+            await new Promise(resolve => {
+                videoEl.onplaying = resolve;
+                videoEl.play();
+            });
+
+            // If successful, hide overlay and start exam
+            document.getElementById('proctoringOverlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('proctoringOverlay').style.display = 'none';
+                init(); // Start the actual exam
+            }, 500);
+
+        } catch (err) {
+            console.error("Camera error:", err);
+            btn.disabled = false;
+            btn.textContent = 'Đồng ý & Bắt đầu làm bài';
+            alert('Không thể truy cập Camera. Vui lòng cấp quyền truy cập Camera để làm bài thi.');
+        }
+    }
 </script>
+
+<!-- AI Proctoring Overlay -->
+<div id="proctoringOverlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease;">
+    <div class="glass-card" style="background: var(--color-surface); padding: 40px; border-radius: 24px; max-width: 600px; width: 90%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4);">
+        <div style="width: 80px; height: 80px; background: rgba(34, 197, 94, 0.1); color: #22c55e; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto;">
+            <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+            </svg>
+        </div>
+        <h2 style="font-size: 24px; font-weight: 800; color: var(--ink); margin: 0 0 16px 0;">YÊU CẦU GIÁM SÁT THI CỬ<br/><span style="color: var(--brand); font-size: 18px;">(AI PROCTORING)</span></h2>
+        
+        <div style="background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 24px; text-align: left;">
+            <p style="margin: 0 0 12px 0; font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+                Hệ thống yêu cầu bật Camera trong suốt quá trình làm bài để đảm bảo tính công bằng. Hệ thống AI sẽ tự động ghi nhận:
+            </p>
+            <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink); line-height: 1.8; font-weight: 600;">
+                <li>Phát hiện nhiều hơn 1 khuôn mặt trong khung hình.</li>
+                <li>Phát hiện rời khỏi màn hình làm bài (chuyển tab).</li>
+                <li>Không tìm thấy khuôn mặt học viên.</li>
+            </ul>
+        </div>
+
+        <div style="margin-bottom: 32px; background: #000; border-radius: 16px; overflow: hidden; height: 240px; position: relative;">
+            <video id="proctoringVideo" autoplay muted playsinline style="width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 2;"></video>
+            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: rgba(255,255,255,0.5); pointer-events: none; z-index: 1;">
+                Khu vực Camera
+            </div>
+        </div>
+
+        <button id="btnStartProctoring" onclick="startProctoring()" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 16px; font-weight: 700; border-radius: 12px; cursor: pointer;">
+            Đồng ý & Bắt đầu làm bài
+        </button>
+    </div>
+</div>
 </body>
 </html>
 

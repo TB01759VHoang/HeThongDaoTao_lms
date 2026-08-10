@@ -1,0 +1,92 @@
+<style>
+    /* Toggle Switch CSS */
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+    }
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: #cbd5e1;
+        transition: .4s;
+        border-radius: 24px;
+    }
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    input:checked + .toggle-slider {
+        background-color: #10b981; /* Xanh lá */
+    }
+    input:checked + .toggle-slider:before {
+        transform: translateX(20px);
+    }
+    
+    /* Permission Group & Item CSS */
+    .permission-group-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .permission-list-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e5e7eb;
+        background: transparent;
+        transition: all 0.2s;
+    }
+    .permission-list-item:last-child {
+        border-bottom: none;
+    }
+    .permission-list-item:hover {
+        background: #f8fafc;
+    }
+</style>
+<div id="permissions" class="page-section" style="display:none">
+        <div class="card">
+            <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                <div class="card-title" style="margin:0;">🔑 Phân quyền chức năng</div>
+                <div style="display:flex; gap:12px; align-items:center;">
+                    <select id="permissionTargetType" class="form-input" style="width:220px; font-weight:600;" onchange="onPermissionTargetTypeChange(); loadPermissionBoard();">
+                        <option value="role">Phân quyền theo role</option>
+                        <option value="user">Phân quyền theo người dùng</option>
+                    </select>
+                    <div id="permissionRoleWrap">
+                        <select id="permissionRoleTarget" class="form-input" style="width:220px;" onchange="loadPermissionBoard()"></select>
+                    </div>
+                    <div id="permissionUserWrap" style="display:none">
+                        <select id="permissionUserTarget" class="form-input" style="width:220px;" onchange="loadPermissionBoard()"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:16px">
+                <div style="display:flex; align-items:center; padding:10px 16px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0;">
+                    <span style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;margin-right:8px;">Đang chỉnh sửa:</span>
+                    <span id="permissionBoardTitle" style="font-size:15px;font-weight:800;color:#0f172a">Chưa chọn đối tượng</span>
+                </div>
+
+                <div id="permissionsTable" class="permission-grid">
+                    <div style="padding:24px;color:#94a3b8;text-align:center;grid-column:1/-1">Đang tải danh sách chức năng...</div>
+                </div>
+            </div>
+        </div>
+    </div>

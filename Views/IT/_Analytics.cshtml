@@ -1,0 +1,40 @@
+<div id="analytics" class="page-section" style="display:none">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h2 style="margin:0; font-size:20px; font-weight:700; color:#111827;">Thống kê nâng cao</h2>
+            <button class="btn btn-secondary" onclick="loadAnalytics(true)" style="background:#F1F5F9; border:none; color:#475467; font-weight:600; display:flex; align-items:center; gap:6px; padding:8px 16px; border-radius:8px; transition: background 0.2s;" onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F1F5F9'">
+                <i class="ph ph-magic-wand"></i> Generate Mock Data
+            </button>
+        </div>
+        <div class="grid-2" style="margin-bottom:20px">
+            <div class="card">
+                <div class="card-header"><div class="card-title">🏢 Nhân viên theo phòng ban</div></div>
+                <div class="card-body"><canvas id="deptChart" height="220"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-title">📚 Khóa học theo danh mục</div></div>
+                <div class="card-body"><canvas id="catChart" height="220"></canvas></div>
+            </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:20px">
+            <div class="card">
+                <div class="card-header"><div class="card-title">📈 Enrollment theo tháng (6 tháng gần nhất)</div></div>
+                <div class="card-body"><canvas id="enrollChart" height="200"></canvas></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><div class="card-title">🎯 Tỷ lệ pass/fail Quiz</div></div>
+                <div class="card-body">
+                    <canvas id="examChart" height="180"></canvas>
+                    <div id="examStatText" style="text-align:center; margin-top:10px; font-size:13px; color:#64748b"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-title">🏆 Top 5 khóa học phổ biến nhất</div></div>
+            <div class="card-body">
+                <table class="lms-table">
+                    <thead><tr><th>#</th><th>Tên khóa học</th><th>Số học viên</th></tr></thead>
+                    <tbody id="topCoursesTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>

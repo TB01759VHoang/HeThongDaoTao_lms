@@ -12,10 +12,12 @@ namespace KhoaHoc.Controllers;
 public class AuthController : Controller
 {
     private readonly CorporateLmsProContext _db;
+    private readonly IWebHostEnvironment _env;
 
-    public AuthController(CorporateLmsProContext db)
+    public AuthController(CorporateLmsProContext db, IWebHostEnvironment env)
     {
         _db = db;
+        _env = env;
     }
 
     [HttpGet]
@@ -26,6 +28,7 @@ public class AuthController : Controller
         {
             return RedirectToDashboard();
         }
+        ViewBag.ShowDemoLogins = _env.IsDevelopment();
         return View();
     }
 
@@ -200,6 +203,10 @@ public class AuthController : Controller
     {
         // Ưu tiên quyền Admin cao nhất
         if (user.IsItadmin == true) return "IT";
+
+        // Nếu thuộc "Trung tâm Đào tạo Nội bộ", mặc định coi là Manager để vào giao diện HR kiểm soát quá trình học
+        if (user.Department != null && user.Department.DepartmentName == "Trung tâm Đào tạo Nội bộ")
+            return "Manager";
 
         // Kiểm tra các Role từ bảng trung gian
         var roleNames = user.Roles.Select(r => r.RoleName?.ToUpper()).ToList();

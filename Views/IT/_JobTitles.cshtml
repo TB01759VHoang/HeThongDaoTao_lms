@@ -1,0 +1,20 @@
+﻿<div id="jobtitles" class="page-section" style="display:none">
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-body" style="padding:14px 20px; display:flex; justify-content:space-between; align-items:center">
+                <div style="font-size:13px;color:#64748b">Quản lý chức danh nhân viên trong hệ thống</div>
+                <button class="btn btn-primary" onclick="openCreateJobTitleModal()"><i class="ph ph-plus"></i> Thêm Chức Danh</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="table-wrapper">
+                <table class="lms-table">
+                    <thead>
+                        <tr><th>ID</th><th>Tên Chức Danh</th><th>Cấp Bậc (Grade)</th><th>Số NV Đang Dùng</th><th>Thao tác</th></tr>
+                    </thead>
+                    <tbody id="jobTitlesTable">
+                        <tr><td colspan="5"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>

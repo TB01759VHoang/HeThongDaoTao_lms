@@ -25,6 +25,8 @@ public partial class CorporateLmsProContext : DbContext
 
     public virtual DbSet<Category> Categories { get; set; }
 
+    public virtual DbSet<CategoryDepartment> CategoryDepartments { get; set; }
+
     public virtual DbSet<Certificate> Certificates { get; set; }
 
     public virtual DbSet<Course> Courses { get; set; }
@@ -46,6 +48,8 @@ public partial class CorporateLmsProContext : DbContext
     public virtual DbSet<Enrollment> Enrollments { get; set; }
 
     public virtual DbSet<Exam> Exams { get; set; }
+
+    public virtual DbSet<ExamCheatingLog> ExamCheatingLogs { get; set; }
 
     public virtual DbSet<ExamQuestion> ExamQuestions { get; set; }
 

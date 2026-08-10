@@ -1,0 +1,167 @@
+/* =============================================================
+   LMS Design System — Modals
+   Bo 20px, backdrop blur nhẹ, không box-shadow nặng
+   ============================================================= */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 120;
+}
+
+.modal-backdrop.open {
+  display: flex;
+  animation: fadeIn var(--motion-fast);
+}
+
+.modal-box,
+.modal-card {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  
+  animation: fadeUp var(--motion-base) both;
+}
+
+.modal-header {
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--bg-secondary, #F8FAFC);
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-title svg {
+  color: var(--color-primary);
+}
+
+.modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  background: var(--color-surface, #fff);
+  border-top: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--motion-fast);
+}
+
+.modal-close:hover {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+/* ── Quiz options ── */
+.question-shell {
+  display: grid;
+  gap: 18px;
+}
+
+.question-text {
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.options-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.option,
+.quiz-option {
+  position: relative;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--color-surface);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.option:hover,
+.quiz-option:hover {
+  border-color: var(--color-primary-outline);
+  background: var(--color-primary-light);
+}
+
+.option.selected,
+.quiz-option.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.opt-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  flex-shrink: 0;
+  position: relative;
+  transition: border-color var(--motion-fast);
+}
+
+.option.selected .opt-circle,
+.quiz-option.selected .opt-circle {
+  border-color: var(--color-primary);
+}
+
+.option.selected .opt-circle::after,
+.quiz-option.selected .opt-circle::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}

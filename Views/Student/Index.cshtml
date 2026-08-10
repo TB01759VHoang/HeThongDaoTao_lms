@@ -9,15 +9,19 @@
     <title>Dashboard Học viên - LMS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="~/css/dashboard.css" />
-    <script src="~/js/app.js"></script>
+    <script src="~/js/app.js" asp-append-version="true"></script>
+    <script src="~/js/student/shared.js" asp-append-version="true"></script>
+    <script src="~/js/student/courses.js" asp-append-version="true"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
     <style>
         html, body { font-family: 'Manrope', sans-serif; }
         .student-main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow-y: auto; overflow-x: hidden; position: relative; }
         .hero-strip { background: linear-gradient(90deg, rgba(255,255,255,.9), rgba(214,240,255,.85)); border-bottom: 1px solid var(--border); padding: 18px 28px; display: flex; justify-content: space-between; gap: 16px; align-items: center; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px); }
-        .hero-date { color: var(--text-secondary); font-size: 13px; font-weight: 600; text-align: right; }
+        .hero-date { color: var(--text-secondary); font-size: 13px; font-weight: 500; text-align: right; }
         .student-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
         .course-grid, .event-grid, .survey-grid, .notif-grid, .badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
         .course-card, .event-card, .survey-card, .notif-card, .badge-card, .schedule-item, .rank-item, .info-item { border: 1px solid var(--border); border-radius: 16px; background: rgba(255,255,255,.9); padding: 16px; }
@@ -25,22 +29,22 @@
         .meta-line { color: var(--text-secondary); font-size: 12px; line-height: 1.6; }
         .schedule-list, .rank-list, .info-list, .timeline-mini { display: grid; gap: 12px; }
         .schedule-item { display: grid; grid-template-columns: 110px 1fr; gap: 14px; }
-        .schedule-day { font-size: 12px; font-weight: 800; color: var(--primary); text-transform: uppercase; }
+        .schedule-day { font-size: 12px; font-weight: 500; color: var(--primary); text-transform: uppercase; }
         .calendar-shell { border: 1px solid var(--border); border-radius: 20px; background: rgba(255,255,255,.96); overflow: hidden; }
         .calendar-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
         .calendar-nav, .calendar-views { display:flex; gap:12px; align-items:center; }
-        .calendar-btn { border:none; border-radius:12px; background:#24364d; color:#fff; font:inherit; font-weight:700; padding:12px 16px; cursor:pointer; }
+        .calendar-btn { border:none; border-radius:12px; background:#24364d; color:#fff; font:inherit; font-weight: 500; padding:12px 16px; cursor:pointer; }
         .calendar-btn.secondary { background:#64748b; }
         .calendar-btn.ghost { background:#e2e8f0; color:#0f172a; }
-        .calendar-title { font-size:24px; font-weight:800; color:#0f172a; }
+        .calendar-title { font-size:24px; font-weight: 500; color:#0f172a; }
         .calendar-grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); }
-        .calendar-head { padding:12px 8px; text-align:center; font-size:13px; font-weight:800; color:#0f172a; border-bottom:1px solid var(--border); }
+        .calendar-head { padding:12px 8px; text-align:center; font-size:13px; font-weight: 500; color:#0f172a; border-bottom:1px solid var(--border); }
         .calendar-cell { min-height:120px; border-right:1px solid rgba(15,23,42,.08); border-bottom:1px solid rgba(15,23,42,.08); padding:10px; position:relative; background:#fff; }
         .calendar-cell:nth-child(7n) { border-right:none; }
         .calendar-cell.muted { background:#f8fafc; color:#94a3b8; }
         .calendar-cell.today { background:#fff9db; }
-        .calendar-day-number { font-size:14px; font-weight:800; margin-bottom:8px; display:flex; justify-content:flex-end; }
-        .calendar-event { font-size:11px; line-height:1.35; padding:6px 8px; border-radius:10px; margin-bottom:6px; background:#dbeafe; color:#1d4ed8; font-weight:700; }
+        .calendar-day-number { font-size:14px; font-weight: 500; margin-bottom:8px; display:flex; justify-content:flex-end; }
+        .calendar-event { font-size:11px; line-height:1.35; padding:6px 8px; border-radius:10px; margin-bottom:6px; background:#dbeafe; color:#1d4ed8; font-weight: 500; }
         .calendar-event.exam { background:#fee2e2; color:#b91c1c; }
         .calendar-event.more { background:#e2e8f0; color:#334155; }
         .timeline-mini-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid rgba(15,23,42,.06); }
@@ -64,7 +68,6 @@
     <div class="dashboard-shell">
         <aside class="sidebar" id="appSidebar">
             <div class="sidebar-brand">
-                <div class="sidebar-brand-stack">
                 <a class="sidebar-logo" href="/Student/Index">
                     <div class="sidebar-logo-icon">LMS</div>
                     <div class="sidebar-logo-text">
@@ -72,44 +75,67 @@
                         <span class="brand-sub">Học viên</span>
                     </div>
                 </a>
-            <div class="sidebar-user sidebar-user-merged">
-                <div class="sidebar-avatar" id="sidebarAvatar">HV</div>
-                <div class="sidebar-user-info">
-                    <div class="user-name" id="sidebarName">Đang tải...</div>
-                    <div class="user-role" id="sidebarRole">Học viên</div>
-                </div>
-            </div>
-                </div>
             </div>
             <nav class="sidebar-nav">
                 <div class="nav-section-label">Tổng quan</div>
-                <div class="nav-item"><a class="nav-link active" href="#" data-page="dashboard"><span class="nav-icon">🏠</span><span>Dashboard</span></a></div>
+                <div class="nav-item"><a class="nav-link active" href="#" data-page="dashboard"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span>Dashboard</span></a></div>
                 <div class="nav-section-label">Học tập</div>
-                <div class="nav-item"><a class="nav-link" href="#" data-page="courses"><span class="nav-icon">📚</span><span>Chương trình đào tạo</span></a></div>
-                <div class="nav-item"><a class="nav-link" href="#" data-page="my-courses"><span class="nav-icon">▶️</span><span>Khóa đang học</span></a></div>
-                <div class="nav-item"><a class="nav-link" href="#" data-page="learning-paths"><span class="nav-icon">🗺️</span><span>Lộ trình học</span></a></div>
-                <div class="nav-item"><a class="nav-link" href="#" data-page="study-schedule"><span class="nav-icon">🗓️</span><span>Lịch học tập</span></a></div>
+                <div class="nav-item"><a class="nav-link" href="#" data-page="courses"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span><span>Chương trình đào tạo</span></a></div>
+                <div class="nav-item"><a class="nav-link" href="#" data-page="my-courses"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg></span><span>Khóa đang học</span></a></div>
+                <div class="nav-item"><a class="nav-link" href="#" data-page="learning-paths"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></span><span>Lộ trình học</span></a></div>
+                <div class="nav-item"><a class="nav-link" href="#" data-page="study-schedule"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span>Lịch học tập</span></a></div>
                 <div class="nav-section-label">Kết quả & đánh giá</div>
-                <div class="nav-item"><a class="nav-link" href="#" data-page="exam-history"><span class="nav-icon">📝</span><span>Lịch sử thi</span></a></div>
-                <div class="nav-item"><a class="nav-link" href="#" data-page="certificates"><span class="nav-icon">🏅</span><span>Chứng chỉ</span></a></div>
-                <div class="nav-section-label">Tài khoản</div>
-                <div class="nav-item"><a class="nav-link" href="#" data-page="notifications"><span class="nav-icon">🔔</span><span>Thông báo</span><span class="nav-badge" id="notifBadge">0</span></a></div>
-                <div class="nav-item"><a class="nav-link" href="#" data-page="profile"><span class="nav-icon">👤</span><span>Hồ sơ cá nhân</span></a></div>
-                <div class="nav-item"><a class="nav-link" href="/Auth/Logout"><span class="nav-icon">🚪</span><span>Đăng xuất</span></a></div>
+                <div class="nav-item"><a class="nav-link" href="#" data-page="exam-history"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span><span>Lịch sử thi</span></a></div>
+                <div class="nav-item"><a class="nav-link" href="#" data-page="certificates"><span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg></span><span>Chứng chỉ</span></a></div>
             </nav>
         </aside>
         <div class="student-main">
-            <header class="hero-strip">
+            <!-- Modern SaaS Top Bar -->
+            <header class="student-topbar">
+                <div class="topbar-left">
+                    <button type="button" class="sidebar-toggle-btn mobile-only" onclick="setSidebarOpen(true)" title="Menu">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                </div>
+                <div class="topbar-right">
+                    <!-- Bell Icon with Badge -->
+                    <div class="topbar-icon-wrap" id="topbarBell" onclick="navigateToNotificationPage()" title="Thông báo">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        <span class="topbar-badge" id="topbarNotifBadge" style="display:none"></span>
+                    </div>
+                    <!-- User Profile Dropdown Menu -->
+                    <div class="topbar-user-dropdown" id="topbarUserDropdown">
+                        <button type="button" class="topbar-user-btn" onclick="toggleUserDropdown(event)">
+                            <div class="topbar-avatar" id="topbarAvatar">HV</div>
+                            <span class="topbar-user-name" id="topbarName">Học viên</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="user-dropdown-menu" id="userDropdownMenu">
+                            <a href="#" class="dropdown-item" onclick="navigateToProfilePage(); closeUserDropdown(); return false;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <span>Hồ sơ cá nhân</span>
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="navigateToProfilePage(); closeUserDropdown(); return false;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                                <span>Cài đặt</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="/Auth/Logout" class="dropdown-item danger">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                                <span>Đăng xuất</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- Page Header Strip under TopBar -->
+            <div class="page-header-strip">
                 <div>
                     <div class="page-title" id="pageTitle">Dashboard</div>
                     <div class="page-subtitle" id="pageSubtitle">Tổng quan tiến độ học tập, lịch học và thông báo cá nhân.</div>
                 </div>
-                <div class="student-hero-actions">
-                    <button type="button" class="btn btn-secondary btn-icon topbar-menu-trigger mobile-only" onclick="setSidebarOpen(true)">☰</button>
-                    <button type="button" class="btn btn-secondary btn-sm mobile-only" id="themeToggleBtn" onclick="toggleTheme()"><span class="btn-icon-mark">☀</span><span>Light</span></button>
-                    <div class="hero-date" id="todayLabel"></div>
-                </div>
-            </header>
+                <div class="hero-date" id="todayLabel"></div>
+            </div>
             <main class="content-area">
                 <section class="page-section" id="dashboard">
                     <div class="stats-grid" id="dashboardStats"></div>
@@ -119,12 +145,12 @@
                     </div>
                     <div class="student-grid" style="margin-top:18px">
                         <div class="card"><div class="card-header"><div><div class="card-title">Lịch học sắp tới</div><div class="card-subtitle">Lịch offline và lịch thi.</div></div></div><div class="card-body" id="dashboardSchedule"></div></div>
-                        <div class="card"><div class="card-header"><div><div class="card-title">Hồ sơ nhanh</div><div class="card-subtitle">Thông tin cá nhân hiện tại.</div></div></div><div class="card-body info-list" id="profileQuickInfo"></div></div>
+                        <div class="card"><div class="card-header"><div><div class="card-title">Hồ sơ nhanh</div><div class="card-subtitle">Thông tin cá nhân hiện tại.</div></div></div><div class="card-body" id="profileQuickInfo"></div></div>
                     </div>
                 </section>
-                <section class="page-section" id="courses" style="display:none"><div class="card"><div class="card-header"><div><div class="card-title">Chương trình đào tạo</div><div class="card-subtitle">Danh sách khóa học có thể tham gia.</div></div></div><div class="card-body"><div class="course-grid" id="coursesList"></div></div></div></section>
-                <section class="page-section" id="my-courses" style="display:none"><div class="card"><div class="card-header"><div><div class="card-title">Khóa đang học</div><div class="card-subtitle">Tiếp tục học và theo dõi tiến độ.</div></div></div><div class="card-body"><div class="course-grid" id="myCoursesList"></div></div></div></section>
-                <section class="page-section" id="learning-paths" style="display:none"><div class="card"><div class="card-header"><div><div class="card-title">Lộ trình học</div><div class="card-subtitle">Theo dõi tiến độ theo từng lộ trình.</div></div></div><div class="card-body"><div class="course-grid" id="learningPathsList"></div></div></div></section>
+                <section class="page-section" id="courses" style="display:none"><div class="course-grid" id="coursesList"></div></section>
+                <section class="page-section" id="my-courses" style="display:none"><div class="course-grid" id="myCoursesList"></div></section>
+                <section class="page-section" id="learning-paths" style="display:none"><div class="course-grid" id="learningPathsList"></div></section>
                 <section class="page-section" id="offline-events" style="display:none"><div class="card"><div class="card-header"><div><div class="card-title">Đào tạo offline</div><div class="card-subtitle">Đăng ký các buổi học trực tiếp.</div></div></div><div class="card-body"><div class="event-grid" id="offlineEventsList"></div></div></div></section>
                 <section class="page-section" id="study-schedule" style="display:none">
                     <div class="card" style="margin-bottom:18px">
@@ -205,7 +231,7 @@
             
             if (now > dueDate) {
                 if (progress < 100) {
-                    badgeHtml = `<span style="color: #ef4444; font-weight: 700;">⚠️ Đã quá hạn (Đã khóa) - Hạn: ${formattedDate}</span>`;
+                    badgeHtml = `<span style="color: #ef4444; font-weight: 500;">⚠️ Đã quá hạn (Đã khóa) - Hạn: ${formattedDate}</span>`;
                     isLocked = true;
                 } else {
                     badgeHtml = `<span style="color: #10b981;">Hạn: ${formattedDate} (Hoàn thành)</span>`;
@@ -219,9 +245,9 @@
                 if (progress >= 100) {
                     badgeHtml = `<span style="color: #10b981;">Hạn: ${formattedDate} (Hoàn thành)</span>`;
                 } else if (diffMins <= 60) {
-                    badgeHtml = `<span style="color: #f59e0b; font-weight: 700;">⚠️ Hết hạn sau ${diffMins} phút!</span>`;
+                    badgeHtml = `<span style="color: #f59e0b; font-weight: 500;">⚠️ Hết hạn sau ${diffMins} phút!</span>`;
                 } else if (diffHours <= 24) {
-                    badgeHtml = `<span style="color: #f59e0b; font-weight: 700;">⚠️ Hết hạn sau ${diffHours} giờ!</span>`;
+                    badgeHtml = `<span style="color: #f59e0b; font-weight: 500;">⚠️ Hết hạn sau ${diffHours} giờ!</span>`;
                 } else {
                     badgeHtml = `<span style="color: var(--text-secondary);">Hạn: ${formattedDate} (Còn ${diffDays} ngày)</span>`;
                 }
@@ -259,6 +285,25 @@
             document.getElementById('pageSubtitle').textContent = cfg.subtitle;
         }
 
+        function toggleUserDropdown(event) {
+            if(event) event.stopPropagation();
+            const menu = document.getElementById('userDropdownMenu');
+            if (menu) {
+                menu.classList.toggle('show');
+                menu.style.display = menu.classList.contains('show') ? 'block' : 'none';
+            }
+        }
+
+        function closeUserDropdown() {
+            const menu = document.getElementById('userDropdownMenu');
+            if (menu && menu.classList.contains('show')) {
+                menu.classList.remove('show');
+                menu.style.display = 'none';
+            }
+        }
+        
+        document.addEventListener('click', closeUserDropdown);
+
         async function initStudentDashboard() {
             document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
             document.querySelectorAll('.nav-link[data-page]').forEach(link => {
@@ -277,11 +322,12 @@
                 });
             });
 
-            await loadProfileSummary();
+            try { await loadProfileSummary(); } catch(e) { console.warn('loadProfileSummary failed:', e.message); }
             await loadDashboard();
-            await loadNotifications(true);
-            await loadStudySchedule();
+            try { await loadNotifications(true); } catch(e) { console.warn('loadNotifications failed:', e.message); }
+            try { await loadStudySchedule(); } catch(e) { console.warn('loadStudySchedule failed:', e.message); }
         }
+
 
         async function loadPage(pageId) {
             if (pageId === 'courses') return loadCourses();
@@ -298,15 +344,39 @@
 
         async function loadProfileSummary() {
             const data = await apiFetch('/api/student/profile');
-            document.getElementById('sidebarName').textContent = data.fullName || 'Hoc vien';
-            document.getElementById('sidebarRole').textContent = data.department || 'Hoc vien';
-            document.getElementById('sidebarAvatar').textContent = getInitials(data.fullName || 'HV');
-            document.getElementById('profileQuickInfo').innerHTML = `
-                <div class="info-item"><div class="meta-line">Họ và tên</div><div><strong>${escapeHtml(data.fullName || '--')}</strong></div></div>
-                <div class="info-item"><div class="meta-line">Email</div><div><strong>${escapeHtml(data.email || '--')}</strong></div></div>
-                <div class="info-item"><div class="meta-line">Phòng ban</div><div><strong>${escapeHtml(data.department || '--')}</strong></div></div>
-                <div class="info-item"><div class="meta-line">Chức danh</div><div><strong>${escapeHtml(data.jobTitle || '--')}</strong></div></div>`;
+            const initials = getInitials(data.fullName || 'HV');
+            const fullName = data.fullName || 'Học viên';
+            // Update topbar elements (giao diện mới)
+            const topbarAvatar = document.getElementById('topbarAvatar');
+            const topbarName = document.getElementById('topbarName');
+            const topbarNotifBadge = document.getElementById('topbarNotifBadge');
+            if (topbarAvatar) topbarAvatar.textContent = initials;
+            if (topbarName) topbarName.textContent = fullName;
+            // Update profileQuickInfo section
+            const profileQuickInfo = document.getElementById('profileQuickInfo');
+            if (profileQuickInfo) {
+                profileQuickInfo.innerHTML = `
+                <div class="quick-profile-list">
+                    <div class="quick-profile-item">
+                        <div class="quick-profile-label">Họ và tên</div>
+                        <div class="quick-profile-value">${escapeHtml(data.fullName || 'Chưa cập nhật')}</div>
+                    </div>
+                    <div class="quick-profile-item">
+                        <div class="quick-profile-label">Email</div>
+                        <div class="quick-profile-value">${escapeHtml(data.email || 'Chưa cập nhật')}</div>
+                    </div>
+                    <div class="quick-profile-item">
+                        <div class="quick-profile-label">Phòng ban</div>
+                        <div class="quick-profile-value">${escapeHtml(data.department || 'Chưa cập nhật')}</div>
+                    </div>
+                    <div class="quick-profile-item">
+                        <div class="quick-profile-label">Chức danh</div>
+                        <div class="quick-profile-value">${escapeHtml(data.jobTitle || 'Chưa cập nhật')}</div>
+                    </div>
+                </div>`;
+            }
         }
+
 
         async function loadDashboard() {
             const [dashboard, notifications] = await Promise.all([
@@ -314,11 +384,16 @@
                 apiFetch('/api/student/notifications')
             ]);
 
+            const bookIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`;
+            const clockIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+            const checkIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+            const awardIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>`;
+
             document.getElementById('dashboardStats').innerHTML = [
-                statCard('📘', 'blue', dashboard.totalEnrolled, 'Khóa đã ghi danh'),
-                statCard('⏳', 'cyan', dashboard.inProgress, 'Đang học'),
-                statCard('✅', 'green', dashboard.completed, 'Hoàn thành'),
-                statCard('🏅', 'orange', dashboard.certificates, 'Chứng chỉ')
+                statCard(bookIcon, 'blue', dashboard.totalEnrolled, 'Khóa đã ghi danh'),
+                statCard(clockIcon, 'cyan', dashboard.inProgress, 'Đang học'),
+                statCard(checkIcon, 'green', dashboard.completed, 'Hoàn thành'),
+                statCard(awardIcon, 'orange', dashboard.certificates, 'Chứng chỉ')
             ].join('');
 
             document.getElementById('recentCoursesWrap').innerHTML = (dashboard.recentCourses?.length ?? 0)
@@ -327,12 +402,13 @@
                     const btnHtml = dueInfo.isLocked
                         ? `<button class="btn btn-danger btn-sm" type="button" onclick="requestExtension(${c.courseId}, '${escapeHtml(c.title)}')">Xin gia hạn</button>`
                         : `<a class="btn btn-primary btn-sm" href="/Student/Learn/${c.courseId}">Tiếp tục học</a>`;
+                    const enrollDateHtml = c.enrollDate ? `<div class="meta-line">Ngày ghi danh: ${fmtDate(c.enrollDate)}</div>` : `<div class="meta-line">Ngày ghi danh: Chưa cập nhật</div>`;
                     
                     return `
                     <div class="course-card">
                         <h3>${escapeHtml(c.title || 'Khóa học')}</h3>
                         <div class="meta-line">${statusBadge(c.status || 'NotStarted')}</div>
-                        <div class="meta-line">Ngày ghi danh: ${fmtDate(c.enrollDate)}</div>
+                        ${enrollDateHtml}
                         ${dueInfo.html}
                         <div style="margin-top:12px">${progressBar(c.progress || 0)}</div>
                         <div class="card-actions">${btnHtml}</div>
@@ -344,94 +420,12 @@
                 ? `<div class="timeline-mini">${notifications.notifications.slice(0, 5).map(n => `
                     <div class="timeline-mini-item">
                         <div class="timeline-dot"></div>
-                        <div><div style="font-weight:700">${escapeHtml(n.title || 'Thông báo')}</div><div class="meta-line">${n.isRead ? 'Đã đọc' : 'Chưa đọc'}</div></div>
+                        <div><div style="font-weight: 500">${escapeHtml(n.title || 'Thông báo')}</div><div class="meta-line">${n.isRead ? 'Đã đọc' : 'Chưa đọc'}</div></div>
                     </div>`).join('')}</div>`
                 : renderEmpty('Hiện chưa có thông báo mới.');
         }
 
-        async function loadCourses() {
-            const courses = await apiFetch('/api/student/courses');
-            document.getElementById('coursesList').innerHTML = courses.length ? courses.map(c => renderCourseCard(c)).join('') : renderEmpty('Chưa có khóa học phù hợp.');
-        }
 
-        async function loadMyCourses() {
-            const courses = await apiFetch('/api/student/courses');
-            const enrolled = courses.filter(c => c.enrolled);
-            document.getElementById('myCoursesList').innerHTML = enrolled.length ? enrolled.map(c => renderCourseCard(c)).join('') : renderEmpty('Bạn chưa ghi danh khóa học nào.');
-        }
-
-        function renderCourseCard(course) {
-            const dueInfo = renderDueDateInfo(course.dueDate, course.progress);
-            let btnHtml = '';
-            if (dueInfo.isLocked) {
-                btnHtml = `<button class="btn btn-danger btn-sm" type="button" onclick="requestExtension(${course.courseId}, '${escapeHtml(course.title)}')">Xin gia hạn</button>`;
-            } else {
-                btnHtml = course.enrolled 
-                    ? `<a class="btn btn-primary btn-sm" href="/Student/Learn/${course.courseId}">Vào học</a>` 
-                    : `<button class="btn btn-primary btn-sm" type="button" onclick="confirmEnroll(${course.courseId})">Ghi danh</button>`;
-            }
-            return `
-                <div class="course-card">
-                    <h3>${escapeHtml(course.title || 'Khóa học')}</h3>
-                    <div class="meta-line">Danh mục: ${escapeHtml(course.category || 'Chưa phân loại')}</div>
-                    <div class="meta-line">Quiz: ${fmtNumber(course.quizCount || 0)} | ${course.isMandatory ? 'Bắt buộc' : 'Tự chọn'}</div>
-                    ${dueInfo.html}
-                    <div style="margin-top:12px">${progressBar(course.progress || 0)}</div>
-                    <div class="card-actions">
-                        <button class="btn btn-secondary btn-sm" type="button" onclick="openCourseDetail(${course.courseId})">Xem chi tiết</button>
-                        ${btnHtml}
-                    </div>
-                </div>`;
-        }
-
-        async function openCourseDetail(courseId) {
-            const data = await apiFetch(`/api/student/courses/${courseId}`);
-            const dueInfo = renderDueDateInfo(data.dueDate, data.progress);
-            
-            document.getElementById('courseModalTitle').textContent = data.title || 'Chi tiết khóa học';
-            document.getElementById('courseModalSub').textContent = `Danh mục: ${data.category || 'Chung'}`;
-            
-            let dueDetailHtml = dueInfo.html ? `<div class="info-item"><div class="meta-line">Hạn hoàn thành</div><div><strong>${dueInfo.html}</strong></div></div>` : '';
-            
-            document.getElementById('courseDetailWrap').innerHTML = `
-                <div class="info-item"><div class="meta-line">Mô tả</div><div><strong>${escapeHtml(data.description || 'Chưa có mô tả')}</strong></div></div>
-                ${dueDetailHtml}
-                <div class="info-item"><div class="meta-line">Số chương</div><div><strong>${fmtNumber(data.totalModules || 0)}</strong></div></div>
-                <div class="info-item"><div class="meta-line">Số bài học</div><div><strong>${fmtNumber(data.totalLessons || 0)}</strong></div></div>
-                <div class="info-item"><div class="meta-line">Số bài kiểm tra</div><div><strong>${fmtNumber(data.totalQuizzes || 0)}</strong></div></div>`;
-            
-            const action = document.getElementById('courseModalAction');
-            action.style.display = '';
-            
-            if (dueInfo.isLocked) {
-                action.className = 'btn btn-danger';
-                action.disabled = false;
-                action.style.opacity = '';
-                action.style.cursor = '';
-                action.textContent = 'Xin gia hạn';
-                action.onclick = () => {
-                    closeModal('courseDetailModal');
-                    requestExtension(data.courseId, data.title);
-                };
-            } else {
-                action.className = 'btn btn-primary';
-                action.disabled = false;
-                action.style.opacity = '';
-                action.style.cursor = '';
-                action.textContent = data.enrolled ? 'Vào học ngay' : 'Ghi danh khóa học';
-                action.onclick = () => data.enrolled ? window.location.href = `/Student/Learn/${data.courseId}` : confirmEnroll(data.courseId, true);
-            }
-            openModal('courseDetailModal');
-        }
-
-        async function confirmEnroll(courseId, closeAfter) {
-            await apiFetch('/api/student/enroll', { method: 'POST', body: JSON.stringify(courseId) });
-            if (closeAfter) closeModal('courseDetailModal');
-            showToast('Ghi danh khóa học thành công.');
-            await loadCourses();
-            await loadMyCourses();
-            await loadDashboard();
-        }
 
         async function loadLearningPaths() {
             const data = await apiFetch('/api/student/learning-paths');
@@ -483,21 +477,21 @@
                     <div class="schedule-item">
                         <div style="text-align:center; padding:10px; background:#f1f5f9; border-radius:12px;">
                             <div class="schedule-day">${new Date(ev.startTime).toLocaleDateString('vi-VN', { weekday: 'short' })}</div>
-                            <div style="font-size:20px; font-weight:800; color:#1e293b;">${new Date(ev.startTime).getDate()}</div>
+                            <div style="font-size:20px; font-weight: 500; color:#1e293b;">${new Date(ev.startTime).getDate()}</div>
                             <div class="meta-line">Tháng ${new Date(ev.startTime).getMonth() + 1}</div>
                         </div>
                         <div style="flex:1">
                             <div style="display:flex; justify-content:space-between; align-items:start">
                                 <div>
-                                    <div style="font-size:16px; font-weight:800; color:#0f172a">${escapeHtml(ev.courseTitle)}</div>
+                                    <div style="font-size:16px; font-weight: 500; color:#0f172a">${escapeHtml(ev.courseTitle)}</div>
                                     <div class="meta-line">📍 ${escapeHtml(ev.location || 'Chưa xác định')}</div>
                                 </div>
                                 <div style="text-align:right">
                                     <div class="badge badge-blue">${escapeHtml(ev.shift || 'Toàn thời gian')}</div>
-                                    <div style="font-size:12px; font-weight:700; color:var(--primary); margin-top:4px;">${fmtTime(ev.startTime)} - ${fmtTime(ev.endTime)}</div>
+                                    <div style="font-size:12px; font-weight: 500; color:var(--primary); margin-top:4px;">${fmtTime(ev.startTime)} - ${fmtTime(ev.endTime)}</div>
                                 </div>
                             </div>
-                            <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); display:flex; justify-content:space-between; align-items:center">
+                            <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center">
                                 <div style="font-size:12px; color:var(--text-secondary)">👤 Phụ trách: <strong>${escapeHtml(ev.instructor || 'Giảng viên')}</strong></div>
                                 ${ev.isRegistered ? 
                                     (ev.attendanceStatus === 'Present' ? 
@@ -516,14 +510,14 @@
                     <div class="schedule-item" style="border-left: 4px solid #f59e0b;">
                         <div style="text-align:center; padding:10px; background:#fff7ed; border-radius:12px;">
                             <div class="schedule-day" style="color:#f59e0b">${new Date(q.startTime).toLocaleDateString('vi-VN', { weekday: 'short' })}</div>
-                            <div style="font-size:20px; font-weight:800; color:#7c2d12;">${new Date(q.startTime).getDate()}</div>
+                            <div style="font-size:20px; font-weight: 500; color:#7c2d12;">${new Date(q.startTime).getDate()}</div>
                         </div>
                         <div style="flex:1">
-                            <div style="font-size:16px; font-weight:800; color:#0f172a">${escapeHtml(q.title)}</div>
+                            <div style="font-size:16px; font-weight: 500; color:#0f172a">${escapeHtml(q.title)}</div>
                             <div class="meta-line">📚 Khóa học: ${escapeHtml(q.courseTitle)}</div>
                             <div class="meta-line">⏰ Thời gian làm bài: ${q.durationMinutes} phút</div>
                             <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center">
-                                <div style="font-size:12px; font-weight:700; color:#d97706;">Sẽ mở lúc: ${fmtDateTime(q.startTime)}</div>
+                                <div style="font-size:12px; font-weight: 500; color:#d97706;">Sẽ mở lúc: ${fmtDateTime(q.startTime)}</div>
                                 ${q.courseId > 0 ? 
                                     `<a class="btn btn-primary btn-sm" href="/Student/Learn/${q.courseId}">Vào chuẩn bị</a>` :
                                     `<a class="btn btn-warning btn-sm" href="/Student/Quiz/0/${q.examId}">Làm bài ngay</a>`}
@@ -533,13 +527,22 @@
                 document.getElementById('quizScheduleList').innerHTML = quizHtml;
 
                 // Dashboard summary (combine first few items)
-                const dashHtml = [...offlineEvents.slice(0, 2), ...upcomingQuizzes.slice(0, 2)]
-                    .sort((a,b) => new Date(a.startTime) - new Date(b.startTime))
-                    .map(item => `<div style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid #f1f5f9;">
-                        <div style="font-weight:700; font-size:14px;">${escapeHtml(item.title || item.courseTitle)}</div>
-                        <div style="font-size:12px; color:var(--text-secondary)">${fmtDateTime(item.startTime)}</div>
-                    </div>`).join('') || renderEmpty('Chưa có lịch học.');
-                document.getElementById('dashboardSchedule').innerHTML = dashHtml;
+                const itemsList = [...offlineEvents.slice(0, 2), ...upcomingQuizzes.slice(0, 2)]
+                    .sort((a,b) => new Date(a.startTime) - new Date(b.startTime));
+
+                const dashHtml = itemsList.length > 0
+                    ? itemsList.map(item => {
+                        const displayTitle = (item.title || item.courseTitle || '').trim();
+                        const timeStr = item.startTime ? fmtDateTime(item.startTime) : '';
+                        if (!displayTitle && !timeStr) return '';
+                        return `<div style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid #f1f5f9;">
+                            <div style="font-weight: 500; font-size:14px; color:#111827;">${escapeHtml(displayTitle || 'Lịch học')}</div>
+                            ${timeStr ? `<div style="font-size:12px; color:#475467; margin-top:3px;">${escapeHtml(timeStr)}</div>` : ''}
+                        </div>`;
+                    }).filter(Boolean).join('')
+                    : `<div style="color: #6B7280; font-size: 13.5px; padding: 12px 0;">Chưa có lịch học sắp tới</div>`;
+
+                document.getElementById('dashboardSchedule').innerHTML = dashHtml || `<div style="color: #6B7280; font-size: 13.5px; padding: 12px 0;">Chưa có lịch học sắp tới</div>`;
                 
                 // Populate scheduleItems for calendar
                 state.scheduleItems = [
@@ -582,13 +585,20 @@
 
         function renderStudyScheduleCalendar() {
             const weekdays = ['CN', 'Th 2', 'Th 3', 'Th 4', 'Th 5', 'Th 6', 'Th 7'];
-            document.getElementById('studyScheduleWeekdays').innerHTML = weekdays.map(day => `<div class="calendar-head">${day}</div>`).join('');
+            const weekdaysEl = document.getElementById('studyScheduleWeekdays');
+            if (weekdaysEl) {
+                weekdaysEl.innerHTML = weekdays.map(day => `<div class="calendar-head">${day}</div>`).join('');
+            }
 
             const current = new Date(state.scheduleMonth.getFullYear(), state.scheduleMonth.getMonth(), 1);
             const start = new Date(current);
             start.setDate(1 - start.getDay());
-            const title = current.toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
-            document.getElementById('studyScheduleTitle').textContent = title.charAt(0).toUpperCase() + title.slice(1);
+            
+            const titleEl = document.getElementById('studyScheduleTitle');
+            if (titleEl) {
+                const title = current.toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
+                titleEl.textContent = title.charAt(0).toUpperCase() + title.slice(1);
+            }
 
             const todayKey = new Date().toISOString().slice(0, 10);
             const itemsByDate = state.scheduleItems.reduce((acc, item) => {
@@ -615,7 +625,11 @@
                     </div>
                 `);
             }
-            document.getElementById('studyScheduleCalendar').innerHTML = cells.join('');
+            
+            const gridEl = document.getElementById('studyScheduleGrid');
+            if (gridEl) {
+                gridEl.innerHTML = cells.join('');
+            }
         }
 
         function moveScheduleMonth(offset) {
@@ -638,7 +652,7 @@
                 <tr>
                     <td><strong>${escapeHtml(x.examTitle || '--')}</strong></td>
                     <td>${escapeHtml(x.courseTitle || '--')}</td>
-                    <td><span style="font-weight:800; color:${x.isPassed ? 'var(--success)' : 'var(--brand)'}">${x.score}%</span></td>
+                    <td><span style="font-weight: 500; color:${x.isPassed ? 'var(--success)' : 'var(--brand)'}">${x.score}%</span></td>
                     <td>${x.isPassed ? '<span class="badge badge-success">Đạt</span>' : '<span class="badge badge-warning">Chưa đạt</span>'}</td>
                     <td>${fmtDateTime(x.startTime)}</td>
                     <td><button class="btn btn-soft btn-sm" onclick="reviewQuiz(${x.userExamId})">Xem lại</button></td>
@@ -661,7 +675,7 @@
                     content.innerHTML = `
                         <div style="text-align:center; padding: 80px;">
                             <div style="font-size: 64px; margin-bottom: 24px;">📭</div>
-                            <div style="font-size: 20px; font-weight: 800; color: var(--ink)">Không tìm thấy dữ liệu câu hỏi</div>
+                            <div style="font-size: 20px; font-weight: 500; color: var(--ink)">Không tìm thấy dữ liệu câu hỏi</div>
                             <div style="color: var(--muted); margin-top: 12px;">Bài thi này có thể đã bị thay đổi cấu trúc hoặc câu hỏi đã bị gỡ bỏ sau khi thi.</div>
                         </div>`;
                     return;
@@ -676,8 +690,8 @@
                         optionsHtml = `
                             <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 16px;">
                                 <div style="padding: 16px 20px; border-radius: 14px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;">
-                                    <div style="font-size: 11px; font-weight: 800; color: #64748b; margin-bottom: 4px; text-transform: uppercase;">Bài làm tự luận:</div>
-                                    <div style="font-size: 15px; line-height: 1.6; white-space: pre-wrap; font-weight: 600;">${escapeHtml(studentText)}</div>
+                                    <div style="font-size: 11px; font-weight: 500; color: #64748b; margin-bottom: 4px; text-transform: uppercase;">Bài làm tự luận:</div>
+                                    <div style="font-size: 15px; line-height: 1.6; white-space: pre-wrap; font-weight: 500;">${escapeHtml(studentText)}</div>
                                 </div>
                                 <div style="font-size: 12px; color: #64748b; font-style: italic;">
                                     ℹ️ Câu trả lời tự luận được ghi nhận và đánh giá hoàn thành.
@@ -693,12 +707,12 @@
                         optionsHtml = `
                             <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 16px;">
                                 <div style="padding: 16px 20px; border-radius: 14px; border: ${labelBorder}; background: ${labelBg}; color: ${labelColor};">
-                                    <div style="font-size: 11px; font-weight: 800; opacity: 0.8; margin-bottom: 4px; text-transform: uppercase;">Câu trả lời của bạn:</div>
-                                    <div style="font-size: 15px; font-weight: 700;">${escapeHtml(studentText)}</div>
+                                    <div style="font-size: 11px; font-weight: 500; opacity: 0.8; margin-bottom: 4px; text-transform: uppercase;">Câu trả lời của bạn:</div>
+                                    <div style="font-size: 15px; font-weight: 500;">${escapeHtml(studentText)}</div>
                                 </div>
-                                <div style="padding: 16px 20px; border-radius: 14px; border: 1px dashed #22c55e; background: #fff; color: #16a34a;">
-                                    <div style="font-size: 11px; font-weight: 800; opacity: 0.8; margin-bottom: 4px; text-transform: uppercase;">Đáp án chấp nhận:</div>
-                                    <div style="font-size: 15px; font-weight: 700;">${escapeHtml(correctText)}</div>
+                                <div style="padding: 16px 20px; border-radius: 14px; border: 1px solid #22c55e; background: #fff; color: #16a34a;">
+                                    <div style="font-size: 11px; font-weight: 500; opacity: 0.8; margin-bottom: 4px; text-transform: uppercase;">Đáp án chấp nhận:</div>
+                                    <div style="font-size: 15px; font-weight: 500;">${escapeHtml(correctText)}</div>
                                 </div>
                             </div>`;
                     } else {
@@ -712,17 +726,17 @@
                                     let tag = "";
 
                                     if (o.isSelected && o.isCorrect) {
-                                        border = "2px solid #22c55e"; bg = "#f0fdf4"; icon = "✅"; color = "#16a34a"; tag = '<span style="font-size: 11px; font-weight: 800; margin-left: auto;">BẠN ĐÃ CHỌN ĐÚNG</span>';
+                                        border = "2px solid #22c55e"; bg = "#f0fdf4"; icon = "✅"; color = "#16a34a"; tag = '<span style="font-size: 11px; font-weight: 500; margin-left: auto;">BẠN ĐÃ CHỌN ĐÚNG</span>';
                                     } else if (o.isSelected && !o.isCorrect) {
-                                        border = "2px solid #ef4444"; bg = "#fef2f2"; icon = "❌"; color = "#b91c1c"; tag = '<span style="font-size: 11px; font-weight: 800; margin-left: auto;">LỰA CHỌN CỦA BẠN</span>';
+                                        border = "2px solid #ef4444"; bg = "#fef2f2"; icon = "❌"; color = "#b91c1c"; tag = '<span style="font-size: 11px; font-weight: 500; margin-left: auto;">LỰA CHỌN CỦA BẠN</span>';
                                     } else if (!o.isSelected && o.isCorrect) {
-                                        border = "2px dashed #22c55e"; bg = "#fff"; icon = "⭐"; color = "#16a34a"; tag = '<span style="font-size: 11px; font-weight: 800; margin-left: auto;">ĐÁP ÁN ĐÚNG</span>';
+                                        border = "2px solid #22c55e"; bg = "#fff"; icon = "⭐"; color = "#16a34a"; tag = '<span style="font-size: 11px; font-weight: 500; margin-left: auto;">ĐÁP ÁN ĐÚNG</span>';
                                     }
 
                                     return `
                                         <div style="display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 14px; transition: all 0.2s; border: ${border}; background: ${bg}; color: ${color};">
                                             <span style="font-size: 18px;">${icon}</span>
-                                            <span style="font-size: 15px; font-weight: 600;">${escapeHtml(o.optionText)}</span>
+                                            <span style="font-size: 15px; font-weight: 500;">${escapeHtml(o.optionText)}</span>
                                             ${tag}
                                         </div>`;
                                 }).join('')}
@@ -733,16 +747,16 @@
                     const typeBadge = q.questionType === 'MultipleChoice' ? 'badge-blue' : q.questionType === 'Essay' ? 'badge-purple' : 'badge-orange';
 
                     return `
-                        <div class="glass-card" style="padding: 28px; border-left: 6px solid ${isCorrect ? '#22c55e' : '#ef4444'}; background: #fff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 20px; border-radius: 16px;">
+                        <div class="glass-card" style="padding: 28px; border-left: 6px solid ${isCorrect ? '#22c55e' : '#ef4444'}; background: #fff;  margin-bottom: 20px; border-radius: 16px;">
                             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
                                 <div style="flex: 1;">
                                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                                        <div style="font-size: 13px; font-weight: 800; color: var(--brand); text-transform: uppercase;">CÂU HỎI ${idx + 1}</div>
+                                        <div style="font-size: 13px; font-weight: 500; color: var(--brand); text-transform: uppercase;">CÂU HỎI ${idx + 1}</div>
                                         <span class="badge ${typeBadge}" style="font-size: 10px; padding: 2px 6px;">${typeLabel}</span>
                                     </div>
-                                    <h3 style="font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.5; margin: 0;">${escapeHtml(q.questionText)}</h3>
+                                    <h3 style="font-size: 18px; font-weight: 500; color: var(--ink); line-height: 1.5; margin: 0;">${escapeHtml(q.questionText)}</h3>
                                 </div>
-                                <div style="padding: 8px 16px; border-radius: 12px; font-weight: 800; font-size: 12px; border: 1px solid ${isCorrect ? '#22c55e' : '#ef4444'}; color: ${isCorrect ? '#16a34a' : '#dc2626'}; background: ${isCorrect ? '#f0fdf4' : '#fef2f2'}; flex-shrink: 0; margin-left: 16px;">
+                                <div style="padding: 8px 16px; border-radius: 12px; font-weight: 500; font-size: 12px; border: 1px solid ${isCorrect ? '#22c55e' : '#ef4444'}; color: ${isCorrect ? '#16a34a' : '#dc2626'}; background: ${isCorrect ? '#f0fdf4' : '#fef2f2'}; flex-shrink: 0; margin-left: 16px;">
                                     ${isCorrect ? 'CHÍNH XÁC ✓' : 'CHƯA ĐÚNG ✗'}
                                 </div>
                             </div>
@@ -770,15 +784,28 @@
         async function loadNotifications(silent) {
             const data = await apiFetch('/api/student/notifications');
             state.notifications = data.notifications || [];
-            document.getElementById('notifBadge').textContent = fmtNumber(data.unreadCount || 0);
-            document.getElementById('notificationsList').innerHTML = state.notifications.length ? state.notifications.map(n => `
+            const unreadCount = data.unreadCount || 0;
+            // Cập nhật badge thông báo trên topbar (giao diện mới)
+            const topbarNotifBadge = document.getElementById('topbarNotifBadge');
+            if (topbarNotifBadge) {
+                topbarNotifBadge.textContent = unreadCount;
+                topbarNotifBadge.style.display = unreadCount > 0 ? 'flex' : 'none';
+            }
+            // Cập nhật badge cũ nếu tồn tại
+            const notifBadgeEl = document.getElementById('notifBadge');
+            if (notifBadgeEl) notifBadgeEl.textContent = fmtNumber(unreadCount);
+            const notifList = document.getElementById('notificationsList');
+            if (notifList) {
+                notifList.innerHTML = state.notifications.length ? state.notifications.map(n => `
                 <div class="notif-card">
                     <h3>${escapeHtml(n.title || 'Thông báo')}</h3>
                     <div class="meta-line">${n.isRead ? 'Đã đọc' : 'Chưa đọc'}</div>
                     <div class="card-actions">${n.isRead ? '' : `<button class="btn btn-secondary btn-sm" type="button" onclick="markNotifRead(${n.id})">Đánh dấu đã đọc</button>`}</div>
                 </div>`).join('') : renderEmpty('Bạn chưa có thông báo nào.');
+            }
             if (!silent) showToast('Đã tải danh sách thông báo.', 'info', { duration: 1800 });
         }
+
 
         async function markNotifRead(id) {
             await apiFetch(`/api/student/notifications/${id}/read`, { method: 'POST' });
@@ -863,4 +890,4 @@
         });
     </script>
 </body>
-</html>
+</html>\n

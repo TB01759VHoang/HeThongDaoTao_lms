@@ -1,0 +1,43 @@
+﻿<div id="attendance" class="page-section" style="display:none">
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">📋 Quản lý điểm danh toàn hệ thống</div>
+                    <div class="card-subtitle">Theo dõi và chỉnh sửa lịch sử điểm danh của nhân viên.</div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div style="display:flex; gap:16px; flex-wrap:wrap">
+                    <div style="flex:1; min-width:250px">
+                        <label class="form-label">Chọn buổi học/Sự kiện</label>
+                        <select id="attendanceEventFilter" class="form-input" onchange="loadAttendanceList()"></select>
+                    </div>
+                    <div style="width:200px">
+                        <label class="form-label">Phòng ban</label>
+                        <select id="attendanceDeptFilter" class="form-input" onchange="loadAttendanceList()">
+                            <option value="">Tất cả phòng ban</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="table-wrapper">
+                <table class="lms-table">
+                    <thead>
+                        <tr>
+                            <th>Nhân viên</th>
+                            <th>Mã NV</th>
+                            <th>Phòng ban</th>
+                            <th>Sự kiện</th>
+                            <th>Thời gian</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                        <tr><td colspan="6" style="text-align:center; padding:20px; color:#94a3b8">Chọn một sự kiện hoặc phòng ban để xem dữ liệu.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>

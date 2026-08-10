@@ -1,0 +1,37 @@
+﻿<div id="settings" class="page-section" style="display:none">
+        <!-- Card: Gieo dữ liệu thực tế -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">🌱 Khởi tạo & Gieo dữ liệu thực tế</div>
+                    <div class="card-subtitle">Chức năng này sẽ dọn sạch dữ liệu cũ và gieo lại bộ dữ liệu doanh nghiệp mẫu thực tế.</div>
+                </div>
+            </div>
+            <div class="card-body" style="padding: 20px;">
+                <div style="background: rgba(234,88,12,0.08); border: 1px solid rgba(234,88,12,0.3); border-radius: 12px; padding: 16px; margin-bottom: 16px;">
+                    <strong style="color: #ea580c; display: block; margin-bottom: 4px;">⚠️ CẢNH BÁO MẤT DỮ LIỆU:</strong>
+                    <span style="font-size: 13px; color: #7c2d12;">Toàn bộ dữ liệu kiểm thử hiện tại (Bài học, Khóa học, Điểm danh, Người dùng,...) sẽ bị xóa sạch hoàn toàn để thiết lập cấu trúc dữ liệu mới bám sát thực tế doanh nghiệp. Hành động này không thể hoàn tác!</span>
+                </div>
+                <button class="btn btn-primary" style="background: linear-gradient(135deg, #ea580c, #f97316); border: none;" onclick="triggerForceSeed()">
+                    🔄 Khôi phục & Gieo dữ liệu thực tế
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">⚙️ Cài đặt hệ thống</div>
+                <button class="btn btn-secondary btn-sm" onclick="loadSettings()">Làm mới</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="lms-table">
+                    <thead>
+                        <tr><th>Khóa</th><th>Giá trị</th><th>Cập nhật lần cuối</th><th>Thao tác</th></tr>
+                    </thead>
+                    <tbody id="settingsTable">
+                        <tr><td colspan="4"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>

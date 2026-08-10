@@ -194,5 +194,88 @@ IF COL_LENGTH('dbo.QuestionBank', 'QuestionType') IS NULL
 
 IF COL_LENGTH('dbo.UserAnswers', 'TextResponse') IS NULL
     ALTER TABLE dbo.UserAnswers ADD TextResponse NVARCHAR(MAX) NULL;
+
+IF OBJECT_ID('dbo.CategoryDepartments', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.CategoryDepartments
+    (
+        CategoryID INT NOT NULL,
+        DepartmentID INT NOT NULL,
+        CONSTRAINT PK_CategoryDepartments PRIMARY KEY (CategoryID, DepartmentID),
+        CONSTRAINT FK_CategoryDepartments_Category FOREIGN KEY (CategoryID) REFERENCES dbo.Categories(CategoryID) ON DELETE CASCADE,
+        CONSTRAINT FK_CategoryDepartments_Department FOREIGN KEY (DepartmentID) REFERENCES dbo.Departments(DepartmentID) ON DELETE CASCADE
+    );
+END;
+
+-- Clean up old soft-deleted courses and their related data
+IF OBJECT_ID('tempdb..#DeletedCourseIDs') IS NOT NULL DROP TABLE #DeletedCourseIDs;
+SELECT CourseID INTO #DeletedCourseIDs FROM dbo.Courses WHERE Status = 'Deleted';
+
+IF EXISTS (SELECT 1 FROM #DeletedCourseIDs)
+BEGIN
+    DELETE FROM dbo.UserAnswers WHERE UserExamID IN (SELECT UserExamID FROM dbo.UserExams WHERE ExamID IN (SELECT ExamID FROM dbo.Exams WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs)));
+    DELETE FROM dbo.QuizSessionStates WHERE UserExamID IN (SELECT UserExamID FROM dbo.UserExams WHERE ExamID IN (SELECT ExamID FROM dbo.Exams WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs)));
+    DELETE FROM dbo.UserExams WHERE ExamID IN (SELECT ExamID FROM dbo.Exams WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs));
+    DELETE FROM dbo.ExamQuestions WHERE ExamID IN (SELECT ExamID FROM dbo.Exams WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs));
+    DELETE FROM dbo.Exams WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+
+    DELETE FROM dbo.UserLessonLogs WHERE LessonID IN (SELECT LessonID FROM dbo.Lessons WHERE ModuleID IN (SELECT ModuleID FROM dbo.CourseModules WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs)));
+    DELETE FROM dbo.LessonAttachments WHERE LessonID IN (SELECT LessonID FROM dbo.Lessons WHERE ModuleID IN (SELECT ModuleID FROM dbo.CourseModules WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs)));
+    DELETE FROM dbo.Lessons WHERE ModuleID IN (SELECT ModuleID FROM dbo.CourseModules WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs));
+    DELETE FROM dbo.CourseModules WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+
+    DELETE FROM dbo.Enrollments WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+    DELETE FROM dbo.Certificates WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+    DELETE FROM dbo.CourseFeedback WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+    DELETE FROM dbo.CourseCosts WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+    DELETE FROM dbo.PathCourses WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+    DELETE FROM dbo.TrainingAssignments WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+
+    DELETE FROM dbo.AttendanceLogs WHERE EventID IN (SELECT EventID FROM dbo.OfflineTrainingEvents WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs));
+    DELETE FROM dbo.OfflineTrainingEvents WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+    DELETE FROM dbo.DocumentLibrary WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+
+    DELETE FROM dbo.Courses WHERE CourseID IN (SELECT CourseID FROM #DeletedCourseIDs);
+END;
+
+IF OBJECT_ID('dbo.ExamCheatingLogs', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.ExamCheatingLogs
+    (
+        CheatingLogID INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_ExamCheatingLogs PRIMARY KEY,
+        UserExamID INT NULL,
+        UserID INT NULL,
+        ExamID INT NULL,
+        ViolationType NVARCHAR(50) NULL,
+        Timestamp DATETIME NULL CONSTRAINT DF_ExamCheatingLogs_Timestamp DEFAULT(GETDATE()),
+        AIAnalysisResult NVARCHAR(MAX) NULL,
+        LocalScreenVideoPath NVARCHAR(500) NULL,
+        LocalCameraVideoPath NVARCHAR(500) NULL,
+        GoogleDriveScreenVideoUrl NVARCHAR(1000) NULL,
+        GoogleDriveCameraVideoUrl NVARCHAR(1000) NULL,
+        CONSTRAINT FK_ExamCheatingLogs_UserExam FOREIGN KEY (UserExamID) REFERENCES dbo.UserExams(UserExamID) ON DELETE CASCADE,
+        CONSTRAINT FK_ExamCheatingLogs_User FOREIGN KEY (UserID) REFERENCES dbo.Users(UserID),
+        CONSTRAINT FK_ExamCheatingLogs_Exam FOREIGN KEY (ExamID) REFERENCES dbo.Exams(ExamID)
+    );
+END;
+
+IF COL_LENGTH('dbo.UserExams', 'IsCheated') IS NULL
+    ALTER TABLE dbo.UserExams ADD IsCheated BIT NULL CONSTRAINT DF_UserExams_IsCheated DEFAULT(0);
+
+IF OBJECT_ID('dbo.SystemSettings', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.SystemSettings
+    (
+        SettingKey VARCHAR(100) NOT NULL CONSTRAINT PK_SystemSettings PRIMARY KEY,
+        SettingValue NVARCHAR(MAX) NULL,
+        ModifiedAt DATETIME NULL
+    );
+END;
+
+IF NOT EXISTS (SELECT 1 FROM dbo.SystemSettings WHERE SettingKey = 'GoogleDriveServiceAccountJson')
+BEGIN
+    INSERT INTO dbo.SystemSettings (SettingKey, SettingValue, ModifiedAt)
+    VALUES ('GoogleDriveServiceAccountJson', '', GETDATE());
+END;
 """;
 }

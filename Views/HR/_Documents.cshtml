@@ -1,0 +1,289 @@
+<div id="documents" class="page-section" style="display:none">
+<style>
+.library-tab {
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 8px 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    background: #fff;
+    color: #6B7280;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.library-tab i {
+    font-size: 18px;
+    color: #6B7280;
+}
+.library-tab:hover {
+    background: #F3F4F6;
+    color: #374151;
+}
+.library-tab.active {
+    background: var(--primary-color, #2563eb);
+    color: #ffffff;
+    box-shadow: 0 4px 6px -1px rgba(37,99,235, 0.2);
+}
+.library-tab.active i {
+    color: #ffffff;
+}
+
+/* Typography requirements */
+#pageTitle {
+    font-weight: 800 !important;
+    color: #111827 !important;
+}
+.stat-label {
+    text-transform: capitalize !important; 
+    font-size: 14px !important;
+    color: #4B5563 !important;
+    font-weight: 500;
+}
+.lms-table th {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #4B5563;
+}
+.search-filter-input {
+    border-color: #E5E7EB !important;
+    height: 42px !important;
+}
+
+/* Stat Cards Icons */
+.stat-card .stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+}
+.stat-card.blue .stat-icon i { color: #3b82f6; font-size: 28px; }
+.stat-card.green .stat-icon i { color: #10b981; font-size: 28px; }
+.stat-card.purple .stat-icon i { color: #8b5cf6; font-size: 28px; }
+.stat-card.orange .stat-icon i { color: #f59e0b; font-size: 28px; }
+
+/* Sub-tabs UI */
+.question-sub-tab.btn-secondary {
+    background: transparent !important;
+    color: #6B7280 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+.question-sub-tab.btn-secondary:hover {
+    background: #F3F4F6 !important;
+    color: #374151 !important;
+}
+.question-sub-tab i {
+    margin-right: 4px;
+    font-size: 16px;
+    position: relative;
+    top: 2px;
+}
+
+/* ── Exam Action Dropdown (3-dot menu) ── */
+.exam-action-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.exam-dot-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    transition: background .15s, border-color .15s, color .15s;
+    flex-shrink: 0;
+}
+.exam-dot-btn:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #334155;
+}
+.exam-dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 160px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.10);
+    z-index: 500;
+    overflow: hidden;
+    padding: 4px 0;
+}
+.exam-dropdown-menu.open {
+    display: block;
+}
+.exam-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    cursor: pointer;
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    transition: background .12s;
+}
+.exam-dropdown-item:hover {
+    background: #f8fafc;
+}
+.exam-dropdown-item.danger {
+    color: #ef4444;
+}
+.exam-dropdown-item.danger:hover {
+    background: #fff1f1;
+}
+.exam-dropdown-item i {
+    font-size: 15px;
+    opacity: .8;
+}
+
+</style>
+
+@{
+    bool isTC = Context.Session.GetString("DepartmentName") == "Trung tâm Đào tạo Nội bộ";
+}
+
+@if (isTC)
+{
+    <!-- ===== Trung tâm Đào tạo: Kho tài liệu đầy đủ (y chang IT Admin) ===== -->
+    <div class="card" style="margin-bottom:16px">
+        <div class="card-body" style="padding:14px 20px">
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    <button id="libraryTabModules" class="library-tab active" onclick="switchLibraryTab('modules')"><i class="ph ph-squares-four"></i> Kho Chương</button>
+                    <button id="libraryTabLessons" class="library-tab" onclick="switchLibraryTab('lessons')"><i class="ph ph-file-text"></i> Kho Bài Học</button>
+                    <button id="libraryTabExams" class="library-tab" onclick="switchLibraryTab('exams')"><i class="ph ph-seal-question"></i> Kho Quiz</button>
+                    <button id="libraryTabQuestions" class="library-tab" onclick="switchLibraryTab('questions')"><i class="ph ph-question"></i> Kho Câu Hỏi</button>
+                </div>
+                <button id="libraryCreateBtn" class="btn btn-primary" style="border-radius:999px; font-weight:600; padding:8px 18px;" onclick="openLibraryCreateModal()">➕ Tạo mới</button>
+            </div>
+            <div id="questionsSubTabs" style="display:none; gap:10px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid #e2e8f0; flex-wrap:wrap; align-items:center">
+                <span style="font-weight:600; color:#4a5568; margin-right:8px; display:inline-flex; align-items:center">Phân loại:</span>
+                <button id="qSubTabAll" class="btn btn-primary btn-sm question-sub-tab" style="border-radius:999px" onclick="switchQuestionSubTab('all')">Tất cả</button>
+                <button id="qSubTabMC" class="btn btn-secondary btn-sm question-sub-tab" style="border-radius:999px" onclick="switchQuestionSubTab('MultipleChoice')"><i class="ph ph-check-square"></i> Trắc nghiệm</button>
+                <button id="qSubTabEssay" class="btn btn-secondary btn-sm question-sub-tab" style="border-radius:999px" onclick="switchQuestionSubTab('Essay')"><i class="ph ph-pen-nib"></i> Tự luận</button>
+                <button id="qSubTabFITB" class="btn btn-secondary btn-sm question-sub-tab" style="border-radius:999px" onclick="switchQuestionSubTab('FillInTheBlank')"><i class="ph ph-pencil-simple"></i> Điền từ</button>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+                <div class="input-wrap" style="flex:1;min-width:240px">
+                    <span class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg></span>
+                    <input id="librarySearch" type="text" class="form-input search-filter-input with-icon" placeholder="Tìm theo tên chương, bài học, quiz hoặc khóa học..." oninput="renderDocumentLibrary()">
+                </div>
+                <select id="libraryDeptFilter" class="form-input search-filter-input" style="width:220px" onchange="onLibraryDeptFilterChange()">
+                    <option value="">Tất cả phòng ban</option>
+                </select>
+                <select id="libraryCourseFilter" class="form-input search-filter-input" style="width:260px" onchange="renderDocumentLibrary()">
+                    <option value="">Tất cả khóa học</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid" style="margin-bottom:16px">
+        <div class="stat-card blue" style="border-radius:16px; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+            <div class="stat-icon blue"><i class="ph ph-squares-four"></i></div>
+            <div class="stat-value" id="libraryModulesCount">0</div>
+            <div class="stat-label">Tổng số chương</div>
+        </div>
+        <div class="stat-card green" style="border-radius:16px; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+            <div class="stat-icon green"><i class="ph ph-file-text"></i></div>
+            <div class="stat-value" id="libraryLessonsCount">0</div>
+            <div class="stat-label">Tổng số bài học</div>
+        </div>
+        <div class="stat-card purple" style="border-radius:16px; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+            <div class="stat-icon purple"><i class="ph ph-question"></i></div>
+            <div class="stat-value" id="libraryQuestionsCount">0</div>
+            <div class="stat-label">Tổng số câu hỏi</div>
+        </div>
+        <div class="stat-card orange" style="border-radius:16px; box-shadow:0 4px 12px rgba(0,0,0,0.03);">
+            <div class="stat-icon orange"><i class="ph ph-trophy"></i></div>
+            <div class="stat-value" id="libraryExamsCount">0</div>
+            <div class="stat-label">Tổng số quiz</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-wrapper">
+            <table class="lms-table">
+                <thead id="documentLibraryHead"></thead>
+                <tbody id="documentLibraryTable">
+                    <tr><td colspan="6"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <!-- ===== Trưởng phòng: Gửi tài liệu chờ Trung tâm Đào tạo duyệt ===== -->
+    <div class="card" style="margin-bottom:16px">
+        <div class="card-header" style="border-bottom:none; padding-bottom:6px">
+            <div>
+                <div class="card-title">📤 Tài liệu bộ phận</div>
+                <div class="card-subtitle">Nội dung bạn gửi lên sẽ được <strong>Trung tâm Đào tạo</strong> xem xét và phê duyệt trước khi được thêm vào hệ thống.</div>
+            </div>
+            <button class="btn btn-primary" onclick="openUploadDocModal()">➕ Gửi tài liệu mới</button>
+        </div>
+        <div class="card-body" style="padding-top:0">
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+                <div class="input-wrap" style="flex:1;min-width:220px">
+                    <span class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg></span>
+                    <input id="docSearch" type="text" class="form-input search-filter-input with-icon" placeholder="Tìm theo tiêu đề, khóa học..." oninput="filterDeptDocuments()">
+                </div>
+                <select id="docTypeFilter" class="form-input search-filter-input" style="width:180px" onchange="filterDeptDocuments()">
+                    <option value="">Tất cả loại</option>
+                    <option value="Chương">🧩 Chương</option>
+                    <option value="Bài giảng">📝 Bài giảng</option>
+                    <option value="Quiz">❓ Quiz</option>
+                    <option value="Tài liệu">📄 Tài liệu</option>
+                </select>
+                <select id="docStatusFilter" class="form-input search-filter-input" style="width:180px" onchange="filterDeptDocuments()">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="Pending">⏳ Chờ duyệt</option>
+                    <option value="Approved">✅ Đã duyệt</option>
+                    <option value="Rejected">❌ Từ chối</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-wrapper">
+            <table class="lms-table">
+                <thead>
+                    <tr>
+                        <th>Tài liệu</th>
+                        <th>Loại</th>
+                        <th>Trạng thái duyệt</th>
+                        <th>File đính kèm</th>
+                        <th style="width:80px">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="deptDocsTable">
+                    <tr><td colspan="5"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+</div>

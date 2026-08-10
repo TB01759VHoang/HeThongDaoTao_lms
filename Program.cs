@@ -24,6 +24,7 @@ builder.Services.AddDbContext<CorporateLmsProContext>(options =>
     }));
 
 builder.Services.AddScoped<KhoaHoc.Services.IEmailService, KhoaHoc.Services.EmailService>();
+builder.Services.AddHostedService<KhoaHoc.Services.EmailNotificationBackgroundService>();
 builder.Services.AddHttpClient<KhoaHoc.Services.IAIService, KhoaHoc.Services.GeminiAIService>();
 builder.Services.AddControllersWithViews();
 builder.Services.Configure<FormOptions>(options =>
@@ -74,6 +75,18 @@ using (var scope = app.Services.CreateScope())
         context.Database.EnsureCreated();
         await context.Database.ExecuteSqlRawAsync(DatabaseCompatibility.SchemaPatchSql);
         await KhoaHoc.Infrastructure.DatabaseSeeder.SeedAsync(context, forceReset: false);
+
+        // Migrate all user emails ending with @basau.net to @gmail.com
+        var usersToMigrate = await context.Users.Where(u => u.Email != null && u.Email.EndsWith("@basau.net")).ToListAsync();
+        if (usersToMigrate.Any())
+        {
+            foreach (var u in usersToMigrate)
+            {
+                u.Email = u.Email!.Replace("@basau.net", "@gmail.com");
+            }
+            await context.SaveChangesAsync();
+            Console.WriteLine($"[MIGRATION] Migrated {usersToMigrate.Count} users' emails to @gmail.com.");
+        }
     }
     catch (Exception ex)
     {
@@ -137,6 +150,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Auth}/{action=Login}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

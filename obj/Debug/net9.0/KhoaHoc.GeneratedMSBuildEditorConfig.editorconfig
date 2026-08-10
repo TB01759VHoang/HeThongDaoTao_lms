@@ -17,69 +17,249 @@ build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = KhoaHoc
 build_property.RootNamespace = KhoaHoc
-build_property.ProjectDir = C:\Users\hieud\Documents\DATN_PRO2192\hethongdaotaonoibo\
+build_property.ProjectDir = C:\Users\hieud\Downloads\hethongdaotaonoibo-lh1\hethongdaotaonoibo-lh1\hethongdaotaonoibo\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 9.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = C:\Users\hieud\Documents\DATN_PRO2192\hethongdaotaonoibo
+build_property.MSBuildProjectDirectory = C:\Users\hieud\Downloads\hethongdaotaonoibo-lh1\hethongdaotaonoibo-lh1\hethongdaotaonoibo
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 9.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/Auth/Login.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Auth/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQXV0aFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/Home/Index.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/Home/Privacy.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/HR/Index.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/IT/Index.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_Approvals.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX0FwcHJvdmFscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_Assignments.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX0Fzc2lnbm1lbnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_Attendance.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX0F0dGVuZGFuY2UuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_Courses.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX0NvdXJzZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_Documents.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX0RvY3VtZW50cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_Exams.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX0V4YW1zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_Members.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX01lbWJlcnMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_Modals.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX01vZGFscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_Notifications.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX05vdGlmaWNhdGlvbnMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_Overview.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX092ZXJ2aWV3LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/HR/_StaffProgress.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSFJcX1N0YWZmUHJvZ3Jlc3MuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/CategoryCreate.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcQ2F0ZWdvcnlDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/CategoryEdit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcQ2F0ZWdvcnlFZGl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/Shared/Error.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Analytics.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0FuYWx5dGljcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Attendance.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0F0dGVuZGFuY2UuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_AuditLogs.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0F1ZGl0TG9ncy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Backup.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0JhY2t1cC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Categories.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0NhdGVnb3JpZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_CheatingLogs.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0NoZWF0aW5nTG9ncy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Courses.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0NvdXJzZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Departments.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0RlcGFydG1lbnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Documents.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0RvY3VtZW50cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Exams.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0V4YW1zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Exports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0V4cG9ydHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_FAQs.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0ZBUXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_JobTitles.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX0pvYlRpdGxlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Modals.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX01vZGFscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Newsletter.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX05ld3NsZXR0ZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Overview.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX092ZXJ2aWV3LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Permissions.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX1Blcm1pc3Npb25zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Schedules.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX1NjaGVkdWxlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Settings.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX1NldHRpbmdzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/IT/_Users.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSVRcX1VzZXJzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/Shared/_ValidationScriptsPartial.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/Student/Index.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxJbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/Student/Learn.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/Learn.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxMZWFybi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/Student/Quiz.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/LockedExam.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxMb2NrZWRFeGFtLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/Quiz.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxRdWl6LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/Student/QuizResult.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/QuizResult.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxRdWl6UmVzdWx0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/_ViewImports.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_Certificates.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfQ2VydGlmaWNhdGVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_Courses.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfQ291cnNlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_Dashboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfRGFzaGJvYXJkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_ExamHistory.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfRXhhbUhpc3RvcnkuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_LearningPaths.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfTGVhcm5pbmdQYXRocy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_Modals.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfTW9kYWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_MyCourses.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfTXlDb3Vyc2VzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_Notifications.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfTm90aWZpY2F0aW9ucy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_OfflineEvents.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfT2ZmbGluZUV2ZW50cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_Profile.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfUHJvZmlsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Student/_StudySchedule.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU3R1ZGVudFxfU3R1ZHlTY2hlZHVsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/_ViewStart.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/hieud/Documents/DATN_PRO2192/hethongdaotaonoibo/Views/Shared/_Layout.cshtml]
+[C:/Users/hieud/Downloads/hethongdaotaonoibo-lh1/hethongdaotaonoibo-lh1/hethongdaotaonoibo/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-4mqpx8h6ob

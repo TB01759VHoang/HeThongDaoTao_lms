@@ -1,0 +1,92 @@
+<div id="departments" class="page-section" style="display:none">
+    <div class="grid" style="display: grid; grid-template-columns: minmax(280px, 1fr) 3fr; gap: 24px; align-items: start;">
+        <!-- CỘT TRÁI: CÂY TỔ CHỨC -->
+        <div class="card" style="border-radius: 20px; box-shadow: none; border: 1px solid var(--border-color); position: sticky; top: 24px;">
+            <div class="card-header" style="padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 8px;">
+                <i class="ph ph-tree-structure" style="font-size: 18px; color: var(--color-primary);"></i>
+                <h3 style="margin: 0; font-size: 15px; font-weight: 600;">Cây Tổ Chức</h3>
+            </div>
+            <div class="card-body" style="padding: 12px; max-height: calc(100vh - 200px); overflow-y: auto;">
+                <ul id="deptTreeContainer" class="dept-tree" style="list-style: none; padding: 0; margin: 0;">
+                    <!-- Render by JS -->
+                    <div class="loading-overlay" style="border-radius: 8px; min-height: 200px;"><div class="spinner"></div></div>
+                </ul>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: DANH SÁCH CHI TIẾT -->
+        <div id="deptListDashboard" style="display: flex; flex-direction: column; gap: 24px;">
+            <!-- KHỐI TỔNG (OVERVIEW) -->
+            <div class="card" style="border-radius: 20px; box-shadow: none; border: 1px solid var(--border-color); padding: 24px;">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+                    <div>
+                        <div style="color: var(--color-text-secondary); font-size: 13px; font-weight: 400; margin-bottom: 4px;">Phân bổ trong hệ thống</div>
+                        <div style="font-size: 22px; font-weight: 500; color: var(--color-text);"><span id="deptOverviewTotal">0</span> <span style="font-size: 14px; font-weight: 400; color: var(--color-text-muted);">Phòng ban</span></div>
+                    </div>
+                    <div>
+                        <div style="color: var(--color-text-secondary); font-size: 13px; font-weight: 400; margin-bottom: 4px;">Đã được gán phòng ban</div>
+                        <div style="font-size: 22px; font-weight: 500; color: var(--color-text);"><span id="deptOverviewUsers">0</span> <span style="font-size: 14px; font-weight: 400; color: var(--color-text-muted);">Nhân sự</span></div>
+                    </div>
+                    <div>
+                        <div style="color: var(--color-text-secondary); font-size: 13px; font-weight: 400; margin-bottom: 4px;">Sĩ số trung bình</div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="font-size: 22px; font-weight: 500; color: var(--color-text);"><span id="deptOverviewAvg">0</span> <span style="font-size: 14px; font-weight: 400; color: var(--color-text-muted);">Người/Phòng</span></div>
+                            <span class="badge badge-green" style="border-radius: 999px; font-size: 11px;"><i class="ph ph-trend-up"></i> Tối ưu</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THANH TÌM KIẾM -->
+            <div class="card" style="border-radius: 20px; box-shadow: none; border: 1px solid var(--border-color);">
+                <div class="card-body" style="padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                    <div class="input-wrap" style="flex: 1; max-width: 400px;">
+                        <span class="input-icon" style="color: var(--color-text-muted);">
+                            <i class="ph ph-magnifying-glass" style="font-size: 18px;"></i>
+                        </span>
+                        <input id="deptSearch" type="text" class="form-input with-icon" style="border-radius: 999px; padding-left: 44px; background: var(--color-surface-soft);" placeholder="Tìm phòng ban..." oninput="debouncedLoadItDepartments()">
+                    </div>
+                    <button class="btn btn-primary" style="border-radius: 999px; padding: 10px 24px; font-weight: 600;" onclick="openCreateDeptModal()">
+                        <i class="ph ph-plus" style="font-size: 18px;"></i> Thêm Phòng Ban
+                    </button>
+                </div>
+            </div>
+
+            <div id="itDepartmentsCardsContainer" style="display: flex; flex-direction: column; gap: 16px;">
+                <!-- Danh sách phòng ban con (Render bằng thẻ flex ngang) -->
+            </div>
+        </div>
+
+        <!-- DASHBOARD CHI TIẾT PHÒNG BAN (DETAIL) -->
+        <div id="deptDetailDashboard" style="display: none; flex-direction: column; gap: 24px; border-radius: 20px; border: 1px solid var(--border-color); background: #FFFFFF; padding: 24px;">
+            <!-- Render by JS -->
+            <div class="loading-overlay" style="min-height: 300px;"><div class="spinner"></div></div>
+        </div>
+    </div>
+</div>
+<style>
+/* CSS cho Cây tổ chức */
+.dept-tree-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+    color: var(--color-text);
+}
+.dept-tree-item:hover {
+    background: var(--color-surface-soft);
+}
+.dept-tree-item.active {
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+.dept-tree-children {
+    padding-left: 24px;
+    border-left: 1px dashed var(--border-color);
+    margin-left: 12px;
+}
+</style>

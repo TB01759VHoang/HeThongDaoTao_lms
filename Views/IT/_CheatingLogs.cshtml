@@ -1,0 +1,148 @@
+<style>
+    .violation-tile-btn {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.2s;
+    }
+    .violation-tile-btn:hover {
+        border-color: #3b82f6;
+        background: #eff6ff;
+    }
+    .violation-tile-btn.active {
+        border-color: #2563eb;
+        background: #2563eb;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(37,99,235,0.2);
+    }
+    .violation-tile-btn.active span {
+        color: #fff !important;
+    }
+</style>
+
+<div id="cheatinglogs" class="page-section" style="display:none">
+    <div class="card" style="margin-bottom:16px">
+        <div class="card-header">
+            <div>
+                <div class="card-title"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" style="vertical-align:-3px; margin-right:6px;"><path d="M208,40H48A16,16,0,0,0,32,56v58.78c0,89.61,75.82,117.84,91.87,122.9a16,16,0,0,0,8.26,0c16.05-5.06,91.87-33.29,91.87-122.9V56A16,16,0,0,0,208,40ZM128,221.72c-19.34-6.85-80-34.62-80-106.94V56H208v58.78C208,187.1,147.34,214.87,128,221.72Z"/></svg> Giám sát thi cử & Chống gian lận</div>
+                <div class="card-subtitle">Xem chi tiết nhật ký và các video ghi hình vi phạm của học viên được phân tích bởi AI.</div>
+            </div>
+        </div>
+        <div class="card-body" style="padding: 14px 20px; border-top: 1px solid #e2e8f0;">
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center">
+                <div class="input-wrap" style="flex:1; min-width:200px">
+                    <span class="input-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg></span>
+                    <input id="cheatingSearch" type="text" class="form-input with-icon" placeholder="Tìm tên nhân viên hoặc tên bài thi..." oninput="debouncedLoadCheatingLogs()">
+                </div>
+                <select id="cheatingTypeFilter" class="form-input" style="width:220px" onchange="loadCheatingLogs(1)">
+                    <option value="">-- Tất cả hành vi vi phạm --</option>
+                    <option value="TabSwitch">Chuyển tab / Ẩn trang</option>
+                    <option value="ExitFullscreen">Thoát toàn màn hình</option>
+                    <option value="WindowBlur">Rời tiêu điểm cửa sổ</option>
+                    <option value="StopScreenSharing">Tắt chia sẻ màn hình</option>
+                    <option value="AI_Face_Check_Violation">AI phát hiện nghi vấn camera</option>
+                </select>
+                <button class="btn btn-secondary" onclick="loadCheatingLogs(1)"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256" style="vertical-align:-2px; margin-right:4px;"><path d="M224,128a96,96,0,0,1-147,81.18V224a8,8,0,0,1-16,0V184a8,8,0,0,1,8-8h40a8,8,0,0,1,0,16H86.41A80,80,0,1,0,80,128a8,8,0,0,1-16,0,96,96,0,0,1,160,0Zm-32,0a8,8,0,0,0,8-8,80,80,0,1,0-6.41,32H209.6a8,8,0,0,0,0-16H182.41A96,96,0,0,1,192,128Z"/></svg> Làm mới</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-wrapper">
+            <table class="lms-table">
+                <thead>
+                    <tr>
+                        <th>Nhân viên</th>
+                        <th>Mã NV</th>
+                        <th>Bài kiểm tra</th>
+                        <th>Số lần vi phạm</th>
+                        <th>Thời gian cuối</th>
+                        <th style="width:120px; text-align:center;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="cheatingLogsTable">
+                    <tr><td colspan="6"><div class="loading-overlay"><div class="spinner"></div></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="cheatingLogsPagination" class="pagination" style="padding: 14px 20px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px;"></div>
+    </div>
+</div>
+
+<!-- Modal xem chi tiết vi phạm -->
+<div id="cheatingLogDetailModal" class="lms-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.6); z-index:99999; align-items:center; justify-content:center; padding:20px;">
+    <div class="modal-content" style="background:#fff; border-radius:20px; width:1000px; max-width:95%; max-height:90vh; overflow-y:auto; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); display:flex; flex-direction:column; animation:fadeInUp 0.3s ease-out;">
+        <div class="modal-header" style="display:flex; justify-content:between; align-items:center; padding:20px; border-bottom:1px solid #e2e8f0; justify-content: space-between;">
+            <h3 class="modal-title" style="font-size:18px; font-weight:800; margin:0; display:flex; align-items:center; gap:6px;" id="detailTitle"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 256 256" style="vertical-align:-3px;"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg> Chi tiết vi phạm thi cử</h3>
+            <button onclick="closeCheatingLogModal()" style="background:none; border:none; font-size:24px; cursor:pointer; color:#94a3b8; transition:color 0.2s;">&times;</button>
+        </div>
+        <div class="modal-body" style="padding:24px; display:grid; grid-template-columns:320px 1fr; gap:24px;">
+            <!-- Left Info Panel -->
+            <div style="background:#f8fafc; border-radius:16px; padding:20px; border:1px solid #f1f5f9; display:flex; flex-direction:column; gap:16px;">
+                <div>
+                    <label style="font-size:11px; font-weight:800; text-transform:uppercase; color:#94a3b8; letter-spacing:0.05em;">Thí sinh</label>
+                    <div style="font-size:16px; font-weight:700; margin-top:2px;" id="detailFullName">N/A</div>
+                    <div style="font-size:13px; color:#64748b; margin-top:1px;" id="detailUsername">N/A</div>
+                </div>
+                <div>
+                    <label style="font-size:11px; font-weight:800; text-transform:uppercase; color:#94a3b8; letter-spacing:0.05em;">Bài kiểm tra</label>
+                    <div style="font-size:14px; font-weight:600; margin-top:2px;" id="detailExamTitle">N/A</div>
+                </div>
+                <div>
+                    <label style="font-size:11px; font-weight:800; text-transform:uppercase; color:#94a3b8; letter-spacing:0.05em;">Thời gian cuối</label>
+                    <div style="font-size:14px; font-weight:600; margin-top:2px;" id="detailTimestamp">N/A</div>
+                </div>
+                <div>
+                    <label style="font-size:11px; font-weight:800; text-transform:uppercase; color:#94a3b8; letter-spacing:0.05em;">Trạng thái hiện tại</label>
+                    <div style="margin-top:4px;" id="detailViolationBadge">N/A</div>
+                </div>
+                <div style="border-top:1px solid #e2e8f0; padding-top:16px;">
+                    <label style="font-size:11px; font-weight:800; text-transform:uppercase; color:#94a3b8; letter-spacing:0.05em;">AI Đánh giá / Lý do</label>
+                    <p style="font-size:13px; line-height:1.6; color:#334155; margin:6px 0 0;" id="detailAiReason">N/A</p>
+                </div>
+            </div>
+            
+            <!-- Right Video Content -->
+            <div style="display:flex; flex-direction:column; gap:20px;">
+                <!-- Violation Selector List -->
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <span style="font-size:12px; font-weight:700; color:#475569; display:flex; align-items:center; gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="vertical-align:-2px;"><path d="M236.8,188.09,149.35,36.22a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.33,24.33,0,0,0,40.55,224h174.9a24.33,24.33,0,0,0,21.35-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,200a8.25,8.25,0,0,1-7.48,4H40.55a8.25,8.25,0,0,1-7.48-4,7.56,7.56,0,0,1,0-7.79L120.52,40.35a8.75,8.75,0,0,1,15,0L222.9,192.21A7.56,7.56,0,0,1,222.93,200Z M120,120v40a8,8,0,0,0,16,0V120a8,8,0,0,0-16,0Zm8,56a12,12,0,1,0,12,12A12,12,0,0,0,128,176Z"/></svg> Chọn lần vi phạm để xem ghi hình & kết quả:</span>
+                    <div id="detailViolationList" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:10px; max-height:160px; overflow-y:auto; background:#f8fafc; padding:12px; border:1px solid #cbd5e1; border-radius:12px;">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                    <!-- Camera Video Container -->
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <span style="font-size:12px; font-weight:700; color:#475569; display:flex; align-items:center; gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="vertical-align:-2px;"><path d="M172,112a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,112Zm64-32v120a16,16,0,0,1-16,16H36a16,16,0,0,1-16-16V80A16,16,0,0,1,36,64H80a8,8,0,0,0,6.4-3.2l12.8-17.1A24.1,24.1,0,0,1,118.4,32h39.2a24.1,24.1,0,0,1,19.2,11.7l12.8,17.1a8,8,0,0,0,6.4,3.2h44A16,16,0,0,1,236,80Zm-48,32a60,60,0,1,0-60,60A60.07,60.07,0,0,0,188,112Z"/></svg> Video Camera mặt:</span>
+                        <div style="aspect-ratio:4/3; border-radius:12px; overflow:hidden; background:#000; display:flex; align-items:center; justify-content:center; border:1px solid #cbd5e1; position:relative;">
+                            <video id="detailCamVideo" controls style="width:100%; height:100%; display:none;"></video>
+                            <div id="detailCamNoVideo" style="color:#64748b; font-size:13px;">Không có video camera</div>
+                        </div>
+                        <a id="detailCamDriveUrl" href="#" target="_blank" class="btn btn-secondary btn-sm" style="display:none; justify-content:center; align-items:center; gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256" style="vertical-align:-2px;"><path d="M128,104a8,8,0,0,0-8,8v32a8,8,0,0,0,16,0V112A8,8,0,0,0,128,104Zm108.69-34.69a63.85,63.85,0,0,0-90.38,0l-32,32a8,8,0,0,0,11.32,11.32l32-32a47.88,47.88,0,1,1,67.76,67.76l-32,32a8,8,0,0,0,11.32,11.32l32-32A63.85,63.85,0,0,0,236.69,69.31ZM90.31,186.69l-32-32a47.88,47.88,0,1,1,67.76-67.76l32,32a8,8,0,0,0,11.32-11.32l-32-32a63.85,63.85,0,0,0-90.38,90.38l32,32a8,8,0,0,0,11.32-11.32Z"/></svg> Xem trên Google Drive</a>
+                    </div>
+                    <!-- Screen Video Container -->
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <span style="font-size:12px; font-weight:700; color:#475569; display:flex; align-items:center; gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256" style="vertical-align:-2px;"><path d="M232,48H24A16,16,0,0,0,8,64V176a16,16,0,0,0,16,16H112v16H88a8,8,0,0,0,0,16h80a8,8,0,0,0,0-16H144V192h88a16,16,0,0,0,16-16V64A16,16,0,0,0,232,48Zm0,128H24V64H232V176Z"/></svg> Video Quay màn hình:</span>
+                        <div style="aspect-ratio:4/3; border-radius:12px; overflow:hidden; background:#000; display:flex; align-items:center; justify-content:center; border:1px solid #cbd5e1; position:relative;">
+                            <video id="detailScreenVideo" controls style="width:100%; height:100%; display:none;"></video>
+                            <div id="detailScreenNoVideo" style="color:#64748b; font-size:13px;">Không có video màn hình</div>
+                        </div>
+                        <a id="detailScreenDriveUrl" href="#" target="_blank" class="btn btn-secondary btn-sm" style="display:none; justify-content:center; align-items:center; gap:6px;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256" style="vertical-align:-2px;"><path d="M128,104a8,8,0,0,0-8,8v32a8,8,0,0,0,16,0V112A8,8,0,0,0,128,104Zm108.69-34.69a63.85,63.85,0,0,0-90.38,0l-32,32a8,8,0,0,0,11.32,11.32l32-32a47.88,47.88,0,1,1,67.76,67.76l-32,32a8,8,0,0,0,11.32,11.32l32-32A63.85,63.85,0,0,0,236.69,69.31ZM90.31,186.69l-32-32a47.88,47.88,0,1,1,67.76-67.76l32,32a8,8,0,0,0,11.32-11.32l-32-32a63.85,63.85,0,0,0-90.38,90.38l32,32a8,8,0,0,0,11.32-11.32Z"/></svg> Xem trên Google Drive</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer" style="padding:20px; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end; gap:12px;">
+            <button id="btnAllowRetake" class="btn" style="padding:10px 24px; background:#2563eb; color:#fff; font-weight:600; border:none; border-radius:8px; display:flex; align-items:center; gap:6px;" onclick="handleAllowRetakeClick()"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256" style="vertical-align:-2px;"><path d="M224,128a96,96,0,0,1-147,81.18V224a8,8,0,0,1-16,0V184a8,8,0,0,1,8-8h40a8,8,0,0,1,0,16H86.41A80,80,0,1,0,80,128a8,8,0,0,1-16,0,96,96,0,0,1,160,0Zm-32,0a8,8,0,0,0,8-8,80,80,0,1,0-6.41,32H209.6a8,8,0,0,0,0-16H182.41A96,96,0,0,1,192,128Z"/></svg> Cho thi lại</button>
+            <button onclick="closeCheatingLogModal()" class="btn btn-secondary" style="padding:10px 24px;">Đóng</button>
+        </div>
+    </div>
+</div>

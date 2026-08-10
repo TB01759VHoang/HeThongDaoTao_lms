@@ -29,6 +29,7 @@ const pagePermissionMap = {
     faqs: 'faqs.manage',
     analytics: 'analytics.view',
     auditlogs: 'auditlogs.view',
+    cheatinglogs: 'auditlogs.view',
     backup: 'backup.manage',
     permissions: 'permissions.manage',
     newsletter: 'newsletter.manage',
@@ -65,9 +66,10 @@ const chartValuePlugin = {
     id: 'chartValuePlugin',
     afterDatasetsDraw(chart) {
         const { ctx } = chart;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
         ctx.save();
         ctx.font = '600 12px Inter, sans-serif';
-        ctx.fillStyle = '#334155';
+        ctx.fillStyle = isDark ? '#E8EDF5' : '#334155';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
         chart.data.datasets.forEach((dataset, datasetIndex) => {
@@ -76,7 +78,7 @@ const chartValuePlugin = {
                 const value = dataset.data[index];
                 if (value === null || value === undefined) return;
                 const pos = element.tooltipPosition();
-                ctx.fillText(String(value), pos.x, pos.y - 8);
+                ctx.fillText(String(value), pos.x, Math.max(14, pos.y - 6));
             });
         });
         ctx.restore();
@@ -93,7 +95,8 @@ if (window.Chart && Chart.registry && Chart.registry.plugins && !Chart.registry.
 async function refreshDepartmentsDropdown() {
     try {
         departments = await apiFetch('/api/it/departments');
-        const opts = departments.map(d => `<option value="${d.departmentId}">${d.departmentName}</option>`).join('');
+        loadedDepartmentsList = departments || [];
+        const opts = loadedDepartmentsList.map(d => `<option value="${d.departmentId}">${d.departmentName}</option>`).join('');
         ['newDepartment', 'bulkDeptSel', 'editDepartment', 'courseModalTargetDept'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.innerHTML = '<option value="">-- Chọn / Phân bổ sau --</option>' + opts;
@@ -172,26 +175,62 @@ async function init() {
             refreshPermissionUsers().catch(e => console.error('Error refreshing permission users:', e)),
             refreshMyPermissionProfile().catch(e => console.error('Error refreshing permissions:', e))
         ]);
-        console.log('IT Dashboard: Navigation to overview...');
-        navigate('overview');
     } catch (e) {
         console.error('IT Dashboard: critical init failed, forcing overview navigation:', e);
-        navigate('overview');
+    } finally {
+        let path = window.location.pathname.replace('/IT', '').replace(/^\/+/, '');
+        let startPage = path ? path.toLowerCase() : 'overview';
+        if (startPage === 'categorycreate' || startPage.startsWith('categoryedit')) return;
+        // Chuẩn hóa URL: nếu đang ở /IT, đổi thành /IT/overview
+        if (!path || path === '') {
+            try { window.history.replaceState(null, '', '/IT/overview'); } catch(e) {}
+        }
+        navigate(startPage, false);
     }
 }
 
-function navigate(page) {
+window.addEventListener('popstate', () => {
+    let path = window.location.pathname.replace('/IT', '').replace(/^\/+/, '');
+    let startPage = path ? path.toLowerCase() : 'overview';
+    if (startPage === 'categorycreate' || startPage.startsWith('categoryedit')) return;
+    navigate(startPage, false);
+});
+
+function navigate(page, pushState = true) {
+    // Luôn update URL trước (cả khi bị từ chối permission, để URL đồng bộ)
+    if (pushState && window.location.pathname !== `/IT/${page}`) {
+        try { window.history.pushState(null, '', `/IT/${page}`); } catch(e) { console.warn('pushState failed:', e); }
+    }
+
     if (pagePermissionMap[page] && !hasPermission(pagePermissionMap[page])) {
-        showToast('Tài khoản này chưa được cấp quyền để mở chức năng đó.', 'warning');
+        console.warn('Permission denied for page:', page);
+        // Hiện thông báo an toàn không dùng Swal
+        const existing = document.getElementById('_perm_toast');
+        if (!existing) {
+            const t = document.createElement('div');
+            t.id = '_perm_toast';
+            t.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#f59e0b;color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;z-index:9999;';
+            t.textContent = 'Tài khoản chưa được cấp quyền để mở chức năng đó.';
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3500);
+        }
         return;
     }
 
     document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active');
+        // Ưu tiên data-nav-page attribute (chuẩn)
+        const navPage = link.getAttribute('data-nav-page');
+        if (navPage && navPage === page) {
+            link.classList.add('active');
+            return;
+        }
+        // Fallback: parse onclick string
         const onclickAttr = link.getAttribute('onclick');
         if (onclickAttr && onclickAttr.includes(`navigate('${page}')`)) {
             link.classList.add('active');
-        } else if (page === 'overview' && onclickAttr && onclickAttr.includes('location.href')) {
+        } else if (page === 'overview' && link.getAttribute('href') && 
+                   (link.getAttribute('href') === '/IT' || link.getAttribute('href') === '/IT/overview')) {
             link.classList.add('active');
         }
     });
@@ -204,9 +243,10 @@ function navigate(page) {
         "schedules": { title: "Quản lý lịch học", sub: "Thêm, sửa và xóa lịch học offline cho nhân viên" },
         "departments": { title: "Quản lý phòng ban", sub: "Tổ chức cơ cấu nhân sự" },
         "auditlogs": { title: "Nhật ký hoạt động", sub: "Theo dõi biến động và lịch sử hệ thống" },
+        "cheatinglogs": { title: "Giám sát thi cử & Chống gian lận", sub: "Xem nhật ký phát hiện vi phạm quy chế thi cử bởi AI" },
         "jobtitles": { title: "Quản lý Chức Danh", sub: "CRUD chức danh nhân viên trong tổ chức" },
         "exports": { title: "Xuất Báo Cáo Excel", sub: "Tải xuống báo cáo nhân viên, đào tạo và kết quả kiểm tra" },
-        "categories": { title: "Quản lý danh mục", sub: "Quản lý danh mục khóa học, FAQ và ngân hàng câu hỏi" },
+        "categories": { title: "Quản lý Chương trình đào tạo", sub: "Phân loại khóa học theo chuyên môn phòng ban và điều lệ chung toàn công ty" },
         "faqs": { title: "Quản lý FAQ", sub: "Câu hỏi thường gặp" },
         "analytics": { title: "Phân tích nâng cao", sub: "Biểu đồ thống kê chi tiết toàn hệ thống" },
         "backup": { title: "Backup hệ thống", sub: "Tạo và theo dõi lịch sử sao lưu dữ liệu" },
@@ -225,6 +265,24 @@ function navigate(page) {
         if (subEl) subEl.textContent = pageTitles[page].sub;
     }
 
+    // Inject hoặc xóa nút "+ Tạo bài thi mới" trong page header
+    const headerInline = document.getElementById('pageHeaderInline');
+    const existingExamCta = document.getElementById('examHeaderCta');
+    if (existingExamCta) existingExamCta.remove();
+    if (page === 'exams' && headerInline) {
+        const ctaBtn = document.createElement('button');
+        ctaBtn.id = 'examHeaderCta';
+        ctaBtn.className = 'btn btn-primary';
+        // Dùng position:absolute để không làm vỡ layout dọc (breadcrumb → title → subtitle)
+        ctaBtn.style.cssText = 'position:absolute; right:0; top:50%; transform:translateY(-50%); border-radius:999px; font-size:13px; font-weight:600; padding:8px 20px; white-space:nowrap; z-index:10;';
+        ctaBtn.innerHTML = '+ Tạo bài thi mới';
+        ctaBtn.onclick = openCreateExamModal;
+        headerInline.style.position = 'relative';
+        headerInline.appendChild(ctaBtn);
+    } else if (headerInline) {
+        headerInline.style.position = '';
+    }
+
     document.querySelectorAll('.page-section').forEach(s => s.style.display = s.id === page ? '' : 'none');
     
     // Tự động cuộn lên đầu trang khi chuyển mục
@@ -241,6 +299,7 @@ function navigate(page) {
     else if (page === 'schedules') loadSchedules();
     else if (page === 'departments') loadItDepartments();
     else if (page === 'auditlogs') loadAuditLogs();
+    else if (page === 'cheatinglogs') loadCheatingLogs();
     else if (page === 'jobtitles') loadJobTitles();
     else if (page === 'categories') loadCategories();
     else if (page === 'faqs') loadFaqs();
@@ -312,30 +371,29 @@ function renderDocumentLibraryFilters() {
 }
 
 function renderDocumentLibraryStats() {
-    const attachmentCount = (documentLibraryData.lessons || []).reduce((sum, lesson) => sum + (lesson.attachmentsCount || 0), 0);
+    const qCount = document.getElementById('libraryQuestionsCount');
     const mCount = document.getElementById('libraryModulesCount');
     const lCount = document.getElementById('libraryLessonsCount');
     const eCount = document.getElementById('libraryExamsCount');
-    const aCount = document.getElementById('libraryAttachmentsCount');
     
     if (mCount) mCount.textContent = documentLibraryData.modules.length;
     if (lCount) lCount.textContent = documentLibraryData.lessons.length;
     if (eCount) eCount.textContent = documentLibraryData.exams.length;
-    if (aCount) aCount.textContent = attachmentCount;
+    if (qCount) qCount.textContent = (documentLibraryData.questions || []).length;
 }
 
 function switchLibraryTab(tab) {
     currentLibraryTab = tab;
     const tabs = {
-        modules: ['libraryTabModules', 'btn btn-primary'],
-        lessons: ['libraryTabLessons', 'btn btn-primary'],
-        exams: ['libraryTabExams', 'btn btn-primary'],
-        questions: ['libraryTabQuestions', 'btn btn-primary']
+        modules: 'libraryTabModules',
+        lessons: 'libraryTabLessons',
+        exams: 'libraryTabExams',
+        questions: 'libraryTabQuestions'
     };
-    Object.entries(tabs).forEach(([key, [id, activeClass]]) => {
+    Object.entries(tabs).forEach(([key, id]) => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.className = key === tab ? activeClass : 'btn btn-secondary';
+        el.className = key === tab ? 'library-tab active' : 'library-tab';
     });
 
     const subTabsEl = document.getElementById('questionsSubTabs');
@@ -395,16 +453,21 @@ function renderDocumentLibrary() {
         head.innerHTML = '<tr><th>ID</th><th>Tên chương</th><th>Level</th><th>Sử dụng trong</th><th>Bài học</th><th>Thao tác</th></tr>';
         body.innerHTML = rows.length ? rows.map(row => `
             <tr>
-                <td>${row.moduleId}</td>
-                <td><strong>${libraryEscape(row.title)}</strong></td>
-                <td>${row.level ? `<span class="badge badge-info">Level ${row.level}</span>` : '<span style="color:#94a3b8">--</span>'}</td>
-                <td>${row.courseTitle ? `<span class="badge badge-blue" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe">${libraryEscape(row.courseTitle)}${row.courseCode || row.CourseCode ? ` (${row.courseCode || row.CourseCode})` : ''}</span>` : (row.deptName || row.categoryName || '<span style="color:#94a3b8">Hệ thống</span>')}</td>
-                <td>${row.lessonsCount || 0}</td>
-                <td>
-                    <div style="display:flex;gap:8px;justify-content:flex-end">
-                        <button class="btn btn-info btn-sm" style="background:#3b82f6;color:white;border:none" onclick="previewModuleLessons(${row.moduleId})">Xem</button>
-                        <button class="btn btn-secondary btn-sm" onclick="openEditModuleModal(${row.moduleId})">Sửa</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteModule(${row.moduleId})">Xóa</button>
+                <td style="padding-top:14px; padding-bottom:14px;">${row.moduleId}</td>
+                <td style="padding-top:14px; padding-bottom:14px;"><strong>${libraryEscape(row.title)}</strong></td>
+                <td style="padding-top:14px; padding-bottom:14px;">${row.level ? `<span class="badge badge-info">Level ${row.level}</span>` : '<span style="color:#94a3b8">--</span>'}</td>
+                <td style="padding-top:14px; padding-bottom:14px;">${row.courseTitle ? `<span class="badge badge-blue" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe">${libraryEscape(row.courseTitle)}${row.courseCode || row.CourseCode ? ` (${row.courseCode || row.CourseCode})` : ''}</span>` : (row.deptName || row.categoryName || '<span style="color:#94a3b8">Hệ thống</span>')}</td>
+                <td style="padding-top:14px; padding-bottom:14px;">${row.lessonsCount || 0}</td>
+                <td style="padding-top:14px; padding-bottom:14px;">
+                    <div class="exam-action-wrap" style="justify-content:flex-end;">
+                        <button class="btn btn-primary btn-sm" style="border-radius:999px; padding:6px 16px;" onclick="previewModuleLessons(${row.moduleId})">Xem</button>
+                        <div class="exam-action-wrap" style="position:relative;">
+                            <button class="exam-dot-btn" onclick="toggleExamDropdown(event, 'mod-dd-${row.moduleId}')" title="Thao tác">⋯</button>
+                            <div class="exam-dropdown-menu" id="mod-dd-${row.moduleId}">
+                                <button class="exam-dropdown-item" onclick="openEditModuleModal(${row.moduleId}); closeAllExamDropdowns();"><i class="ph ph-pencil-simple"></i> Sửa</button>
+                                <button class="exam-dropdown-item danger" onclick="deleteModule(${row.moduleId}); closeAllExamDropdowns();"><i class="ph ph-trash"></i> Xóa</button>
+                            </div>
+                        </div>
                     </div>
                 </td>
             </tr>
@@ -420,8 +483,8 @@ function renderDocumentLibrary() {
             const type = row.contentType ? `<span class="badge badge-purple">${libraryEscape(row.contentType)}</span>` : '';
             return `
             <tr>
-                <td>${row.lessonId}</td>
-                <td>
+                <td style="padding-top:14px; padding-bottom:14px;">${row.lessonId}</td>
+                <td style="padding-top:14px; padding-bottom:14px;">
                     <strong>${libraryEscape(row.title)}</strong>
                     <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
                         ${row.level ? `<span class="badge badge-info">Level ${row.level}</span>` : ''}
@@ -429,14 +492,19 @@ function renderDocumentLibrary() {
                         ${video}
                     </div>
                 </td>
-                <td>${libraryEscape(row.moduleTitle || 'Chưa gán')}</td>
-                <td><span class="badge badge-blue">${libraryEscape(row.courseTitle || 'Chưa gán khóa học')}${row.courseCode || row.CourseCode ? ` (${row.courseCode || row.CourseCode})` : ''}</span></td>
-                <td>${attachments}</td>
-                <td>
-                    <div style="display:flex;gap:8px;justify-content:flex-end">
-                        <button class="btn btn-info btn-sm" style="background:#3b82f6;color:white;border:none" onclick="previewLessonContent(${row.lessonId})">Xem</button>
-                        <button class="btn btn-secondary btn-sm" onclick="openEditLessonModal(${row.lessonId})">Sửa</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteLesson(${row.lessonId})">Xóa</button>
+                <td style="padding-top:14px; padding-bottom:14px;">${libraryEscape(row.moduleTitle || 'Chưa gán')}</td>
+                <td style="padding-top:14px; padding-bottom:14px;"><span class="badge badge-blue">${libraryEscape(row.courseTitle || 'Chưa gán khóa học')}${row.courseCode || row.CourseCode ? ` (${row.courseCode || row.CourseCode})` : ''}</span></td>
+                <td style="padding-top:14px; padding-bottom:14px;">${attachments}</td>
+                <td style="padding-top:14px; padding-bottom:14px;">
+                    <div class="exam-action-wrap" style="justify-content:flex-end;">
+                        <button class="btn btn-primary btn-sm" style="border-radius:999px; padding:6px 16px;" onclick="previewLessonContent(${row.lessonId})">Xem</button>
+                        <div class="exam-action-wrap" style="position:relative;">
+                            <button class="exam-dot-btn" onclick="toggleExamDropdown(event, 'les-dd-${row.lessonId}')" title="Thao tác">⋯</button>
+                            <div class="exam-dropdown-menu" id="les-dd-${row.lessonId}">
+                                <button class="exam-dropdown-item" onclick="openEditLessonModal(${row.lessonId}); closeAllExamDropdowns();"><i class="ph ph-pencil-simple"></i> Sửa</button>
+                                <button class="exam-dropdown-item danger" onclick="deleteLesson(${row.lessonId}); closeAllExamDropdowns();"><i class="ph ph-trash"></i> Xóa</button>
+                            </div>
+                        </div>
                     </div>
                 </td>
             </tr>`;
@@ -468,17 +536,23 @@ function renderDocumentLibrary() {
 
             return `
             <tr>
-                <td style="color:#64748b; font-family:monospace">${row.questionId}</td>
-                <td>
+                <td style="color:#64748b; font-family:monospace; padding-top:14px; padding-bottom:14px;">${row.questionId}</td>
+                <td style="padding-top:14px; padding-bottom:14px;">
                     <strong>${libraryEscape(row.questionText)}</strong>
                     ${optionsText}
                 </td>
-                <td><span class="badge badge-info">${typeIcon} ${typeLabel}</span></td>
-                <td><span class="badge badge-secondary">${row.difficulty || 'Medium'}</span></td>
-                <td>
-                    <div style="display:flex; gap:8px; justify-content:flex-end">
-                        <button class="btn btn-secondary btn-sm" onclick="openEditQuestionModal(${row.questionId})">Sửa</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${row.questionId})">Xóa</button>
+                <td style="padding-top:14px; padding-bottom:14px;"><span class="badge badge-info">${typeIcon} ${typeLabel}</span></td>
+                <td style="padding-top:14px; padding-bottom:14px;"><span class="badge badge-secondary">${row.difficulty || 'Medium'}</span></td>
+                <td style="padding-top:14px; padding-bottom:14px;">
+                    <div class="exam-action-wrap" style="justify-content:flex-end;">
+                        <button class="btn btn-primary btn-sm" style="border-radius:999px; padding:6px 16px;" onclick="openEditQuestionModal(${row.questionId})">Xem</button>
+                        <div class="exam-action-wrap" style="position:relative;">
+                            <button class="exam-dot-btn" onclick="toggleExamDropdown(event, 'que-dd-${row.questionId}')" title="Thao tác">⋯</button>
+                            <div class="exam-dropdown-menu" id="que-dd-${row.questionId}">
+                                <button class="exam-dropdown-item" onclick="openEditQuestionModal(${row.questionId}); closeAllExamDropdowns();"><i class="ph ph-pencil-simple"></i> Sửa</button>
+                                <button class="exam-dropdown-item danger" onclick="deleteQuestion(${row.questionId}); closeAllExamDropdowns();"><i class="ph ph-trash"></i> Xóa</button>
+                            </div>
+                        </div>
                     </div>
                 </td>
             </tr>`;
@@ -490,26 +564,31 @@ function renderDocumentLibrary() {
         head.innerHTML = '<tr><th style="width:50px">ID</th><th>Tiêu đề Quiz</th><th style="width:100px">Level</th><th>Sử dụng trong</th><th style="width:200px">Cấu hình</th><th style="width:240px; text-align:right">Thao tác</th></tr>';
         body.innerHTML = rows.length ? rows.map(row => `
             <tr>
-                <td style="color:#64748b; font-family:monospace">${row.examId}</td>
-                <td>
+                <td style="color:#64748b; font-family:monospace; padding-top:14px; padding-bottom:14px;">${row.examId}</td>
+                <td style="padding-top:14px; padding-bottom:14px;">
                     <div style="font-weight:700; color:#1e293b">${libraryEscape(row.examTitle)}</div>
-                    <div style="font-size:11px; color:#64748b; margin-top:2px">Cập nhật: ${fmtDate(row.createdAt)}</div>
+                    <div style="font-size:12px; color:#9CA3AF; margin-top:2px">Cập nhật: ${fmtDate(row.createdAt)}</div>
                 </td>
-                <td>${row.level ? `<span class="badge badge-info" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd">Level ${row.level}</span>` : '<span style="color:#94a3b8">--</span>'}</td>
-                <td><span class="badge" style="background:#fff7ed; color:#c2410c; border:1px solid #ffedd5">${libraryEscape(row.courseTitle || 'Chưa gán')}${row.courseCode || row.CourseCode ? ` (${row.courseCode || row.CourseCode})` : ''}</span></td>
-                <td>
-                    <div style="display:flex;gap:4px;flex-wrap:wrap">
-                        <span class="badge badge-info" style="font-size:10px" title="Thời gian">${row.durationMinutes || 0} phút</span>
-                        <span class="badge badge-purple" style="font-size:10px" title="Điểm đỗ">Đỗ ${row.passScore || 0}</span>
-                        <span class="badge badge-blue" style="font-size:10px; cursor:pointer" onclick="openExamQuestionsManagementModal(${row.examId})" title="Quản lý câu hỏi">📂 ${row.questionsCount || 0} câu</span>
+                <td style="padding-top:14px; padding-bottom:14px;">${row.level ? `<span class="badge badge-info" style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd">Level ${row.level}</span>` : '<span style="color:#94a3b8">--</span>'}</td>
+                <td style="padding-top:14px; padding-bottom:14px;"><span class="badge" style="background:#fff7ed; color:#c2410c; border:1px solid #ffedd5">${libraryEscape(row.courseTitle || 'Chưa gán')}${row.courseCode || row.CourseCode ? ` (${row.courseCode || row.CourseCode})` : ''}</span></td>
+                <td style="padding-top:14px; padding-bottom:14px;">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                        <span class="badge badge-info" style="font-size:11px; padding:4px 8px; border-radius:4px" title="Thời gian">${row.durationMinutes || 0} phút</span>
+                        <span class="badge badge-purple" style="font-size:11px; padding:4px 8px; border-radius:4px" title="Điểm đỗ">Đỗ ${row.passScore || 0}</span>
+                        <span class="badge badge-blue" style="font-size:11px; padding:4px 8px; border-radius:4px; cursor:pointer" onclick="openExamQuestionsManagementModal(${row.examId})" title="Quản lý câu hỏi">📂 ${row.questionsCount || 0} câu</span>
                     </div>
                 </td>
-                <td>
-                    <div style="display:flex;gap:6px;justify-content:flex-end;align-items:center;">
-                        <button class="btn btn-sm" style="background: linear-gradient(135deg, #fef3c7, #fde68a); color:#92400e; border:1px solid #fcd34d; font-weight:800; padding:5px 10px; font-size:11px; box-shadow: 0 1px 2px rgba(0,0,0,0.05)" onclick="suggestMultipleQuestionsAI(${row.examId})" title="AI Gợi ý bộ đề">🚀 AI</button>
-                        <button class="btn btn-primary btn-sm" style="padding:5px 12px; background:#2563eb;" onclick="openExamQuestionsManagementModal(${row.examId})" title="Thiết kế câu hỏi">➕ Tạo</button>
-                        <button class="btn btn-secondary btn-sm" style="padding:5px 12px;" onclick="openEditExamModal(${row.examId})" title="Sửa thông tin">📝</button>
-                        <button class="btn btn-danger btn-sm" style="padding:5px 12px;" onclick="deleteExam(${row.examId})" title="Xóa Quiz">🗑️</button>
+                <td style="padding-top:14px; padding-bottom:14px;">
+                    <div class="exam-action-wrap" style="justify-content:flex-end;">
+                        <button class="btn btn-primary btn-sm" style="border-radius:999px; padding:6px 16px;" onclick="openExamQuestionsManagementModal(${row.examId})" title="Thiết kế câu hỏi">Cấu trúc</button>
+                        <div class="exam-action-wrap" style="position:relative;">
+                            <button class="exam-dot-btn" onclick="toggleExamDropdown(event, 'ex-dd-${row.examId}')" title="Thao tác">⋯</button>
+                            <div class="exam-dropdown-menu" id="ex-dd-${row.examId}">
+                                <button class="exam-dropdown-item" onclick="suggestMultipleQuestionsAI(${row.examId}); closeAllExamDropdowns();"><i class="ph ph-magic-wand" style="color:#f59e0b"></i> AI Gợi ý đề</button>
+                                <button class="exam-dropdown-item" onclick="openEditExamModal(${row.examId}); closeAllExamDropdowns();"><i class="ph ph-pencil-simple"></i> Sửa</button>
+                                <button class="exam-dropdown-item danger" onclick="deleteExam(${row.examId}); closeAllExamDropdowns();"><i class="ph ph-trash"></i> Xóa</button>
+                            </div>
+                        </div>
                     </div>
                 </td>
             </tr>
@@ -749,7 +828,7 @@ async function generateLessonWithAI(prefix) {
 
 async function submitLibraryExam() {
     const btn = event?.target || document.querySelector('#libraryExamModal .btn-primary');
-    const originalText = btn ? btn.innerHTML : '💾 Lưu';
+    const originalText = btn ? btn.innerHTML : '<i class="ph ph-floppy-disk"></i> Lưu';
     
     console.log('--- submitLibraryExam EXECUTION START ---');
     try {
@@ -1054,25 +1133,33 @@ async function loadOverview() {
 
         if (grid) {
             grid.innerHTML = `
-                <div class="stat-card blue">
-                    <div class="stat-icon blue">👥</div>
-                    <div class="stat-value">${fmtNumber(stats.totalUsers || 0)}</div>
-                    <div class="stat-label">Người dùng</div>
+                <div class="modern-stat-card blue">
+                    <div class="modern-stat-header">
+                        <div class="modern-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.43a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.51A8,8,0,0,1,250.14,206.7Z"/></svg></div>
+                    </div>
+                    <div class="modern-stat-value">${fmtNumber(stats.totalUsers || 0)}</div>
+                    <div class="modern-stat-label">Người dùng</div>
                 </div>
-                <div class="stat-card green">
-                    <div class="stat-icon green">🏢</div>
-                    <div class="stat-value">${fmtNumber(stats.totalDepartments || 0)}</div>
-                    <div class="stat-label">Phòng ban</div>
+                <div class="modern-stat-card green">
+                    <div class="modern-stat-header">
+                        <div class="modern-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><rect width="16" height="20" x="4" y="2" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="16"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></svg></div>
+                    </div>
+                    <div class="modern-stat-value">${fmtNumber(stats.totalDepartments || 0)}</div>
+                    <div class="modern-stat-label">Phòng ban</div>
                 </div>
-                <div class="stat-card purple">
-                    <div class="stat-icon purple">☁️</div>
-                    <div class="stat-value">${fmtNumber(stats.activeUsers || 0)}</div>
-                    <div class="stat-label">Hoạt động</div>
+                <div class="modern-stat-card purple">
+                    <div class="modern-stat-header">
+                        <div class="modern-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M230.14,70.54,185.46,25.85a20,20,0,0,0-28.29,0L33.86,149.17A19.85,19.85,0,0,0,28,163.31V208a20,20,0,0,0,20,20H92.69a19.86,19.86,0,0,0,14.14-5.86L230.14,98.82a20,20,0,0,0,0-28.28ZM91,204H52V165l84-84,39,39Z"/></svg></div>
+                    </div>
+                    <div class="modern-stat-value">${fmtNumber(stats.activeUsers || 0)}</div>
+                    <div class="modern-stat-label">Hoạt động</div>
                 </div>
-                <div class="stat-card orange" style="--card-accent:#f59e0b">
-                    <div class="stat-icon" style="background:rgba(245,158,11,.12);color:#d97706">🕒</div>
-                    <div class="stat-value">${fmtNumber(activeStats.recentlyActive || 0)}</div>
-                    <div class="stat-label">Online 30 ngày</div>
+                <div class="modern-stat-card orange">
+                    <div class="modern-stat-header">
+                        <div class="modern-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></svg></div>
+                    </div>
+                    <div class="modern-stat-value">${fmtNumber(activeStats.recentlyActive || 0)}</div>
+                    <div class="modern-stat-label">Online 30 ngày</div>
                 </div>
             `;
         }
@@ -1082,12 +1169,55 @@ async function loadOverview() {
             if (ctx) {
                 if (userChart) userChart.destroy();
                 userChart = new Chart(ctx, {
-                    type: 'doughnut',
+                    type: 'bar',
                     data: {
                         labels: Object.keys(stats.userRoleDist),
-                        datasets: [{ data: Object.values(stats.userRoleDist), backgroundColor: ['#3b82f6', '#10b981', '#6366f1'] }]
+                        datasets: [{
+                            data: Object.values(stats.userRoleDist),
+                            backgroundColor: ['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#06b6d4', '#ec4899'],
+                            borderRadius: 6,
+                            borderWidth: 0,
+                            barPercentage: 0.5
+                        }]
                     },
-                    options: { plugins: { legend: { position: 'right' } }, responsive: true, maintainAspectRatio: false }
+                    options: {
+                        layout: {
+                            padding: {
+                                top: 24,
+                                bottom: 4,
+                                left: 8,
+                                right: 8
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grace: '20%',
+                                grid: {
+                                    color: 'rgba(241, 245, 249, 0.5)',
+                                    drawBorder: false
+                                },
+                                ticks: {
+                                    font: { family: 'Inter, sans-serif', size: 11 },
+                                    color: '#64748b'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    font: { family: 'Inter, sans-serif', size: 11 },
+                                    color: '#64748b'
+                                }
+                            }
+                        },
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
                 });
             }
         }
@@ -1095,10 +1225,10 @@ async function loadOverview() {
         const auditData = await apiFetch('/api/it/auditlogs?pageSize=7').catch(e => ({ logs: [] }));
         if (logs) {
             logs.innerHTML = (auditData.logs || []).map(l => `
-                <div class="log-item">
-                    <div style="font-weight:600">${l.userName}</div>
-                    <div style="font-size:12px;color:#64748b">${l.actionType} - ${fmtDateTime(l.createdAt)}</div>
-                    <div style="font-size:11px;color:#94a3b8">${l.description || ''}</div>
+                <div class="log-item" style="text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 10px 14px; border-bottom: 1px solid var(--border-soft, #f1f5f9);">
+                    <div style="font-weight:600; text-align: center; color: var(--color-text);">${l.userName}</div>
+                    <div style="font-size:12px; color: var(--color-text-muted); text-align: center; margin-top: 2px;">${l.actionType} - ${fmtDateTime(l.createdAt)}</div>
+                    <div style="font-size:11px; color: var(--color-text-secondary); text-align: center; margin-top: 2px;">${l.description || ''}</div>
                 </div>
             `).join('') || '<div style="padding:20px;text-align:center">Chưa có dữ liệu</div>';
         }
@@ -1169,20 +1299,33 @@ async function loadUsers(page = 1) {
         loadedUsersList = data.users || [];
         document.getElementById('usersTable').innerHTML = loadedUsersList.map(u => `
             <tr>
-                <td><input type="checkbox" class="user-check" value="${u.userId}" onchange="updateSelectedList()"></td>
+                <td><input type="checkbox" class="user-check" value="${u.userId}" data-id="${u.userId}" ${selectedUserIds.has(u.userId) ? 'checked' : ''} onchange="updateSelectedList()"></td>
                 <td><strong>${u.fullName}</strong><div style="font-size:11px;color:#94a3b8">@${u.username}</div></td>
                 <td><code>${u.employeeCode || '—'}</code></td>
                 <td><span class="badge badge-info">${u.department || 'N/A'}</span></td>
                 <td>${statusBadge(u.status)}</td>
                 <td>
-                    <button class="btn btn-secondary btn-sm" onclick="openEditModal(${u.userId})" title="Sửa">📝</button>
-                    <button class="btn btn-info btn-sm" onclick="openUserRoleModal(${u.userId})" style="padding: 6px; background:#6366f1;color:#fff;border:none" title="Role">🔑</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.userId}, '${u.username}')" style="padding: 6px;" title="Khóa/Xóa">🗑️</button>
+                    <button class="btn btn-icon" style="background: transparent; border: 1px solid var(--border-color); color: var(--color-text-secondary); padding: 6px 8px; border-radius: 6px;" onclick="openEditModal(${u.userId})" title="Sửa"><i class="ph ph-pencil-simple"></i></button>
+                    <button class="btn btn-icon" style="background: transparent; border: 1px solid var(--border-color); color: var(--color-text-secondary); padding: 6px 8px; border-radius: 6px;" onclick="openUserRoleModal(${u.userId})" title="Phân quyền"><i class="ph ph-key"></i></button>
+                    <button class="btn btn-icon" style="background: transparent; border: 1px solid var(--border-color); color: var(--color-text-secondary); padding: 6px 8px; border-radius: 6px;" onclick="deleteUser(${u.userId}, '${u.username}')" title="Khóa/Xóa"><i class="ph ph-trash"></i></button>
                 </td>
             </tr>
         `).join('');
         
         renderUsersPagination(data.total, page, 15);
+        
+        // Fetch and display user statistics cards
+        const stats = await apiFetch('/api/it/stats').catch(e => { console.error('Failed to load user stats:', e); return null; });
+        if (stats) {
+            const statTotal = document.getElementById('statTotalUsers');
+            if (statTotal) statTotal.textContent = stats.totalUsers || 0;
+            const statActive = document.getElementById('statActiveUsers');
+            if (statActive) statActive.textContent = stats.activeUsers || 0;
+            const statInactive = document.getElementById('statInactiveUsers');
+            if (statInactive) statInactive.textContent = (stats.totalUsers - stats.activeUsers) || 0;
+            const statNew = document.getElementById('statNewUsersThisMonth');
+            if (statNew) statNew.textContent = stats.createdThisMonth !== undefined ? `+${stats.createdThisMonth}` : '+12';
+        }
         
         // Tự động cuộn lên đầu trang
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1217,7 +1360,19 @@ async function loadAuditLogs(page = 1) {
 }
 
 function updateSelectedList() {
-    // Sync with the Set if needed, but modern code uses toggleUserSelection directly
+    selectedUserIds.clear();
+    const tableCheckboxes = document.querySelectorAll('#usersTable input[type="checkbox"].user-check, #usersTable .user-check');
+    tableCheckboxes.forEach(cb => {
+        const id = parseInt(cb.value || cb.getAttribute('data-id'));
+        if (id && cb.checked) {
+            selectedUserIds.add(id);
+        }
+    });
+    const selectAllCb = document.getElementById('selectAllUsers');
+    const tableCbs = document.querySelectorAll('#usersTable .user-check');
+    if (selectAllCb) {
+        selectAllCb.checked = tableCbs.length > 0 && Array.from(tableCbs).every(c => c.checked);
+    }
 }
 // submitBulkDept combined with submitBulkDeptUpdate/new logic
 
@@ -1467,254 +1622,278 @@ async function deleteUser(id, username) {
     }
 }
 
-// ==== Courses Management ====
-let loadedCoursesList = [];
-async function loadItCourses() {
-    const search = document.getElementById('courseSearch')?.value || '';
-    try {
-        const res = await apiFetch(`/api/it/courses?search=${encodeURIComponent(search)}`);
-        loadedCoursesList = res.courses || res || [];
-        const container = document.getElementById('itCoursesContainer');
-        if (container) {
-            container.innerHTML = loadedCoursesList.map(c => {
-                const courseId = c.courseId || c.id;
-                const isMandatory = c.isMandatory;
-                return `
-                <div class="course-list-item">
-                    <div class="course-icon-box" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6;">📖</div>
-                    <div class="course-list-info">
-                        <div class="course-list-title">${libraryEscape(c.title)} (<code>${c.courseCode || '—'}</code>)</div>
-                        <div class="course-list-meta">
-                            <span class="badge badge-info">${libraryEscape(c.category || 'N/A')}</span>
-                            <span class="badge badge-purple" style="margin-left:6px;">Level ${c.level || 1}</span>
-                            ${isMandatory ? '<span class="badge badge-orange" style="margin-left:6px; background:#fef2f2; color:#ef4444; border:1px solid #fee2e2;">Bắt buộc</span>' : ''}
-                            <span class="badge badge-purple" style="margin-left:6px;">${c.status || 'Active'}</span>
-                            <span style="margin-left:8px">${c.moduleCount || c.modulesCount || 0} chương • ${c.lessonCount || c.lessonsCount || 0} bài học • ${c.examCount || c.examsCount || 0} quiz</span>
-                        </div>
-                    </div>
-                    <div style="display:flex; gap:6px; align-items:center;">
-                        <button class="btn btn-sm btn-secondary" onclick="openCourseContentModal(${courseId})">Nội dung</button>
-                        <button class="btn btn-sm btn-secondary" onclick="openEditCourseModal(${courseId})">Sửa</button>
-                        <button class="btn btn-sm btn-danger" onclick="deleteCourse(${courseId})">Xóa</button>
-                    </div>
-                </div>
-                `;
-            }).join('') || '<div style="text-align:center; padding:40px; color:#64748b;">Không tìm thấy khóa học nào.</div>';
-        }
-    } catch(e) {
-        const container = document.getElementById('itCoursesContainer');
-        if (container) {
-            container.innerHTML = `<div style="text-align:center; padding:40px; color:#ef4444;">Không tải được khóa học: ${e.message}</div>`;
-        }
-    }
-}
-const debouncedLoadItCourses = debounce(loadItCourses, 400);
-
-async function openCreateCourseModal() {
-    if (!loadedCategoriesList.length) await loadCategories();
-    document.getElementById('courseModalTitle').textContent = '➕ Thêm khóa học';
-    document.getElementById('courseModalId').value = '';
-    document.getElementById('courseModalCodeInput').value = '';
-    document.getElementById('courseModalTitleInput').value = '';
-    document.getElementById('courseModalDesc').value = '';
-    document.getElementById('courseModalLevel').value = '';
-    refreshCourseCategoryDropdown();
-    document.getElementById('courseModalCategory').value = '';
-    document.getElementById('courseModalStatus').value = 'Active';
-    document.getElementById('courseModalStartDate').value = '';
-    document.getElementById('courseModalEndDate').value = '';
-    document.getElementById('courseModalTargetDept').value = '';
-    document.getElementById('courseModalMandatory').checked = false;
-    openModal('courseModal');
-}
-
-async function openEditCourseModal(id) {
-    const c = loadedCoursesList.find(x => (x.courseId || x.id) == id);
-    if (!c) return;
-    if (!loadedCategoriesList.length) await loadCategories();
-    refreshCourseCategoryDropdown(c.categoryId);
-    document.getElementById('courseModalTitle').textContent = '📝 Sửa khóa học';
-    document.getElementById('courseModalId').value = id;
-    document.getElementById('courseModalCodeInput').value = c.courseCode || '';
-    document.getElementById('courseModalTitleInput').value = c.title || '';
-    document.getElementById('courseModalDesc').value = c.description || '';
-    document.getElementById('courseModalLevel').value = c.level || '';
-    document.getElementById('courseModalStatus').value = c.status || 'Active';
-    document.getElementById('courseModalStartDate').value = c.startDate ? c.startDate.substring(0,10) : '';
-    document.getElementById('courseModalEndDate').value = c.endDate ? c.endDate.substring(0,10) : '';
-    let targetIdsStr = c.targetDepartmentIds || (c.targetDepartmentId ? c.targetDepartmentId.toString() : "");
-    let targetIds = targetIdsStr.split(',').map(s => s.trim());
-    Array.from(document.getElementById('courseModalTargetDept').options).forEach(o => o.selected = targetIds.includes(o.value));
-    document.getElementById('courseModalMandatory').checked = !!c.isMandatory;
-    openModal('courseModal');
-}
-
-async function generateWithAI() {
-    const prompt = document.getElementById('aiPrompt').value;
-    if (!prompt) return showToast('Vui lòng nhập chủ đề cho AI!', 'warning');
-    
-    const btn = document.getElementById('btnGenerateAI');
-    btn.innerHTML = '✨ Đang nghĩ...';
-    btn.disabled = true;
-    
-    try {
-        const res = await apiFetch('/api/hr/ai-generate-course', { method: 'POST', body: JSON.stringify({ prompt }) });
-        document.getElementById('courseModalTitleInput').value = res.title;
-        document.getElementById('courseModalDesc').value = res.description;
-        showToast('AI đã tạo xong nội dung!', 'success');
-    } catch(e) {
-        showToast('Lỗi AI: ' + e.message, 'error');
-    } finally {
-        btn.innerHTML = 'Tạo';
-        btn.disabled = false;
-    }
-}
-
-function importCourseFromWordAI() {
-    const fileInput = document.getElementById('aiCourseWordFile');
-    if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
-        showToast('Vui lòng chọn file .docx để nhập AI.', 'warning');
-        return;
-    }
-
-    const file = fileInput.files[0];
-    const reader = new FileReader();
-    
-    const btn = document.getElementById('btnImportWordAI');
-    const originalText = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '⌛ Đang xử lý...';
-
-    reader.onload = async function(e) {
-        const base64Data = e.target.result.split(',')[1];
-        
-        try {
-            const response = await fetch('/api/it/ai-create-course-from-word', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ base64Data: base64Data })
-            });
-
-            const result = await response.json();
-            if (response.ok && result.success) {
-                showToast(`Đã tạo thành công khóa học: ${result.title}`, 'success');
-                closeModal('courseModal');
-                await loadItCourses();
-            } else {
-                showToast(result.error || result.message || 'Lỗi khi import khóa học bằng AI.', 'error');
-            }
-        } catch (error) {
-            console.error(error);
-            showToast('Lỗi kết nối khi gửi file lên AI.', 'error');
-        } finally {
-            btn.disabled = false;
-            btn.innerHTML = originalText;
-            fileInput.value = '';
-        }
-    };
-
-    reader.readAsDataURL(file);
-}
-
-async function submitCourse() {
-    const id = document.getElementById('courseModalId').value;
-    const isEdit = !!id;
-    const body = {
-        courseCode: document.getElementById('courseModalCodeInput').value.trim(),
-        title: document.getElementById('courseModalTitleInput').value,
-        description: document.getElementById('courseModalDesc').value,
-        level: parseInt(document.getElementById('courseModalLevel').value) || null,
-        categoryId: parseInt(document.getElementById('courseModalCategory').value) || null,
-        status: document.getElementById('courseModalStatus').value,
-        startDate: document.getElementById('courseModalStartDate').value || null,
-        endDate: document.getElementById('courseModalEndDate').value || null,
-        targetDepartmentIds: Array.from(document.getElementById('courseModalTargetDept').selectedOptions).map(o => parseInt(o.value)).filter(v => !isNaN(v)),
-        isMandatory: document.getElementById('courseModalMandatory').checked
-    };
-    if (!body.title) { showToast('Bạn phải nhập tên khóa học!', 'error'); return; }
-
-    try {
-        if (isEdit) {
-            await apiFetch(`/api/it/courses/${id}`, { method: 'PUT', body: JSON.stringify(body) });
-            showToast('Cập nhật khóa học thành công!');
-        } else {
-            await apiFetch(`/api/it/courses`, { method: 'POST', body: JSON.stringify(body) });
-            showToast('Tạo khóa học thành công!');
-        }
-        closeModal('courseModal');
-        loadItCourses();
-    } catch(e) {
-        showToast(e.message || 'Lỗi', 'error');
-    }
-}
-
-function refreshCourseCategoryDropdown(selectedId) {
-    const el = document.getElementById('courseModalCategory');
-    if (!el) return;
-    el.innerHTML = '<option value="">-- Chọn danh mục --</option>' + loadedCategoriesList.map(c =>
-        `<option value="${c.categoryId}" ${String(c.categoryId) === String(selectedId || '') ? 'selected' : ''}>${c.categoryName}</option>`
-    ).join('');
-}
-
-async function deleteCourse(id) {
-    if (!confirm('Bạn có chắc muốn xóa khóa học này?')) return;
-    try {
-        await apiFetch(`/api/it/courses/${id}`, { method: 'DELETE' });
-        showToast('Xóa thành công!', 'warning');
-        loadItCourses();
-    } catch(e) {
-        showToast(e.message || 'Lỗi', 'error');
-    }
-}
-
 // ==== Departments Management ====
 let loadedDepartmentsList = [];
+let currentSelectedDeptId = null;
+
 async function loadItDepartments() {
     try {
         const data = await apiFetch(`/api/it/departments`);
         loadedDepartmentsList = data || [];
-        document.getElementById('itDepartmentsTable').innerHTML = loadedDepartmentsList.map(d => `
-            <tr>
-                <td>${d.departmentId}</td>
-                <td><strong>${d.departmentName}</strong></td>
-                <td>${d.managerName ? `<span class="badge badge-green">${d.managerName}</span>` : '<span style="color:#94a3b8">Chưa có</span>'}</td>
-                <td>${d.userCount || 0} nhân viên</td>
-                <td>
-                    <button class="btn btn-info btn-sm" onclick="openDepartmentDetailModal(${d.departmentId})" style="padding:6px;background:#2563eb;color:#fff;border:none" title="Chi tiết">👥</button>
-                    <button class="btn btn-secondary btn-sm" onclick="openEditDeptModal(${d.departmentId})" title="Sửa">📝</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteDept(${d.departmentId})" style="padding: 6px;" title="Xóa">🗑️</button>
-                </td>
-            </tr>
-        `).join('') || '<tr><td colspan="5" style="text-align:center">Không có dữ liệu</td></tr>';
+        renderDepartmentTreeAndList();
     } catch(e) {
-        document.getElementById('itDepartmentsTable').innerHTML = `<tr><td colspan="5" style="text-align:center;color:#ef4444">Không tải được phòng ban: ${e.message}</td></tr>`;
+        const container = document.getElementById('itDepartmentsCardsContainer');
+        if (container) container.innerHTML = `<div style="text-align:center; padding:40px; color: var(--color-danger);"><i class="ph ph-warning-circle" style="font-size: 32px; margin-bottom: 8px;"></i><br>Không tải được: ${e.message}</div>`;
     }
 }
 
-function openCreateDeptModal() {
-    document.getElementById('deptModalTitle').textContent = '➕ Thêm phòng ban';
-    document.getElementById('deptModalId').value = '';
-    document.getElementById('deptModalName').value = '';
-    openModal('deptModal');
+// Hàm đệ quy vẽ cây
+function buildTreeHtml(departments, parentId) {
+    const children = departments.filter(d => d.parentId == parentId);
+    if (children.length === 0) return '';
+    
+    let html = '';
+    children.forEach(dept => {
+        const hasChildren = departments.some(d => d.parentId == dept.departmentId);
+        const isActive = currentSelectedDeptId === dept.departmentId ? 'active' : '';
+        html += `
+            <li>
+                <div class="dept-tree-item ${isActive}" onclick="selectDepartmentNode(${dept.departmentId})">
+                    <i class="ph ${hasChildren ? 'ph-folders' : 'ph-folder'}"></i>
+                    <span>${libraryEscape(dept.departmentName)}</span>
+                </div>
+                ${hasChildren ? `<div class="dept-tree-children">${buildTreeHtml(departments, dept.departmentId)}</div>` : ''}
+            </li>
+        `;
+    });
+    return html;
 }
 
-function openEditDeptModal(id) {
+window.selectDepartmentNode = function(id) {
+    currentSelectedDeptId = id;
+    
+    const listDashboard = document.getElementById('deptListDashboard');
+    const detailDashboard = document.getElementById('deptDetailDashboard');
+    
+    if (id === null) {
+        if (listDashboard) listDashboard.style.display = 'flex';
+        if (detailDashboard) detailDashboard.style.display = 'none';
+        renderDepartmentTreeAndList();
+    } else {
+        if (listDashboard) listDashboard.style.display = 'none';
+        if (detailDashboard) detailDashboard.style.display = 'flex';
+        renderDepartmentTreeAndList(); // to update tree active state
+        loadAndRenderDeptDetail(id);
+    }
+};
+
+window.renderDepartmentTreeAndList = function() {
+    const search = (document.getElementById('deptSearch')?.value || '').toLowerCase();
+    
+    // 0. Update Overview
+    if (document.getElementById('deptOverviewTotal')) {
+        const total = loadedDepartmentsList.length;
+        let totalUsers = 0;
+        loadedDepartmentsList.forEach(d => totalUsers += (d.userCount || 0));
+        const avg = total > 0 ? Math.round(totalUsers / total) : 0;
+        
+        document.getElementById('deptOverviewTotal').innerText = total;
+        document.getElementById('deptOverviewUsers').innerText = totalUsers;
+        document.getElementById('deptOverviewAvg').innerText = avg;
+    }
+
+    // 1. Vẽ cây
+    const treeContainer = document.getElementById('deptTreeContainer');
+    if (treeContainer) {
+        let treeHtml = `
+            <li>
+                <div class="dept-tree-item ${currentSelectedDeptId === null ? 'active' : ''}" onclick="selectDepartmentNode(null)">
+                    <i class="ph ph-buildings"></i>
+                    <span>Tất cả phòng ban</span>
+                </div>
+            </li>
+        `;
+        treeHtml += buildTreeHtml(loadedDepartmentsList, null);
+        treeContainer.innerHTML = treeHtml;
+    }
+    
+    // 2. Lọc danh sách con
+    let filteredList = loadedDepartmentsList;
+    if (currentSelectedDeptId !== null) {
+        filteredList = loadedDepartmentsList.filter(d => d.parentId == currentSelectedDeptId || d.departmentId == currentSelectedDeptId);
+    }
+    
+    if (search) {
+        filteredList = filteredList.filter(d => d.departmentName.toLowerCase().includes(search) || d.departmentId.toString().includes(search));
+    }
+    
+    // 3. Render Cards
+    const cardsContainer = document.getElementById('itDepartmentsCardsContainer');
+    if (cardsContainer) {
+        cardsContainer.innerHTML = filteredList.map(d => `
+            <div class="card" style="padding: 16px; border-radius: 16px; box-shadow: none; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 16px; transition: all 0.2s ease;">
+                <div style="display: flex; gap: 16px; align-items: center; flex: 1;">
+                    <div class="course-icon-box" style="width: 48px; height: 48px; border-radius: 50%; background: var(--color-surface-soft); color: var(--color-text-secondary); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                        <i class="ph ph-folder"></i>
+                    </div>
+                    <div class="course-list-info" style="flex: 1;">
+                        <div style="font-weight: 600; font-size: 14px; color: var(--color-text); margin-bottom: 2px;">
+                            ${libraryEscape(d.departmentName)}
+                        </div>
+                        <div style="font-size: 12px; color: var(--color-text-muted); font-weight: 400;">
+                            Mã ID: ${d.departmentId}
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="flex: 1; display: flex; align-items: center; gap: 12px;">
+                    ${d.managerName 
+                        ? `<div style="display: flex; align-items: center; gap: 8px;"><div style="width:28px;height:28px;border-radius:50%;background:#E4E1F5;color:#4B3F91;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;">${d.managerName.charAt(0)}</div><span style="font-size:13px;font-weight:500;">${d.managerName}</span></div>` 
+                        : `<span class="badge badge-purple" style="border-radius:999px;"><i class="ph ph-user-minus"></i> Chưa bổ nhiệm</span>`}
+                </div>
+                
+                <div style="flex: 0.5; display: flex; align-items: center; gap: 6px; color: var(--color-text-secondary); font-size: 14px; font-weight: 500;">
+                    <i class="ph ph-users"></i> ${d.userCount || 0}
+                </div>
+
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <button class="btn btn-icon" style="background: transparent; border: 1px solid var(--border-color); color: var(--color-text-secondary);" onclick="selectDepartmentNode(${d.departmentId})" title="Danh sách nhân sự"><i class="ph ph-users"></i></button>
+                    <button class="btn btn-icon" style="background: transparent; border: 1px solid var(--border-color); color: var(--color-text-secondary);" onclick="openEditDeptModal(${d.departmentId})" title="Sửa phòng ban"><i class="ph ph-pencil-simple"></i></button>
+                    <button class="btn btn-icon" style="background: transparent; border: 1px solid var(--border-color); color: var(--color-text-secondary);" onclick="deleteDept(${d.departmentId})" title="Xóa phòng ban"><i class="ph ph-trash"></i></button>
+                </div>
+            </div>
+        `).join('') || '<div style="text-align:center; padding:40px; color: var(--color-text-muted);"><i class="ph ph-empty" style="font-size:48px; margin-bottom: 12px; opacity: 0.5;"></i><br>Không có phòng ban nào trong nhánh này.</div>';
+    }
+    
+    // 4. Update Dropdown in Modal
+    const modalDropdown = document.getElementById('deptModalParentId');
+    if (modalDropdown) {
+        const currentVal = modalDropdown.value;
+        modalDropdown.innerHTML = '<option value="">-- Cấp cao nhất --</option>' + loadedDepartmentsList.map(d => `<option value="${d.departmentId}">${libraryEscape(d.departmentName)}</option>`).join('');
+        modalDropdown.value = currentVal;
+    }
+};
+
+window.loadAndRenderDeptDetail = async function(id) {
+    const detailDashboard = document.getElementById('deptDetailDashboard');
+    detailDashboard.innerHTML = '<div class="loading-overlay" style="min-height: 300px;"><div class="spinner"></div></div>';
+    
+    try {
+        const data = await apiFetch(`/api/it/departments/${id}`);
+        const subDeptsCount = loadedDepartmentsList.filter(d => d.parentId == id).length;
+        const managerInfo = data.employees.find(e => e.userId === data.managerId) || { fullName: 'Chưa bổ nhiệm', jobTitle: '—' };
+        
+        let parentName = "—";
+        const currentDeptInfo = loadedDepartmentsList.find(d => d.departmentId == id);
+        if (currentDeptInfo && currentDeptInfo.parentId) {
+            const parentDept = loadedDepartmentsList.find(d => d.departmentId == currentDeptInfo.parentId);
+            if (parentDept) parentName = parentDept.departmentName;
+        }
+
+        let html = `
+            <!-- 1. HEADER -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;">
+                <div style="display: flex; gap: 16px; align-items: center;">
+                    <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--color-surface-soft); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-size: 28px;">
+                        <i class="ph ph-folder"></i>
+                    </div>
+                    <div>
+                        <h2 style="margin: 0 0 4px 0; font-size: 20px; font-weight: 600; color: var(--color-text);">${libraryEscape(data.departmentName)}</h2>
+                        <div style="font-size: 14px; color: var(--color-text-muted);">Mã ID: <strong>${data.departmentId}</strong></div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary" onclick="openEditDeptModal(${data.departmentId})"><i class="ph ph-pencil-simple"></i> Chỉnh sửa</button>
+                    <button class="btn btn-danger" onclick="deleteDept(${data.departmentId})"><i class="ph ph-trash"></i> Xóa</button>
+                </div>
+            </div>
+
+            <!-- 2. METRICS -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 4px;">
+                <div style="border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: center;">
+                    <div style="font-size: 28px; font-weight: 600; color: var(--color-text); margin-bottom: 4px;">${data.employees.length}</div>
+                    <div style="font-size: 14px; color: var(--color-text-secondary);">Nhân viên</div>
+                </div>
+                <div style="border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: center;">
+                    <div style="font-size: 28px; font-weight: 600; color: var(--color-text); margin-bottom: 4px;">${subDeptsCount}</div>
+                    <div style="font-size: 14px; color: var(--color-text-secondary);">Đơn vị trực thuộc</div>
+                </div>
+            </div>
+
+            <!-- 3. GENERAL INFO -->
+            <div style="background: var(--color-surface-soft); border-radius: 16px; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <div style="font-size: 12px; color: var(--color-text-muted); margin-bottom: 4px;">Trưởng phòng</div>
+                    <div style="font-size: 14px; font-weight: 500; color: var(--color-text);">${libraryEscape(managerInfo.fullName)}</div>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: var(--color-text-muted); margin-bottom: 4px;">Trực thuộc</div>
+                    <div style="font-size: 14px; font-weight: 500; color: var(--color-text);">${libraryEscape(parentName)}</div>
+                </div>
+            </div>
+
+            <!-- 4. EMPLOYEE LIST -->
+            <div style="margin-top: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 style="font-size: 16px; font-weight: 600; margin: 0;">Danh sách Nhân viên</h3>
+                    <button class="btn btn-primary btn-sm" onclick="showToast('Sử dụng tab Nhân sự để gán người vào phòng ban này.', 'info')" style="border-radius: 999px; padding: 6px 16px;"><i class="ph ph-plus"></i> Thêm NV</button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    ${data.employees.length > 0 ? data.employees.map(e => `
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 12px; background: #fff;">
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: #E4E1F5; color: #4B3F91; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600;">
+                                    ${e.fullName.charAt(0)}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600; font-size: 14px; color: var(--color-text); margin-bottom: 2px;">${libraryEscape(e.fullName)}</div>
+                                    <div style="font-size: 12px; color: var(--color-text-muted);">${libraryEscape(e.jobTitle || 'Nhân viên')}</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right; font-size: 13px; color: var(--color-text-secondary);">
+                                <div>${libraryEscape(e.email || '—')}</div>
+                                <div style="font-size: 12px; color: var(--color-text-muted); margin-top: 2px;">${libraryEscape(e.employeeCode || '—')}</div>
+                            </div>
+                        </div>
+                    `).join('') : '<div style="text-align:center; padding:32px; color: var(--color-text-muted);">Chưa có nhân viên nào trong phòng ban này.</div>'}
+                </div>
+            </div>
+        `;
+        detailDashboard.innerHTML = html;
+        
+    } catch (e) {
+        detailDashboard.innerHTML = `<div style="text-align:center; padding:40px; color: var(--color-danger);"><i class="ph ph-warning-circle" style="font-size: 32px; margin-bottom: 8px;"></i><br>Không tải được dữ liệu phòng ban: ${e.message}</div>`;
+    }
+};
+
+const debouncedLoadItDepartments = debounce(renderDepartmentTreeAndList, 300);
+
+window.openCreateDeptModal = function() {
+    document.getElementById('deptModalTitle').innerHTML = '<i class="ph ph-plus"></i> Thêm phòng ban';
+    document.getElementById('deptModalId').value = '';
+    document.getElementById('deptModalName').value = '';
+    if(document.getElementById('deptModalParentId')) {
+        document.getElementById('deptModalParentId').value = currentSelectedDeptId || '';
+    }
+    openModal('deptModal');
+};
+
+window.openEditDeptModal = function(id) {
     const d = loadedDepartmentsList.find(x => x.departmentId == id);
     if (!d) return;
-    document.getElementById('deptModalTitle').textContent = '📝 Sửa phòng ban';
+    document.getElementById('deptModalTitle').innerHTML = '<i class="ph ph-pencil-simple"></i> Sửa phòng ban';
     document.getElementById('deptModalId').value = id;
     document.getElementById('deptModalName').value = d.departmentName || '';
+    if(document.getElementById('deptModalParentId')) {
+        document.getElementById('deptModalParentId').value = d.parentId || '';
+    }
     openModal('deptModal');
-}
+};
 
 async function submitDepartment() {
     const id = document.getElementById('deptModalId').value;
     const isEdit = !!id;
     const body = {
-        departmentName: document.getElementById('deptModalName').value
+        departmentName: document.getElementById('deptModalName').value,
+        parentDeptId: document.getElementById('deptModalParentId') ? parseInt(document.getElementById('deptModalParentId').value) : null
     };
+    
+    // Check self assignment
+    if (isEdit && body.parentDeptId == id) {
+        showToast('Phòng ban cha không thể là chính nó!', 'error');
+        return;
+    }
+    
     if (!body.departmentName) { showToast('Bạn phải nhập tên phòng ban!', 'error'); return; }
 
     try {
@@ -1744,6 +1923,8 @@ async function deleteDept(id) {
          showToast(e.message || 'Lỗi', 'error');
     }
 }
+
+
 
 // ==== Course Content Management (Builder) ====
 let currentContentCourseId = null;
@@ -1914,8 +2095,8 @@ function renderBuilderStructure() {
                         </div>
                     </div>
                     <div style="display:flex; gap:6px;">
-                        <button class="btn btn-secondary btn-sm" style="padding:4px 8px; border:none; background:#f1f5f9;" onclick="openEditModuleModal(${m.moduleId})">📝</button>
-                        <button class="btn btn-danger btn-sm" style="padding:4px 8px; border:none; background:#fef2f2; color:#ef4444;" onclick="unlinkModule(${m.moduleId})">🗑️</button>
+                        <button class="btn btn-secondary btn-sm" style="padding:4px 8px; border:none; background:#f1f5f9;" onclick="openEditModuleModal(${m.moduleId})"><i class="ph ph-pencil-simple"></i></button>
+                        <button class="btn btn-danger btn-sm" style="padding:4px 8px; border:none; background:#fef2f2; color:#ef4444;" onclick="unlinkModule(${m.moduleId})"><i class="ph ph-trash"></i></button>
                         <button class="btn btn-primary btn-sm" style="padding:4px 8px;" onclick="openLessonModal(${m.moduleId})">➕ Bài học</button>
                     </div>
                 </div>
@@ -1928,8 +2109,8 @@ function renderBuilderStructure() {
                                 ${l.level ? '<span class="badge-level level-' + l.level + '">L' + l.level + '</span>' : ""}
                             </div>
                             <div style="display:flex; gap:4px;">
-                                <button class="btn btn-sm" style="padding:2px 6px; border:none; background:transparent;" onclick="openEditLessonModal(${l.lessonId})">📝</button>
-                                <button class="btn btn-sm" style="padding:2px 6px; border:none; background:transparent; color:#ef4444;" onclick="unlinkLesson(${l.lessonId})">🗑️</button>
+                                <button class="btn btn-sm" style="padding:2px 6px; border:none; background:transparent;" onclick="openEditLessonModal(${l.lessonId})"><i class="ph ph-pencil-simple"></i></button>
+                                <button class="btn btn-sm" style="padding:2px 6px; border:none; background:transparent; color:#ef4444;" onclick="unlinkLesson(${l.lessonId})"><i class="ph ph-trash"></i></button>
                             </div>
                         </div>
                     `).join('') : '<div style="text-align:center; padding:15px; color:#cbd5e1; font-size:11px; border:1px dashed #f1f5f9; border-radius:6px;">Kéo bài học vào đây</div>'}
@@ -1951,8 +2132,8 @@ function renderBuilderStructure() {
                         </div>
                     </div>
                     <div style="display:flex; gap:6px;">
-                        <button class="btn btn-secondary btn-sm" style="padding:4px 8px; border:none; background:#fff;" onclick="openEditExamModal(${e.examId})">📝</button>
-                        <button class="btn btn-danger btn-sm" style="padding:4px 8px; border:none; background:#fff; color:#ef4444;" onclick="deleteExam(${e.examId})">🗑️</button>
+                        <button class="btn btn-secondary btn-sm" style="padding:4px 8px; border:none; background:#fff;" onclick="openEditExamModal(${e.examId})"><i class="ph ph-pencil-simple"></i></button>
+                        <button class="btn btn-danger btn-sm" style="padding:4px 8px; border:none; background:#fff; color:#ef4444;" onclick="deleteExam(${e.examId})"><i class="ph ph-trash"></i></button>
                     </div>
                 </div>
             </div>`;
@@ -2166,7 +2347,7 @@ async function openEditLessonModal(id) {
                     attachmentsList.innerHTML += `
                         <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:12px;">
                             <span style="color:#0f172a; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:280px;" title="${fileName}">📄 ${fileName}</span>
-                            <button type="button" class="btn btn-sm" style="padding:2px 6px; border:none; background:transparent; color:#ef4444; font-weight:bold; cursor:pointer;" onclick="deleteAttachment(${att.attachmentId}, ${lesson.lessonId})">🗑️ Xóa</button>
+                            <button type="button" class="btn btn-sm" style="padding:2px 6px; border:none; background:transparent; color:#ef4444; font-weight:bold; cursor:pointer;" onclick="deleteAttachment(${att.attachmentId}, ${lesson.lessonId})"><i class="ph ph-trash"></i> Xóa</button>
                         </div>
                     `;
                 });
@@ -2259,7 +2440,7 @@ async function deleteAttachment(id, lessonId) {
                         attachmentsList.innerHTML += `
                             <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; font-size:12px;">
                                 <span style="color:#0f172a; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; max-width:280px;" title="${fileName}">📄 ${fileName}</span>
-                                <button type="button" class="btn btn-sm" style="padding:2px 6px; border:none; background:transparent; color:#ef4444; font-weight:bold; cursor:pointer;" onclick="deleteAttachment(${att.attachmentId}, ${lessonId})">🗑️ Xóa</button>
+                                <button type="button" class="btn btn-sm" style="padding:2px 6px; border:none; background:transparent; color:#ef4444; font-weight:bold; cursor:pointer;" onclick="deleteAttachment(${att.attachmentId}, ${lessonId})"><i class="ph ph-trash"></i> Xóa</button>
                             </div>
                         `;
                     });
@@ -2284,7 +2465,7 @@ async function openExamModal() {
     
     const deptInput = document.getElementById('examTargetDeptInput');
     if (deptInput) {
-        deptInput.innerHTML = '<option value="">-- Tất cả phòng ban --</option>' + departments.map(d => `<option value="${d.departmentId}">${d.departmentName}</option>`).join('');
+        deptInput.innerHTML = '<option value="">-- Tất cả phòng ban --</option>' + loadedDepartmentsList.map(d => `<option value="${d.departmentId}">${d.departmentName}</option>`).join('');
     }
     openModal('examModal');
 }
@@ -2326,9 +2507,9 @@ async function renderExamDetails(examId, title) {
         let html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
             <h2 style="margin:0; font-size:18px;">Quiz: ${title}</h2>
             <div style="display:flex;gap:8px">
-                <button class="btn btn-secondary btn-sm" onclick="openEditExamModal(${examId})">📝 Sửa</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteExam(${examId})">🗑️ Xóa</button>
-                <button class="btn btn-primary btn-sm" onclick="openQuestionModal(${examId})">➕ Thêm Câu Hỏi</button>
+                <button class="btn btn-secondary btn-sm" onclick="openEditExamModal(${examId})"><i class="ph ph-pencil-simple"></i> Sửa</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteExam(${examId})"><i class="ph ph-trash"></i> Xóa</button>
+                <button class="btn btn-primary btn-sm" onclick="openQuestionModal(${examId})"><i class="ph ph-plus"></i> Thêm Câu Hỏi</button>
             </div>
         </div>`;
         
@@ -2466,72 +2647,420 @@ const debouncedLoadUsers = debounce(() => loadUsers(1), 400);
 // CATEGORIES
 // ============================================================
 let loadedCategoriesList = [];
+// ==== Popover Logic cho Danh mục ====
+function closeAllCategoryPopovers() {
+    document.querySelectorAll('.category-popover').forEach(el => el.remove());
+}
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.category-popover') && !e.target.closest('.badge-popover-trigger')) {
+        closeAllCategoryPopovers();
+    }
+});
+
+async function toggleCategoryPopover(event, type, categoryId, categoryName, isGlobal) {
+    event.stopPropagation();
+    
+    // Check if this popover is already open
+    const targetBadge = event.currentTarget;
+    const existingPopover = document.querySelector(`.category-popover[data-target="${categoryId}-${type}"]`);
+    
+    closeAllCategoryPopovers(); // always close others
+    
+    if (existingPopover) {
+        return; // It was open, now closed
+    }
+
+    // Create popover
+    const popover = document.createElement('div');
+    popover.className = 'category-popover';
+    popover.dataset.target = `${categoryId}-${type}`;
+    
+    // Style (No shadow, just border and 12px radius, max-height 200px)
+    popover.style.position = 'absolute';
+    popover.style.background = '#FFFFFF';
+    popover.style.border = '1px solid var(--border-color)';
+    popover.style.borderRadius = '12px';
+    popover.style.minWidth = '220px';
+    popover.style.maxHeight = '200px';
+    popover.style.overflowY = 'auto';
+    popover.style.zIndex = '1050';
+    popover.style.padding = '8px';
+    popover.innerHTML = '<div style="text-align:center; padding: 12px;"><div class="spinner" style="width:20px;height:20px;border-width:2px;"></div></div>';
+    
+    document.body.appendChild(popover);
+    
+    // Auto-position
+    const rect = targetBadge.getBoundingClientRect();
+    popover.style.top = (rect.bottom + window.scrollY + 8) + 'px';
+    popover.style.left = (rect.left + window.scrollX) + 'px';
+
+    try {
+        let itemsHtml = '';
+        if (type === 'departments') {
+            if (isGlobal) {
+                // If global, list all from loadedDepartmentsList or a special empty state
+                itemsHtml = `<div style="padding: 12px 8px; text-align:center;">
+                    <div style="font-size:32px; margin-bottom:8px;">🌐</div>
+                    <div style="font-size:13px; font-weight:600; color:var(--color-text);">Áp dụng toàn công ty</div>
+                    <div style="font-size:12px; color:var(--color-text-muted);">(${loadedDepartmentsList.length} phòng ban)</div>
+                </div>`;
+            } else {
+                const depts = await apiFetch(`/api/it/categories/${categoryId}/departments`);
+                if (!depts || depts.length === 0) {
+                    itemsHtml = '<div style="padding: 12px; text-align:center; color: var(--color-text-muted); font-size: 13px;">Chưa gán phòng ban nào</div>';
+                } else {
+                    itemsHtml = depts.map(d => `<div style="padding: 8px 12px; font-size: 13px; color: var(--color-text); display:flex; align-items:center; gap:8px; border-bottom:1px solid rgba(0,0,0,0.04);">
+                        <i class="ph ph-folder" style="color:var(--color-text-muted)"></i>
+                        <span style="font-weight:500">${escapeHtml(d.departmentName)}</span>
+                    </div>`).join('');
+                }
+            }
+        } else if (type === 'courses') {
+            const courses = await apiFetch(`/api/it/categories/${categoryId}/courses`);
+            if (!courses || courses.length === 0) {
+                itemsHtml = '<div style="padding: 12px; text-align:center; color: var(--color-text-muted); font-size: 13px;">Chưa gán khóa học nào</div>';
+            } else {
+                itemsHtml = courses.map(c => `<div style="padding: 8px 12px; font-size: 13px; color: var(--color-text); display:flex; align-items:center; gap:8px; border-bottom:1px solid rgba(0,0,0,0.04);">
+                    <i class="ph ph-book" style="color:var(--color-text-muted)"></i>
+                    <span style="font-weight:500">${escapeHtml(c.title || c.courseTitle)}</span>
+                </div>`).join('');
+            }
+        }
+        
+        popover.innerHTML = itemsHtml;
+        
+        // Remove last border-bottom
+        const lastChild = popover.lastElementChild;
+        if(lastChild && lastChild.style) lastChild.style.borderBottom = 'none';
+        
+    } catch (e) {
+        popover.innerHTML = `<div style="padding: 12px; text-align:center; color: var(--color-danger); font-size: 13px;">Lỗi: ${e.message}</div>`;
+    }
+}
+
 async function loadCategories() {
     try {
         const cats = await apiFetch('/api/it/categories');
         loadedCategoriesList = cats || [];
-        document.getElementById('categoriesTable').innerHTML = loadedCategoriesList.map(c => `
-            <tr>
-                <td>${c.categoryId}</td>
-                <td><strong>${c.categoryName}</strong></td>
-                <td><span class="badge badge-info">${c.courseCount}</span></td>
-                <td>${c.faqCount}</td>
-                <td>${c.questionBankCount}</td>
-                <td>
-                    <button class="btn btn-secondary btn-sm" onclick="openEditCategoryModal(${c.categoryId})">📝</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteCategory(${c.categoryId}, '${(c.categoryName||'').replace(/'/g,"\\'")}')" style="padding:6px">🗑️</button>
-                </td>
-            </tr>`).join('') || '<tr><td colspan="6" style="text-align:center">Chưa có danh mục nào</td></tr>';
+        const container = document.getElementById('itCategoriesCardsContainer');
+        if (container) {
+            container.innerHTML = loadedCategoriesList.map(c => {
+                const escapedName = (c.categoryName || '').replace(/'/g, "\\'");
+                const scopeBadge = c.isGlobal === false
+                    ? `<span class="badge badge-popover-trigger" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;cursor:pointer;border-radius:999px;padding:4px 10px; transition: background 0.2s;" onmouseover="this.style.background='#dbeafe'" onmouseout="this.style.background='#eff6ff'" onclick="toggleCategoryPopover(event, 'departments', ${c.categoryId}, '${escapedName}', false)"><i class="ph ph-buildings"></i> ${c.departmentCount} phòng ban</span>`
+                    : `<span class="badge badge-popover-trigger" style="background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;cursor:pointer;border-radius:999px;padding:4px 10px; transition: background 0.2s;" onmouseover="this.style.background='#dcfce7'" onmouseout="this.style.background='#f0fdf4'" onclick="toggleCategoryPopover(event, 'departments', ${c.categoryId}, '${escapedName}', true)"><i class="ph ph-globe"></i> Toàn công ty</span>`;
+                
+                return `
+                <div class="card" style="padding: 16px; border-radius: 16px; box-shadow: none; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 16px; transition: all 0.2s ease;">
+                    <div style="display: flex; gap: 16px; align-items: center; flex: 1;">
+                        <div class="course-icon-box" style="width: 48px; height: 48px; border-radius: 50%; background: color-mix(in srgb, var(--color-primary) 10%, transparent); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                            <i class="ph ph-folders"></i>
+                        </div>
+                        <div class="course-list-info" style="flex: 1;">
+                            <div style="font-weight: 600; font-size: 15px; color: var(--color-text); margin-bottom: 2px;">
+                                ${escapeHtml(c.categoryName)}
+                            </div>
+                            <div style="font-size: 13px; color: var(--color-text-muted); font-weight: 400;">
+                                Mã ID: ${c.categoryId}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="flex: 1; display: flex; align-items: center; gap: 12px;">
+                        ${scopeBadge}
+                    </div>
+                    
+                    <div style="flex: 0.5; display: flex; align-items: center; gap: 6px; color: var(--color-text-secondary); font-size: 14px; font-weight: 500;">
+                        <span class="badge badge-info badge-popover-trigger" style="cursor:pointer;font-weight:600;border-radius:999px;padding:4px 10px; transition: background 0.2s;" onmouseover="this.style.background='#e0f2fe'" onmouseout="this.style.background=''" onclick="toggleCategoryPopover(event, 'courses', ${c.categoryId}, '${escapedName}', false)"><i class="ph ph-books"></i> ${c.courseCount} khóa</span>
+                    </div>
 
-        refreshCourseCategoryDropdown();
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <button class="btn btn-icon" style="background: transparent; border: 1px solid var(--border-color); color: var(--color-text-secondary);" onclick="window.location.href='/IT/CategoryEdit/${c.categoryId}'" title="Sửa danh mục"><i class="ph ph-pencil-simple"></i></button>
+                        <button class="btn btn-icon" style="background: transparent; border: 1px solid var(--border-color); color: var(--color-danger);" onclick="deleteCategory(${c.categoryId}, '${escapedName}', ${c.courseCount})" title="Xóa danh mục"><i class="ph ph-trash"></i></button>
+                    </div>
+                </div>`;
+            }).join('') || '<div style="text-align:center; padding:40px; color: var(--color-text-muted);"><i class="ph ph-empty" style="font-size:48px; margin-bottom: 12px; opacity: 0.5;"></i><br>Chưa có danh mục nào</div>';
+        }
+
+        if (typeof refreshCourseCategoryDropdown === 'function') refreshCourseCategoryDropdown();
     } catch(e) {
-        document.getElementById('categoriesTable').innerHTML = '<tr><td colspan="6" style="color:red">Lỗi tải dữ liệu</td></tr>';
+        const container = document.getElementById('itCategoriesCardsContainer');
+        if(container) container.innerHTML = `<div style="text-align:center; padding:40px; color: var(--color-danger);"><i class="ph ph-warning-circle" style="font-size: 32px; margin-bottom: 8px;"></i><br>Lỗi tải dữ liệu: ${e.message}</div>`;
     }
 }
 
-function openCreateCategoryModal() {
-    document.getElementById('categoryModalTitle').textContent = '➕ Thêm danh mục';
-    document.getElementById('categoryModalId').value = '';
-    document.getElementById('categoryModalName').value = '';
-    const sel = document.getElementById('categoryModalDept');
-    sel.innerHTML = '<option value="">-- Không có --</option>' + departments.map(d => `<option value="${d.departmentId}">${d.departmentName}</option>`).join('');
+
+
+async function openCategoryDepartmentsModal(categoryId, categoryName, isGlobal) {
+    if (isGlobal) {
+        showToast('Danh mục này áp dụng cho toàn bộ công ty.', 'info');
+        return;
+    }
+
+    document.getElementById('categoryDepartmentsModalTitle').textContent = 'Phòng ban áp dụng: ' + categoryName;
+    const content = document.getElementById('categoryDepartmentsContent');
+    const loading = document.getElementById('categoryDepartmentsLoading');
+    
+    content.innerHTML = '';
+    content.style.display = 'none';
+    loading.style.display = 'block';
+    openModal('categoryDepartmentsModal');
+
+    try {
+        const depts = await apiFetch(`/api/it/categories/${categoryId}/departments`);
+        loading.style.display = 'none';
+        content.style.display = 'block';
+
+        if (!depts || depts.length === 0) {
+            content.innerHTML = '<div style="text-align:center; padding: 20px; color:#64748b;">Chưa có phòng ban nào được gán.</div>';
+            return;
+        }
+
+        let html = '<table class="modern-table" style="margin-bottom:0"><thead><tr><th>ID</th><th>Tên phòng ban</th></tr></thead><tbody>';
+        depts.forEach(d => {
+            html += `<tr><td style="color:#64748b;font-size:0.85rem;font-weight:600">#${d.departmentId}</td><td><strong>${escapeHtml(d.departmentName)}</strong></td></tr>`;
+        });
+        html += '</tbody></table>';
+        content.innerHTML = html;
+    } catch (e) {
+        loading.style.display = 'none';
+        content.style.display = 'block';
+        content.innerHTML = `<div style="text-align:center; padding: 20px; color:red;">Lỗi tải dữ liệu: ${e.message}</div>`;
+    }
+}
+
+async function openCategoryCoursesModal(categoryId, categoryName) {
+    document.getElementById('categoryCoursesModalTitle').textContent = 'Khóa học thuộc danh mục: ' + categoryName;
+    const content = document.getElementById('categoryCoursesContent');
+    const loading = document.getElementById('categoryCoursesLoading');
+    
+    content.innerHTML = '';
+    content.style.display = 'none';
+    loading.style.display = 'block';
+    openModal('categoryCoursesModal');
+
+    try {
+        const courses = await apiFetch(`/api/it/categories/${categoryId}/courses`);
+        loading.style.display = 'none';
+        content.style.display = 'block';
+
+        if (!courses || courses.length === 0) {
+            content.innerHTML = '<div style="text-align:center; padding: 20px; color:#64748b;">Chưa có khóa học nào thuộc danh mục này</div>';
+            return;
+        }
+
+        let html = '<table class="modern-table" style="margin-bottom:0"><thead><tr><th>ID</th><th>Tên khóa học</th><th>Trạng thái</th><th>Số học viên</th><th>Thao tác</th></tr></thead><tbody>';
+        courses.forEach(c => {
+            html += `<tr>
+                <td style="color:#64748b;font-size:0.85rem;font-weight:600">#${c.courseId}</td>
+                <td><strong>${escapeHtml(c.title)}</strong></td>
+                <td>${statusBadge(c.status)}</td>
+                <td style="font-weight:600;color:#0f172a">${fmtNumber(c.enrolledCount)} <span style="font-size:0.75rem;font-weight:400;color:#64748b">người</span></td>
+                <td>
+                    <button class="modern-btn modern-btn-primary" onclick="closeModal('categoryCoursesModal'); navigate('courses'); const filter = document.getElementById('courseCategoryFilter'); if (filter) { filter.value = ${categoryId}; debouncedLoadCourses(); }">Quản lý &rarr;</button>
+                </td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        content.innerHTML = html;
+    } catch (e) {
+        loading.style.display = 'none';
+        content.style.display = 'block';
+        content.innerHTML = `<div style="text-align:center; padding: 20px; color:red;">Lỗi tải dữ liệu: ${e.message}</div>`;
+    }
+}
+
+// Global variables for multi-select
+let categoryEditSelectedDepartments = new Set();
+let categoryEditSelectedCourses = new Set();
+let allAvailableCourses = [];
+
+async function openEditCategoryModal(id) {
+    const cat = loadedCategoriesList.find(c => c.categoryId === id);
+    if(!cat) return;
+    
+    document.getElementById('categoryModalId').value = id;
+    document.getElementById('categoryModalTitle').textContent = 'Cập nhật danh mục';
+    document.getElementById('categoryModalIdDisplay').value = id;
+    document.getElementById('categoryModalName').value = cat.categoryName;
+    
+    // reset selections
+    categoryEditSelectedDepartments.clear();
+    categoryEditSelectedCourses.clear();
+
+    // Load courses if not loaded
+    if (allAvailableCourses.length === 0) {
+        try {
+            const res = await apiFetch('/api/it/courses');
+            allAvailableCourses = res.courses || [];
+        } catch (e) {
+            console.error("Failed to load courses", e);
+        }
+    }
+
+    try {
+        const depts = await apiFetch(`/api/it/categories/${id}/departments`);
+        depts.forEach(d => categoryEditSelectedDepartments.add(d.departmentId));
+    } catch(e) {}
+    
+    try {
+        const courses = await apiFetch(`/api/it/categories/${id}/courses`);
+        courses.forEach(c => categoryEditSelectedCourses.add(c.courseId));
+    } catch(e) {}
+
+    renderCategoryDepartmentPills();
+    renderCategoryCoursePills();
     openModal('categoryModal');
 }
 
-function openEditCategoryModal(id) {
-    const c = loadedCategoriesList.find(x => x.categoryId == id);
-    if (!c) return;
-    document.getElementById('categoryModalTitle').textContent = '📝 Sửa danh mục';
-    document.getElementById('categoryModalId').value = id;
-    document.getElementById('categoryModalName').value = c.categoryName || '';
-    const sel = document.getElementById('categoryModalDept');
-    sel.innerHTML = '<option value="">-- Không có --</option>' + departments.map(d => `<option value="${d.departmentId}" ${d.departmentId == c.ownerDeptId ? 'selected' : ''}>${d.departmentName}</option>`).join('');
+async function openCreateCategoryModal() {
+    document.getElementById('categoryModalId').value = '';
+    document.getElementById('categoryModalTitle').textContent = 'Thêm danh mục';
+    document.getElementById('categoryModalIdDisplay').value = 'Tự động';
+    document.getElementById('categoryModalName').value = '';
+    
+    categoryEditSelectedDepartments.clear();
+    categoryEditSelectedCourses.clear();
+
+    if (allAvailableCourses.length === 0) {
+        try {
+            const res = await apiFetch('/api/it/courses');
+            allAvailableCourses = res.courses || [];
+        } catch (e) {
+            console.error("Failed to load courses", e);
+        }
+    }
+
+    renderCategoryDepartmentPills();
+    renderCategoryCoursePills();
     openModal('categoryModal');
+}
+
+function renderCategoryDepartmentPills() {
+    const container = document.getElementById('departmentPillsContainer');
+    if(!container) return;
+    let html = `<div class="dept-pill ${categoryEditSelectedDepartments.size === 0 ? 'active' : ''}" onclick="toggleCategoryEditDept('all')">🌐 Toàn công ty</div>`;
+    
+    loadedDepartmentsList.forEach(d => {
+        const active = categoryEditSelectedDepartments.has(d.departmentId) ? 'active' : '';
+        html += `<div class="dept-pill ${active}" onclick="toggleCategoryEditDept(${d.departmentId})">${escapeHtml(d.departmentName)}</div>`;
+    });
+    container.innerHTML = html;
+}
+
+function toggleCategoryEditDept(id) {
+    if (id === 'all') {
+        categoryEditSelectedDepartments.clear();
+    } else {
+        if (categoryEditSelectedDepartments.has(id)) {
+            categoryEditSelectedDepartments.delete(id);
+        } else {
+            categoryEditSelectedDepartments.add(id);
+        }
+    }
+    renderCategoryDepartmentPills();
+}
+
+function renderCategoryCoursePills() {
+    const container = document.getElementById('coursePillsContainer');
+    if(!container) return;
+    
+    let html = '';
+    allAvailableCourses.forEach(c => {
+        const active = categoryEditSelectedCourses.has(c.courseId) ? 'active' : '';
+        html += `<div class="dept-pill ${active}" onclick="toggleCategoryEditCourse(${c.courseId})">${escapeHtml(c.title)}</div>`;
+    });
+    if (allAvailableCourses.length === 0) {
+        html = '<div style="color:var(--color-text-muted); font-size:13px; padding:4px;">Chưa có khóa học nào để gán</div>';
+    }
+    container.innerHTML = html;
+}
+
+function toggleCategoryEditCourse(id) {
+    if (categoryEditSelectedCourses.has(id)) {
+        categoryEditSelectedCourses.delete(id);
+    } else {
+        categoryEditSelectedCourses.add(id);
+    }
+    renderCategoryCoursePills();
 }
 
 async function submitCategory() {
     const id = document.getElementById('categoryModalId').value;
-    const body = {
-        categoryName: document.getElementById('categoryModalName').value,
-        ownerDeptId: parseInt(document.getElementById('categoryModalDept').value) || null
+    const name = document.getElementById('categoryModalName').value.trim();
+    if (!name) return showToast('Vui lòng nhập tên danh mục', 'error');
+
+    const isGlobal = categoryEditSelectedDepartments.size === 0;
+    
+    const body = { 
+        categoryName: name, 
+        departmentIds: isGlobal ? [] : Array.from(categoryEditSelectedDepartments),
+        courseIds: Array.from(categoryEditSelectedCourses)
     };
-    if (!body.categoryName) { showToast('Nhập tên danh mục!', 'error'); return; }
+
     try {
-        if (id) {
-            await apiFetch(`/api/it/categories/${id}`, { method: 'PUT', body: JSON.stringify(body) });
-            showToast('Cập nhật danh mục thành công!');
-        } else {
-            await apiFetch('/api/it/categories', { method: 'POST', body: JSON.stringify(body) });
-            showToast('Thêm danh mục thành công!');
-        }
+        const res = await apiFetch(id ? `/api/it/categories/${id}` : '/api/it/categories', {
+            method: id ? 'PUT' : 'POST',
+            body: JSON.stringify(body)
+        });
+        if (res.error) throw new Error(res.error);
+        
+        showToast(id ? 'Cập nhật thành công' : 'Thêm thành công', 'success');
         closeModal('categoryModal');
         loadCategories();
-        refreshDepartmentsDropdown();
-    } catch(e) { showToast(e.message || 'Lỗi', 'error'); }
+    } catch(e) {
+        showToast('Lỗi: ' + e.message, 'error');
+    }
+}
+function jumpToCourses(categoryId) {
+    navigate('courses');
+    const filter = document.getElementById('courseCategoryFilter');
+    if (filter) { filter.value = categoryId; debouncedLoadCourses(); }
+}
+function jumpToFaqs(categoryName) {
+    navigate('faqs');
+    const filter = document.getElementById('faqSearch');
+    if (filter) { filter.value = categoryName; debouncedLoadFaqs(); }
+}
+function jumpToQuestions() {
+    navigate('documents');
+    if (typeof switchLibraryTab === 'function') switchLibraryTab('questions');
 }
 
-async function deleteCategory(id, name) {
-    if (!confirm(`Xóa danh mục "${name}"?`)) return;
+
+
+
+
+
+
+async function deleteCategory(id, name, courseCount) {
+    if (courseCount > 0) {
+        const res = await Swal.fire({
+            title: `Cảnh báo: Danh mục đang chứa khóa học!`,
+            text: `Danh mục "${name}" đang chứa ${courseCount} khóa học. Việc xóa danh mục này có thể làm mất kết nối của các khóa học bên trong. Bạn có CHẮC CHẮN muốn xóa?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Vẫn Xóa',
+            cancelButtonText: 'Hủy',
+            customClass: { confirmButton: 'btn btn-danger', cancelButton: 'btn btn-secondary' }
+        });
+        if (!res.isConfirmed) return;
+        
+        const res2 = await Swal.fire({
+            title: `Xác nhận lần 2`,
+            text: `Hành động này không thể hoàn tác. Bạn có thực sự muốn xóa "${name}" vĩnh viễn?`,
+            icon: 'error',
+            showCancelButton: true,
+            confirmButtonText: 'Xóa vĩnh viễn',
+            cancelButtonText: 'Hủy',
+            customClass: { confirmButton: 'btn btn-danger', cancelButton: 'btn btn-secondary' }
+        });
+        if (!res2.isConfirmed) return;
+    } else {
+        if (!confirm(`Xóa danh mục "${name}"?`)) return;
+    }
+    
     try {
         await apiFetch(`/api/it/categories/${id}`, { method: 'DELETE' });
         showToast('Đã xóa!', 'warning');
@@ -2554,8 +3083,8 @@ async function loadFaqs() {
                 <td style="max-width:300px;color:#475569;font-size:13px">${(f.answer||'').substring(0,120)}${f.answer && f.answer.length>120?'...':''}</td>
                 <td><span class="badge badge-info">${f.categoryName}</span></td>
                 <td>
-                    <button class="btn btn-secondary btn-sm" onclick="openEditFaqModal(${f.faqId})">📝</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteFaq(${f.faqId})" style="padding:6px">🗑️</button>
+                    <button class="btn btn-secondary btn-sm" onclick="openEditFaqModal(${f.faqId})"><i class="ph ph-pencil-simple"></i></button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteFaq(${f.faqId})" style="padding:6px"><i class="ph ph-trash"></i></button>
                 </td>
             </tr>`).join('') || '<tr><td colspan="4" style="text-align:center">Chưa có FAQ nào</td></tr>';
     } catch(e) {
@@ -2565,7 +3094,7 @@ async function loadFaqs() {
 const debouncedLoadFaqs = debounce(() => loadFaqs(), 400);
 
 async function openCreateFaqModal() {
-    document.getElementById('faqModalTitle').textContent = '➕ Thêm FAQ';
+    document.getElementById('faqModalTitle').innerHTML = '<i class="ph ph-plus"></i> Thêm FAQ';
     document.getElementById('faqModalId').value = '';
     document.getElementById('faqModalQ').value = '';
     document.getElementById('faqModalA').value = '';
@@ -2576,7 +3105,7 @@ async function openCreateFaqModal() {
 async function openEditFaqModal(id) {
     const f = loadedFaqsList.find(x => x.faqId == id);
     if (!f) return;
-    document.getElementById('faqModalTitle').textContent = '📝 Sửa FAQ';
+    document.getElementById('faqModalTitle').innerHTML = '<i class="ph ph-pencil-simple"></i> Sửa FAQ';
     document.getElementById('faqModalId').value = id;
     document.getElementById('faqModalQ').value = f.question || '';
     document.getElementById('faqModalA').value = f.answer || '';
@@ -2627,9 +3156,10 @@ async function deleteFaq(id) {
 // ANALYTICS
 // ============================================================
 let analyticsCharts = {};
-async function loadAnalytics() {
+async function loadAnalytics(isMock = false) {
     try {
-        const data = await apiFetch('/api/it/analytics');
+        const url = isMock ? '/api/it/analytics?mock=true' : '/api/it/analytics';
+        const data = await apiFetch(url);
 
         if (data.userByDept && data.userByDept.length) {
             const ctx1 = document.getElementById('deptChart').getContext('2d');
@@ -2639,9 +3169,15 @@ async function loadAnalytics() {
                 data: {
                     labels: data.userByDept.map(d => d.department),
                     datasets: [{ label: 'Nhân viên', data: data.userByDept.map(d => d.userCount),
-                        backgroundColor: '#3b82f6', borderRadius: 6 }]
+                        backgroundColor: '#3b82f6', borderRadius: 4 }]
                 },
-                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                options: { 
+                    plugins: { legend: { display: false } }, 
+                    scales: { 
+                        x: { ticks: { callback: function(val) { let label = this.getLabelForValue(val); return label.length > 12 ? label.substr(0, 12) + '...' : label; } } },
+                        y: { beginAtZero: true, ticks: { precision: 0 } } 
+                    } 
+                }
             });
         }
 
@@ -2653,7 +3189,7 @@ async function loadAnalytics() {
                 data: {
                     labels: data.courseByCategory.map(c => c.category),
                     datasets: [{ data: data.courseByCategory.map(c => c.courseCount),
-                        backgroundColor: ['#3b82f6','#10b981','#f59e0b','#6366f1','#ef4444','#06b6d4'] }]
+                        backgroundColor: ['#60A5FA','#34D399','#FBBF24','#818CF8','#F87171','#2DD4BF','#A78BFA'] }]
                 },
                 options: { plugins: { legend: { position: 'right' } } }
             });
@@ -2669,7 +3205,7 @@ async function loadAnalytics() {
                     datasets: [{ label: 'Lượt đăng ký', data: data.enrollmentByMonth.map(e => e.count),
                         borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.1)', fill: true, tension: 0.4 }]
                 },
-                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
             });
         }
 
@@ -2681,7 +3217,7 @@ async function loadAnalytics() {
                 type: 'doughnut',
                 data: {
                     labels: ['Đạt', 'Không đạt'],
-                    datasets: [{ data: [es.passed, es.failed], backgroundColor: ['#10b981', '#ef4444'] }]
+                    datasets: [{ data: [es.passed, es.failed], backgroundColor: ['#5eead4', '#fdba74'] }]
                 },
                 options: { plugins: { legend: { position: 'bottom' } } }
             });
@@ -2691,7 +3227,7 @@ async function loadAnalytics() {
         }
 
         document.getElementById('topCoursesTable').innerHTML = (data.topCourses || []).map((c, i) =>
-            `<tr><td><strong>#${i+1}</strong></td><td>${c.title}</td><td><span class="badge badge-info">${c.enrollments} học viên</span></td></tr>`
+            `<tr><td><strong>#${i+1}</strong></td><td>${c.title}</td><td><span style="background:#F1F5F9; color:#475467; font-weight:500; padding:4px 8px; border-radius:4px; font-size:11px;">${c.enrollments} học viên</span></td></tr>`
         ).join('') || '<tr><td colspan="3" style="text-align:center">Chưa có dữ liệu</td></tr>';
     } catch(e) { showToast('Lỗi tải analytics: ' + e.message, 'error'); }
 }
@@ -2798,8 +3334,8 @@ function renderSchedules() {
                 <td style="font-size:13px">${s.departmentName || 'Hệ thống'}</td>
                 <td>
                     <div style="display:flex; gap:6px">
-                        <button class="btn btn-secondary btn-sm" onclick="openScheduleModal(${s.eventId})">📝</button>
-                        <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.eventId})">🗑️</button>
+                        <button class="btn btn-secondary btn-sm" onclick="openScheduleModal(${s.eventId})"><i class="ph ph-pencil-simple"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteSchedule(${s.eventId})"><i class="ph ph-trash"></i></button>
                     </div>
                 </td>
             </tr>
@@ -2887,7 +3423,7 @@ async function loadBackupLogs() {
                 <td>
                     <div style="display:flex; gap:8px">
                         <button class="btn btn-sm" style="background:#e0f2fe;color:#0369a1;border:none;padding:4px 8px;font-size:12px;font-weight:600" onclick="downloadBackup(${b.backupId})" title="Tải xuống">📥 Tải xuống</button>
-                        <button class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:12px;font-weight:600" onclick="deleteBackup(${b.backupId})" title="Xóa">🗑️ Xóa</button>
+                        <button class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:12px;font-weight:600" onclick="deleteBackup(${b.backupId})" title="Xóa"><i class="ph ph-trash"></i> Xóa</button>
                     </div>
                 </td>
             </tr>`).join('') || '<tr><td colspan="5" style="text-align:center">Chưa có bản backup nào</td></tr>';
@@ -3003,30 +3539,45 @@ async function loadPermissionBoard() {
             return acc;
         }, {});
 
-        document.getElementById('permissionsTable').innerHTML = Object.entries(groups).map(([groupName, items]) => `
-            <div style="grid-column:1/-1">
-                <div style="font-size:13px;font-weight:800;color:#475569;margin:6px 0 12px;text-transform:uppercase;letter-spacing:.08em">${groupName}</div>
-                <div class="permission-grid">
-                    ${items.map(p => `
-                        <button type="button" class="permission-tile ${p.enabled ? 'active' : ''}" onclick="togglePermissionTile(${p.permissionId}, ${p.enabled ? 'true' : 'false'}, '${p.source || 'none'}')">
-                            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
-                                <div style="display:flex;gap:12px;align-items:flex-start">
-                                    <div class="permission-mini-icon" style="--accent:${(permissionVisualMap[p.permissionKey]?.accent) || '#2563eb'}">${(permissionVisualMap[p.permissionKey]?.icon) || '✨'}</div>
-                                    <div class="permission-tile-key">${p.permissionKey}</div>
+        document.getElementById('permissionsTable').innerHTML = Object.entries(groups).map(([groupName, items]) => {
+            let groupIcon = 'ph-squares-four';
+            const lowerName = groupName.toLowerCase();
+            if (lowerName.includes('phân tích') || lowerName.includes('báo cáo')) groupIcon = 'ph-chart-pie-slice';
+            else if (lowerName.includes('đào tạo') || lowerName.includes('học')) groupIcon = 'ph-graduation-cap';
+            else if (lowerName.includes('bảo mật') || lowerName.includes('hệ thống')) groupIcon = 'ph-shield-check';
+            else if (lowerName.includes('người dùng') || lowerName.includes('nhân sự') || lowerName.includes('phòng ban')) groupIcon = 'ph-users';
+            else if (lowerName.includes('nội dung') || lowerName.includes('tài liệu')) groupIcon = 'ph-books';
+            
+            return `
+            <div style="grid-column:1/-1; margin-bottom: 24px;">
+                <div style="font-size:14px;font-weight:800;color:#334155;margin:6px 0 16px;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;">
+                    <i class="ph ${groupIcon}" style="color:#475467; margin-right:8px; font-size:20px;"></i>
+                    ${groupName}
+                </div>
+                <div class="permission-group-card">
+                    ${items.map(p => {
+                        const isInherited = p.source === 'role' || p.source === 'role+user';
+                        const badgeHtml = isInherited 
+                            ? `<span class="badge badge-purple" style="font-size:11px; padding:2px 8px; margin-left:8px;" title="Kế thừa từ Role">🔗 Kế thừa Role</span>` 
+                            : '';
+                        return `
+                        <div class="permission-list-item">
+                            <div style="display:flex;gap:16px;align-items:center;">
+                                <div>
+                                    <div style="font-size:15px; font-weight:700; color:#1e293b; display:flex; align-items:center; cursor:help;" title="Key kỹ thuật: ${p.permissionKey}">
+                                        ${p.description || 'Không có mô tả'} ${badgeHtml}
+                                    </div>
                                 </div>
-                                <span class="badge ${p.enabled ? 'badge-green' : 'badge-gray'}">${p.enabled ? 'Bật' : 'Tắt'}</span>
                             </div>
-                            <div class="permission-tile-desc">${p.description || 'Không có mô tả'}</div>
-                            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-                                <span class="badge badge-info">${p.category || 'Khác'}</span>
-                                ${(p.source && p.source !== 'none') ? `<span class="badge badge-purple">${p.source === 'role+user' ? 'Role + User' : p.source === 'role' ? 'Kế thừa role' : 'Gán riêng user'}</span>` : ''}
-                            </div>
-                            <div class="permission-tile-state">${p.enabled ? 'Nhấn để tắt chức năng' : 'Nhấn để bật chức năng'}</div>
-                        </button>
-                    `).join('')}
+                            <label class="toggle-switch" style="margin:0;">
+                                <input type="checkbox" ${p.enabled ? 'checked' : ''} onchange="togglePermissionTile(${p.permissionId}, ${p.enabled ? 'true' : 'false'}, '${p.source || 'none'}')">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    `}).join('')}
                 </div>
             </div>
-        `).join('') || '<div style="padding:24px;color:#94a3b8;text-align:center">Chưa có chức năng nào.</div>';
+        `}).join('') || '<div style="padding:24px;color:#94a3b8;text-align:center">Chưa có chức năng nào.</div>';
     } catch(e) {
         showToast(e.message || 'Lỗi tải quyền', 'error');
     }
@@ -3101,7 +3652,7 @@ async function loadSettings() {
                 <td><code>${s.settingKey}</code></td>
                 <td style="max-width:420px">${(s.settingValue || '').substring(0, 140)}${s.settingValue && s.settingValue.length > 140 ? '...' : ''}</td>
                 <td>${s.modifiedAt ? fmtDateTime(s.modifiedAt) : '—'}</td>
-                <td><button class="btn btn-secondary btn-sm" onclick="openSettingModal('${(s.settingKey || '').replace(/'/g, "\\'")}')">📝</button></td>
+                <td><button class="btn btn-secondary btn-sm" onclick="openSettingModal('${(s.settingKey || '').replace(/'/g, "\\'")}')"><i class="ph ph-pencil-simple"></i></button></td>
             </tr>
         `).join('') || '<tr><td colspan="4" style="text-align:center">Chưa có cài đặt nào</td></tr>';
     } catch(e) {
@@ -3514,7 +4065,7 @@ function openEditExamModal(examId) {
     document.getElementById('editExamMaxAttemptsInput').value = exam.maxAttempts || '';
     document.getElementById('editExamStartDateInput').value = exam.startDate ? exam.startDate.substring(0, 16) : '';
     document.getElementById('editExamEndDateInput').value = exam.endDate ? exam.endDate.substring(0, 16) : '';
-    const deptOpts = '<option value="">-- Tất cả phòng ban --</option>' + departments.map(d => `<option value="${d.departmentId}" ${d.departmentId == exam.targetDepartmentId ? 'selected' : ''}>${d.departmentName}</option>`).join('');
+    const deptOpts = '<option value="">-- Tất cả phòng ban --</option>' + loadedDepartmentsList.map(d => `<option value="${d.departmentId}" ${d.departmentId == exam.targetDepartmentId ? 'selected' : ''}>${d.departmentName}</option>`).join('');
     document.getElementById('editExamTargetDeptInput').innerHTML = deptOpts;
     openModal('editExamModal');
 }
@@ -4071,10 +4622,10 @@ async function uploadLessonAssets(lessonId, fileInputId, linkInputId) {
 // ============================================================
 
 function toggleSelectAll(checkbox) {
-    const tableCheckboxes = document.querySelectorAll('#usersTable input[type="checkbox"]');
+    const tableCheckboxes = document.querySelectorAll('#usersTable input[type="checkbox"].user-check, #usersTable .user-check');
     tableCheckboxes.forEach(cb => {
         cb.checked = checkbox.checked;
-        const id = parseInt(cb.getAttribute('data-id'));
+        const id = parseInt(cb.value || cb.getAttribute('data-id'));
         if (id) {
             if (checkbox.checked) selectedUserIds.add(id);
             else selectedUserIds.delete(id);
@@ -4083,18 +4634,22 @@ function toggleSelectAll(checkbox) {
 }
 
 function toggleUserSelection(checkbox, id) {
-    if (checkbox.checked) selectedUserIds.add(id);
-    else selectedUserIds.delete(id);
+    id = parseInt(id || checkbox?.value || checkbox?.getAttribute('data-id'));
+    if (id) {
+        if (checkbox.checked) selectedUserIds.add(id);
+        else selectedUserIds.delete(id);
+    }
     
     // Update "Select All" checkbox state
     const selectAllCb = document.getElementById('selectAllUsers');
-    const tableCbs = document.querySelectorAll('#usersTable input[type="checkbox"]');
+    const tableCbs = document.querySelectorAll('#usersTable .user-check');
     if (selectAllCb) {
         selectAllCb.checked = tableCbs.length > 0 && Array.from(tableCbs).every(c => c.checked);
     }
 }
 
 function openBulkDeptModal() {
+    updateSelectedList();
     if (selectedUserIds.size === 0) return showToast('Vui lòng chọn ít nhất một nhân viên!', 'warning');
     
     const countEl = document.getElementById('selectedUsersCount');
@@ -4159,25 +4714,54 @@ function renderExamsPageList() {
 
     tbody.innerHTML = filtered.length ? filtered.map(row => `
         <tr>
-            <td style="color:#64748b; font-family:monospace">${row.examId}</td>
-            <td><strong>${libraryEscape(row.examTitle)}</strong></td>
-            <td><span class="badge badge-blue">${libraryEscape(row.courseTitle || 'Chưa gán')}</span></td>
-            <td><span class="badge badge-purple">${row.questionsCount || 0} câu</span></td>
-            <td>${row.durationMinutes || 0} phút</td>
-            <td>${row.passScore || 0}%</td>
-            <td><span style="font-weight:700; color:#166534; cursor:pointer;" onclick="openExamParticipants(${row.examId}, 'Đạt')" title="Xem chi tiết đạt">✓ ${row.passedCount || 0}</span></td>
-            <td><span style="font-weight:700; color:#991b1b; cursor:pointer;" onclick="openExamParticipants(${row.examId}, 'Không đạt')" title="Xem chi tiết không đạt">✗ ${row.failedCount || 0}</span></td>
-            <td>
-                <div style="display:flex; gap:8px; justify-content:flex-end">
-                    <button class="btn btn-secondary btn-sm" onclick="openExamParticipants(${row.examId})">👥 Chi tiết</button>
-                    <button class="btn btn-primary btn-sm" onclick="openExamBuilder(${row.examId})">🧩 Cấu trúc</button>
-                    <button class="btn btn-secondary btn-sm" onclick="openEditExamModal(${row.examId})" title="Chỉnh sửa thông tin">📝 Sửa</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteExam(${row.examId})" title="Xóa bài thi">🗑️ Xóa</button>
+            <td style="color:#64748b; font-family:monospace; padding-top:14px; padding-bottom:14px;">${row.examId}</td>
+            <td style="padding-top:14px; padding-bottom:14px;"><strong>${libraryEscape(row.examTitle)}</strong></td>
+            <td style="padding-top:14px; padding-bottom:14px;"><span class="badge badge-blue">${libraryEscape(row.courseTitle || 'Chưa gán')}</span></td>
+            <td style="padding-top:14px; padding-bottom:14px;"><span class="badge badge-purple">${row.questionsCount || 0} câu</span></td>
+            <td style="padding-top:14px; padding-bottom:14px;">${row.durationMinutes || 0} phút</td>
+            <td style="padding-top:14px; padding-bottom:14px;">${row.passScore || 0}%</td>
+            <td style="padding-top:14px; padding-bottom:14px;"><span style="font-weight:700; color:#166534; cursor:pointer;" onclick="openExamParticipants(${row.examId}, 'Đạt')" title="Xem chi tiết đạt">✓ ${row.passedCount || 0}</span></td>
+            <td style="padding-top:14px; padding-bottom:14px;"><span style="font-weight:700; color:#991b1b; cursor:pointer;" onclick="openExamParticipants(${row.examId}, 'Không đạt')" title="Xem chi tiết không đạt">✗ ${row.failedCount || 0}</span></td>
+            <td style="padding-top:14px; padding-bottom:14px;">
+                <div class="exam-action-wrap" style="justify-content:flex-end;">
+                    <button class="btn btn-primary btn-sm" onclick="openExamBuilder(${row.examId})" title="Cấu trúc bài thi">🧩 Cấu trúc</button>
+                    <div class="exam-action-wrap" style="position:relative;">
+                        <button class="exam-dot-btn" onclick="toggleExamDropdown(event, 'exam-dd-${row.examId}')" title="Thêm thao tác">⋯</button>
+                        <div class="exam-dropdown-menu" id="exam-dd-${row.examId}">
+                            <button class="exam-dropdown-item" onclick="openExamParticipants(${row.examId}); closeAllExamDropdowns();">
+                                <i class="ph ph-users"></i> Chi tiết
+                            </button>
+                            <button class="exam-dropdown-item" onclick="openEditExamModal(${row.examId}); closeAllExamDropdowns();">
+                                <i class="ph ph-pencil-simple"></i> Sửa
+                            </button>
+                            <button class="exam-dropdown-item danger" onclick="deleteExam(${row.examId}); closeAllExamDropdowns();">
+                                <i class="ph ph-trash"></i> Xóa
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </td>
         </tr>
     `).join('') : '<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:24px">Không tìm thấy bài thi nào.</td></tr>';
 }
+
+function toggleExamDropdown(event, dropdownId) {
+    event.stopPropagation();
+    const dropdown = document.getElementById(dropdownId);
+    if (!dropdown) return;
+    const isOpen = dropdown.classList.contains('open');
+    closeAllExamDropdowns();
+    if (!isOpen) dropdown.classList.add('open');
+}
+
+function closeAllExamDropdowns() {
+    document.querySelectorAll('.exam-dropdown-menu.open').forEach(d => d.classList.remove('open'));
+}
+
+// Đóng dropdown khi click ra ngoài
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.exam-action-wrap')) closeAllExamDropdowns();
+});
 
 let builderActiveExamQuestions = [];
 let builderExamId = null;
@@ -4429,7 +5013,7 @@ function addQuestionOptionEditorRow(text = '', isCorrect = false) {
     row.innerHTML = `
         <input type="checkbox" class="option-correct-cb" ${isCorrect ? 'checked' : ''} style="width:20px; height:20px; cursor:pointer;" title="Đúng/Sai">
         <input type="text" class="form-input option-text-input" style="flex:1;" value="${libraryEscape(text)}" placeholder="Nhập đáp án...">
-        <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()" style="padding:6px 10px;">🗑️</button>
+        <button class="btn btn-danger btn-sm" onclick="this.parentElement.remove()" style="padding:6px 10px;"><i class="ph ph-trash"></i></button>
     `;
     container.appendChild(row);
 }
@@ -4796,3 +5380,11 @@ function selectPreviewLesson(lessonId) {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+
+
+
+
+
+
+

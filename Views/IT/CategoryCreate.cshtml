@@ -1,0 +1,200 @@
+@{
+    ViewData["Title"] = "Thêm danh mục mới";
+    Layout = "_Layout";
+    ViewData["HidePageHeader"] = true;
+}
+
+@section Header {
+    <style>
+        .page-header-sticky {
+            position: sticky;
+            top: 24px;
+            background: #fff;
+            z-index: 10;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border-color, #e2e8f0);
+            border-radius: 24px;
+        }
+        .page-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            margin-bottom: 4px;
+        }
+        .breadcrumb a {
+            color: var(--color-text-muted);
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .breadcrumb a:hover {
+            color: var(--color-primary);
+        }
+        .card-custom {
+            background: #fff;
+            border: 1px solid var(--border-color, #e2e8f0);
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: none !important;
+        }
+        .grid-7-3 {
+            display: grid;
+            grid-template-columns: 7fr 3fr;
+            gap: 24px;
+        }
+        .item-list-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            background: #f8fafc;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .checkbox-item:hover {
+            border-color: #94a3b8;
+        }
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--color-primary);
+            cursor: pointer;
+        }
+        .search-bar-rounded {
+            width: 100%;
+            padding: 10px 16px 10px 40px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+            background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%2394a3b8" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg>') no-repeat 16px center;
+        }
+        
+        .custom-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 999px;
+        }
+    </style>
+}
+
+<div class="content-area" style="padding-top: 24px;">
+    <div class="page-header-sticky">
+        <div>
+            <div class="breadcrumb">
+                <a href="/IT/categories">Quản lý danh mục</a> &nbsp;&gt;&nbsp; <span>Thêm danh mục mới</span>
+            </div>
+            <h1 class="page-title">Thêm danh mục mới</h1>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <button type="button" onclick="confirmCancel()" class="btn" style="background: #fff; border: 1px solid var(--border-color); border-radius: 999px; padding: 10px 24px; font-weight: 600; color: var(--color-text-secondary);">Hủy</button>
+            <button class="btn btn-primary" style="border-radius: 999px; padding: 10px 24px; font-weight: 600;" onclick="submitCategoryForm()">
+                <i class="ph ph-check-circle" style="font-size: 18px; margin-right: 6px;"></i> Lưu thông tin
+            </button>
+        </div>
+    </div>
+
+    <input type="hidden" id="categoryFormId" value="">
+
+    <div class="grid-7-3">
+        <!-- Cột Trái (70%) -->
+        <div>
+            <div class="card-custom">
+                <h3 style="margin-top:0; margin-bottom:16px; font-size:16px;">Thông tin cơ bản</h3>
+                
+                <div class="form-group">
+                    <label style="font-weight: 600; font-size: 11px; color: var(--text-secondary, #6B7A8C); text-transform: uppercase; margin-bottom: 8px; display: block;">Mã ID (Tự động)</label>
+                    <input id="categoryFormIdDisplay" type="text" class="form-input" disabled value="Tự động" style="background: var(--color-surface-soft); border-radius: 12px; color: var(--color-text-muted);">
+                </div>
+                
+                <div class="form-group" style="margin-top: 16px;">
+                    <label style="font-weight: 600; font-size: 11px; color: var(--text-secondary, #6B7A8C); text-transform: uppercase; margin-bottom: 8px; display: block;">Tên danh mục <span style="color:var(--color-danger)">*</span></label>
+                    <input id="categoryFormName" type="text" class="form-input" style="border-radius: 12px;" placeholder="Nhập tên danh mục...">
+                </div>
+                
+                <div class="form-group" style="margin-top: 16px;">
+                    <label style="font-weight: 600; font-size: 11px; color: var(--text-secondary, #6B7A8C); text-transform: uppercase; margin-bottom: 8px; display: block;">Mô tả danh mục (Tùy chọn)</label>
+                    <textarea id="categoryFormDesc" class="form-input" rows="3" style="border-radius: 12px;" placeholder="Ghi chú danh mục này dùng để làm gì..."></textarea>
+                </div>
+            </div>
+
+            <div class="card-custom">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h3 style="margin:0; font-size:16px;">Cấu hình Khóa học</h3>
+                    <button class="btn" style="background:transparent; border:1px solid var(--border-color); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:600;" onclick="selectAllCourses()">Chọn tất cả</button>
+                </div>
+                
+                <input type="text" id="courseSearch" class="search-bar-rounded" placeholder="Tìm kiếm khóa học..." oninput="filterCourses()">
+                
+                <div id="courseListContainer" class="item-list-container custom-scrollbar">
+                    <div style="padding: 20px; text-align: center; color: var(--color-text-muted);">Đang tải danh sách khóa học...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột Phải (30%) -->
+        <div>
+            <div class="card-custom" style="background: var(--color-surface-soft, #f8fafc);">
+                <h3 style="margin-top:0; margin-bottom:20px; font-size:16px;">Cấu hình áp dụng</h3>
+                
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color);">
+                    <div style="font-weight: 600; font-size: 14px;">Áp dụng toàn công ty</div>
+                    <label class="toggle-switch" style="position:relative; display:inline-block; width:44px; height:24px;">
+                        <input type="checkbox" id="applyGlobalToggle" checked onchange="toggleGlobalDept()" style="opacity:0; width:0; height:0;">
+                        <span class="slider" style="position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; transition:.4s; border-radius:24px;"></span>
+                    </label>
+                </div>
+                
+                <div id="departmentTreeWrapper" style="display:none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <label style="font-weight: 600; font-size: 11px; color: var(--text-secondary, #6B7A8C); text-transform: uppercase;">Chọn phòng ban</label>
+                    </div>
+                    
+                    <div id="departmentListContainer" class="item-list-container custom-scrollbar" style="background: #fff; max-height: 300px;">
+                        <div style="padding: 20px; text-align: center; color: var(--color-text-muted);">Đang tải danh sách phòng ban...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/it/category-form.js?v=@DateTime.Now.Ticks"></script>
+    <style>
+        .toggle-switch .slider { background-color: #ccc; }
+        .toggle-switch input:checked + .slider { background-color: var(--color-primary); }
+        .toggle-switch input:checked + .slider:before { transform: translateX(20px); }
+        .toggle-switch .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+            background-color: white; transition: .4s; border-radius: 50%;
+        }
+    </style>
+}

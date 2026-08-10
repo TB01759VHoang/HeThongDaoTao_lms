@@ -1,0 +1,95 @@
+<div id="hr-overview" class="page-section fade-in">
+        <!-- Quick Actions Row -->
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-bottom:20px;">
+            <button class="btn btn-secondary" id="btnBroadcast" onclick="navigate('courses'); openAssignDeptModal();">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256" style="margin-right:5px"><path d="M240,120a48.05,48.05,0,0,0-48-48H152.2c-2.91-.17-53.62-3.74-101.91-44.24A16,16,0,0,0,24,40V200a16,16,0,0,0,26.29,12.25c37.77-31.68,77-40.76,93.71-43.3v31.72A16,16,0,0,0,151.12,214l11,7.33A16,16,0,0,0,186.5,212l11.77-44.36A48.09,48.09,0,0,0,240,120Z"/></svg>
+                Giao toàn phòng
+            </button>
+            <button class="btn btn-primary" onclick="openCreateEmployeeModal()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256" style="margin-right:5px"><path d="M256,136a8,8,0,0,1-8,8H136v112a8,8,0,0,1-16,0V144H8a8,8,0,0,1,0-16H120V16a8,8,0,0,1,16,0V128H248A8,8,0,0,1,256,136Z"/></svg>
+                Thêm nhân sự
+            </button>
+        </div>
+        <!-- KPI Cards -->
+        <div class="dashboard-stats-row" id="kpiGrid">
+            <div class="modern-stat-card blue">
+                <div class="modern-stat-header">
+                    <div class="modern-stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.43a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.51A8,8,0,0,1,250.14,206.7Z"/></svg>
+                    </div>
+                </div>
+                <div class="modern-stat-value" id="kpiEmp">—</div>
+                <div class="modern-stat-label">Nhân sự hiện có</div>
+            </div>
+            <div class="modern-stat-card green">
+                <div class="modern-stat-header">
+                    <div class="modern-stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>
+                    </div>
+                </div>
+                <div class="modern-stat-value" id="kpiCompleted">—</div>
+                <div class="modern-stat-label">Khóa đã hoàn thành</div>
+            </div>
+            <div class="modern-stat-card orange">
+                <div class="modern-stat-header">
+                    <div class="modern-stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-45.54-48.85a36.05,36.05,0,1,0-11.31,11.31l11,11A8,8,0,0,0,165.66,178Zm-28.12-7.17a20,20,0,1,1,28.29,0A20,20,0,0,1,126.34,160Z"/></svg>
+                    </div>
+                </div>
+                <div class="modern-stat-value" id="kpiAssigned">—</div>
+                <div class="modern-stat-label">Nhiệm vụ đang giao</div>
+            </div>
+            <div class="modern-stat-card purple">
+                <div class="modern-stat-header">
+                    <div class="modern-stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 256 256"><path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.19a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86A16.4,16.4,0,0,0,16.83,97.26,16.17,16.17,0,0,0,22,115.05L66.29,154,53,211.49a16.08,16.08,0,0,0,6.11,16.59,15.93,15.93,0,0,0,17.8.62L128,198.4l51.09,30.3A16.16,16.16,0,0,0,196.98,228a16,16,0,0,0,9.91-3.5,16.08,16.08,0,0,0,6.11-16.59l-13.26-57.52L244,115.05A16.17,16.17,0,0,0,239.18,97.26Z"/></svg>
+                    </div>
+                </div>
+                <div class="modern-stat-value" id="kpiCerts">—</div>
+                <div class="modern-stat-label">Chứng chỉ đạt được</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="dashboard-charts-row">
+            <div class="dashboard-chart-card">
+                <div class="card-header"><div class="card-title">📊 Tiến độ đào tạo theo trạng thái</div></div>
+                <div class="card-body" style="height: 240px; position: relative; padding: 16px 20px;">
+                    <canvas id="progressChart"></canvas>
+                </div>
+            </div>
+            <div class="dashboard-chart-card">
+                <div class="card-header"><div class="card-title">💰 Ngân sách đào tạo</div></div>
+                <div class="card-body" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 14px;">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                        <div style="background: var(--color-bg-secondary, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px; padding: 10px 12px; text-align: center;">
+                            <div style="font-size: 11px; color: var(--color-text-muted, #64748b); font-weight: 500; margin-bottom: 4px;">Tổng ngân sách</div>
+                            <div id="budgetTotalStat" style="font-size: 15px; font-weight: 700; color: var(--color-ink, #0f172a);">—</div>
+                        </div>
+                        <div style="background: var(--color-bg-secondary, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px; padding: 10px 12px; text-align: center;">
+                            <div style="font-size: 11px; color: var(--color-text-muted, #64748b); font-weight: 500; margin-bottom: 4px;">Đã chi</div>
+                            <div id="budgetSpentStat" style="font-size: 15px; font-weight: 700; color: #6366f1;">—</div>
+                        </div>
+                        <div style="background: var(--color-bg-secondary, #f8fafc); border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px; padding: 10px 12px; text-align: center;">
+                            <div style="font-size: 11px; color: var(--color-text-muted, #64748b); font-weight: 500; margin-bottom: 4px;">Tỉ lệ đã dùng</div>
+                            <div id="budgetUsageStat" style="font-size: 15px; font-weight: 700; color: #10b981;">—</div>
+                        </div>
+                    </div>
+                    <div style="height: 145px; position: relative;">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top employees at-risk (not started) -->
+        <div class="dashboard-section-card">
+            <div class="card-header">
+                <div class="card-title">⚠️ Nhân viên chưa bắt đầu đào tạo</div>
+                <button class="btn btn-sm btn-secondary" onclick="navigate('members')">Xem tất cả →</button>
+            </div>
+            <div id="atRiskList" class="card-body" style="padding:10px 16px;">
+                <div class="loading-overlay"><div class="spinner"></div></div>
+            </div>
+        </div>
+    </div>
