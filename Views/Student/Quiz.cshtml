@@ -162,6 +162,70 @@
     </style>
 </head>
 <body>
+<!-- Setup proctoring overlay -->
+<div id="proctorSetupOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.98)); backdrop-filter: blur(20px); z-index:99999; display:flex; align-items:center; justify-content:center; padding:20px; color:#fff;">
+    <div style="position:absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 400px; height: 400px; background: radial-gradient(circle, rgba(59, 130, 246, 0.4) 0%, transparent 70%); filter: blur(40px); z-index: -1;"></div>
+    
+    <div class="proctor-card" style="max-width:640px; width:100%; text-align:center; padding:48px; background: rgba(255, 255, 255, 0.03); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1); border: 1px solid rgba(255, 255, 255, 0.05); border-radius:32px; animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1);">
+        
+        <div style="width: 80px; height: 80px; margin: 0 auto 24px auto; background: linear-gradient(135deg, #3b82f6, #2563eb); border-radius: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4); border: 1px solid rgba(255,255,255,0.2);">
+            <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" style="color:#fff;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+            </svg>
+        </div>
+        <h2 style="font-size:28px; font-weight:800; margin-bottom:12px; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px;">YÊU CẦU GIÁM SÁT THI CỬ</h2>
+        <p style="color:#94a3b8; font-size:15px; line-height:1.6; margin-bottom:32px; font-weight: 500;">Để đảm bảo tính công bằng, hệ thống yêu cầu truy cập Camera và Màn hình nhằm phát hiện gian lận tự động bằng AI.</p>
+        
+        <div style="display:flex; flex-direction:column; gap:16px; margin-bottom:32px;">
+            <button id="btnReqCam" onclick="requestCam()" style="width:100%; display:flex; align-items:center; justify-content:center; gap: 12px; padding:18px; border-radius: 16px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); color: #60a5fa; font-weight: 700; font-size: 16px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" onmouseover="this.style.background='rgba(59, 130, 246, 0.2)'" onmouseout="this.style.background='rgba(59, 130, 246, 0.1)'">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Cấp quyền sử dụng Camera
+            </button>
+            <button id="btnReqScreen" onclick="requestScreen()" style="width:100%; display:flex; align-items:center; justify-content:center; gap: 12px; padding:18px; border-radius: 16px; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); color: #60a5fa; font-weight: 700; font-size: 16px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" onmouseover="this.style.background='rgba(59, 130, 246, 0.2)'" onmouseout="this.style.background='rgba(59, 130, 246, 0.1)'">
+                <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                Chia sẻ Toàn bộ Màn hình
+            </button>
+        </div>
+
+        <div style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 16px; padding: 20px; text-align: left; margin-bottom: 32px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);">
+            <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 12px;">
+                <svg width="20" height="20" fill="none" stroke="#ef4444" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                <strong style="color:#ef4444; font-size:14px; text-transform: uppercase; letter-spacing: 0.5px;">Quy định nghiêm ngặt</strong>
+            </div>
+            <ul style="margin:0 0 0 24px; padding:0; color:#cbd5e1; font-size: 13px; line-height: 1.7;">
+                <li>Bắt buộc giữ chế độ <span style="color:#fff; font-weight:600;">Toàn màn hình (Fullscreen)</span> liên tục.</li>
+                <li>Tuyệt đối <span style="color:#fff; font-weight:600;">không chuyển tab, thu nhỏ</span> hoặc mở ứng dụng khác.</li>
+                <li>Đảm bảo <span style="color:#fff; font-weight:600;">không có người thứ 2</span> trong khung hình camera.</li>
+                <li>Hệ thống tự động ghi lại <span style="color:#fff; font-weight:600;">Video 6 giây</span> khi phát hiện vi phạm và gửi về cán bộ đào tạo.</li>
+            </ul>
+        </div>
+
+        <button class="btn btn-primary" id="btnStartQuiz" onclick="startProctoredQuiz()" disabled style="width:100%; display:flex; align-items:center; justify-content:center; gap: 8px; padding:20px; font-size:18px; font-weight:800; border-radius:16px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border: none; cursor: not-allowed; opacity: 0.4; transition: all 0.3s; box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            Bắt đầu làm bài
+        </button>
+    </div>
+</div>
+<!-- Floating webcam preview -->
+<div id="proctorCamWidget" style="display:none; position:fixed; bottom:20px; right:20px; width:160px; height:120px; border-radius:16px; border:2px solid var(--color-primary-light); overflow:hidden; z-index:9999; box-shadow:var(--shadow-lg); background:#000;">
+    <video id="proctorCam" autoplay muted playsinline style="width:100%; height:100%; object-fit:cover; transform: scaleX(-1);"></video>
+    <div style="position:absolute; top:8px; left:8px; background:rgba(220, 38, 38, 0.85); color:#fff; font-size:9px; font-weight:800; padding:3px 6px; border-radius:6px; display:flex; align-items:center; gap:4px; text-transform:uppercase;">
+        <span style="width:6px; height:6px; background:#fff; border-radius:50%; display:inline-block; animation: pulseRed 1s infinite alternate;"></span>
+        GIÁM SÁT AI
+    </div>
+</div>
+
+<!-- Fullscreen enforcement overlay -->
+<div id="fullscreenLockOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.95); z-index:999999; align-items:center; justify-content:center; padding:20px;">
+    <div class="card" style="max-width:500px; width:100%; text-align:center; padding:40px; box-shadow:var(--shadow-xl); border:1px solid #ef4444;">
+        <div style="font-size:48px; margin-bottom:16px;">⚠️</div>
+        <h2 style="font-size:22px; font-weight:800; margin-bottom:12px; color:#ef4444;">YÊU CẦU CHẾ ĐỘ TOÀN MÀN HÌNH</h2>
+        <p style="color:var(--muted); font-size:14px; line-height:1.6; margin-bottom:28px;">Bạn vừa rời khỏi chế độ toàn màn hình. Hành vi này đã bị ghi lại dưới dạng vi phạm. Vui lòng nhấn nút dưới đây để quay lại toàn màn hình và tiếp tục bài thi.</p>
+        <button class="btn btn-primary" onclick="reEnterFullscreen()" style="width:100%; justify-content:center; padding:16px; background:#ef4444; border-color:#ef4444; box-shadow:0 10px 20px rgba(239,68,68,0.2);">Quay lại Toàn màn hình ⛶</button>
+    </div>
+</div>
+
+
 <div class="shell">
     <div class="top">
         <div>
@@ -232,6 +296,306 @@
     let remainingSeconds = 0; 
     let changeSinceSave = 0;
 
+    // AI Proctoring & Anti-Cheat Variables
+    let proctorCamStream = null;
+    let proctorScreenStream = null;
+    let referencePhotoBase64 = null;
+    let isReportInProgress = false;
+    let checkinInterval = null;
+    let violationCount = 0;
+    let lastViolationTime = 0;
+
+    // Request Webcam permission
+    async function requestCam() {
+        try {
+            proctorCamStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
+            const videoEl = document.getElementById('proctorCam');
+            if (videoEl) {
+                videoEl.srcObject = proctorCamStream;
+            }
+            const btn = document.getElementById('btnReqCam');
+            btn.style.background = 'var(--success)';
+            btn.style.color = '#fff';
+            btn.style.borderColor = 'transparent';
+            btn.innerHTML = '✓ Đã cấp quyền Camera';
+            checkStartEligibility();
+        } catch (e) {
+            showToast('Không thể truy cập Camera: ' + e.message, 'error');
+        }
+    }
+
+    // Request Screen Capture permission
+    async function requestScreen() {
+        try {
+            proctorScreenStream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "monitor" } });
+            const btn = document.getElementById('btnReqScreen');
+            btn.style.background = 'var(--success)';
+            btn.style.color = '#fff';
+            btn.style.borderColor = 'transparent';
+            btn.innerHTML = '✓ Đã chia sẻ Màn hình';
+
+            // Catch screen sharing cancellation
+            proctorScreenStream.getVideoTracks()[0].addEventListener('ended', () => {
+                triggerCheatingViolation('StopScreenSharing', 'Học viên chủ động tắt chia sẻ màn hình!');
+            });
+
+            checkStartEligibility();
+        } catch (e) {
+            showToast('Không thể truy cập Màn hình: ' + e.message, 'error');
+        }
+    }
+
+    function checkStartEligibility() {
+        const startBtn = document.getElementById('btnStartQuiz');
+        if (proctorCamStream && proctorScreenStream) {
+            startBtn.removeAttribute('disabled');
+            startBtn.style.opacity = '1';
+            startBtn.style.cursor = 'pointer';
+        }
+    }
+
+    // Enter fullscreen and start the actual exam
+    async function startProctoredQuiz() {
+        try {
+            await document.documentElement.requestFullscreen();
+        } catch (e) {
+            console.warn("Could not request fullscreen:", e);
+        }
+
+        // Hide overlay, show cam preview
+        document.getElementById('proctorSetupOverlay').style.display = 'none';
+        document.getElementById('proctorCamWidget').style.display = 'block';
+
+        // Capture initial reference photo (selfie)
+        takeReferencePhoto();
+
+        // Initialize quiz session
+        await init();
+
+        // Setup periodic check-ins (every 30 seconds)
+        checkinInterval = setInterval(runPeriodicProctoringCheck, 30000);
+
+        // Enable listeners for focus & fullscreen changes
+        setupProctoringEventListeners();
+    }
+
+    function reEnterFullscreen() {
+        document.documentElement.requestFullscreen()
+        .then(() => {
+            document.getElementById('fullscreenLockOverlay').style.display = 'none';
+        })
+        .catch(e => {
+            showToast('Không thể kích hoạt lại toàn màn hình: ' + e.message, 'error');
+        });
+    }
+
+    function takeReferencePhoto() {
+        const video = document.getElementById('proctorCam');
+        if (!video || !proctorCamStream) return;
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 320;
+            canvas.height = 240;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, 320, 240);
+            referencePhotoBase64 = canvas.toDataURL('image/jpeg');
+            console.log("Reference selfie captured.");
+        } catch (e) {
+            console.error("Selfie capture failed:", e);
+        }
+    }
+
+    async function runPeriodicProctoringCheck() {
+        const video = document.getElementById('proctorCam');
+        if (!video || !proctorCamStream || isReportInProgress) return;
+
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 320;
+            canvas.height = 240;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, 320, 240);
+            const checkinBase64 = canvas.toDataURL('image/jpeg');
+
+            const payload = {
+                referencePhoto: referencePhotoBase64 || "",
+                currentPhoto: checkinBase64
+            };
+
+            const response = await fetch('/api/student/analyze-proctoring', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) return;
+            const result = await response.json();
+            console.log("Proctoring AI Check:", result);
+
+            if (result.status === 'Suspicious' || result.status === 'Violation') {
+                triggerCheatingViolation('AI_Face_Check_Violation', result.reason || 'Phát hiện dấu hiệu khuôn mặt bất thường từ camera!');
+            }
+        } catch (e) {
+            console.error("Proctoring AI Check error:", e);
+        }
+    }
+
+    function setupProctoringEventListeners() {
+        // Enforce Fullscreen
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                const overlay = document.getElementById('fullscreenLockOverlay');
+                if (overlay) overlay.style.display = 'flex';
+                triggerCheatingViolation('ExitFullscreen', 'Học viên đã thoát khỏi chế độ toàn màn hình!');
+            }
+        });
+
+        // Tab switches & window blurring
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                triggerCheatingViolation('TabSwitch', 'Học viên chuyển tab hoặc ẩn cửa sổ làm bài!');
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            triggerCheatingViolation('WindowBlur', 'Học viên rời khỏi tiêu điểm màn hình thi!');
+        });
+    }
+
+    function triggerCheatingViolation(type, reason) {
+        if (violationCount >= 3) return; // Đang trong quá trình khóa và nộp bài
+
+        const now = Date.now();
+        if (now - lastViolationTime < 3000) {
+            console.log(`Bỏ qua sự kiện vi phạm trùng lặp ${type} trong khoảng debounce 3s.`);
+            return;
+        }
+        lastViolationTime = now;
+
+        isReportInProgress = true;
+        violationCount++;
+
+        if (violationCount >= 3) {
+            // Khóa giao diện ngay lập tức để thí sinh không thể thao tác tiếp (ví dụ: bấm nút Nộp bài)
+            if (!document.getElementById('cheatingBlockOverlay')) {
+                const blockDiv = document.createElement('div');
+                blockDiv.id = 'cheatingBlockOverlay';
+                blockDiv.style = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.98); z-index:999999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-family:sans-serif;';
+                blockDiv.innerHTML = `
+                    <div style="font-size:72px; margin-bottom:20px;">🚫</div>
+                    <h1 style="color:#ef4444; font-size:32px; font-weight:800; margin-bottom:12px; text-transform:uppercase; letter-spacing:0.05em;">Bài thi đã bị khóa lập tức</h1>
+                    <p style="font-size:16px; text-align:center; max-width:600px; line-height:1.6; color:#94a3b8; margin-bottom:24px;">Bạn đã vi phạm quy chế thi quá 3 lần. Hệ thống đang ghi nhận bằng chứng vi phạm và nộp bài tự động với điểm số 0.</p>
+                    <div class="spinner" style="border: 4px solid rgba(255,255,255,0.1); border-left-color: #ef4444; width: 40px; height: 40px; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                `;
+                document.body.appendChild(blockDiv);
+
+                if (!document.getElementById('cheatingSpinnerStyle')) {
+                    const style = document.createElement('style');
+                    style.id = 'cheatingSpinnerStyle';
+                    style.innerHTML = `@@keyframes spin { to { transform: rotate(360deg); } }`;
+                    document.head.appendChild(style);
+                }
+            }
+        } else {
+            alert('⚠️ CẢNH BÁO VI PHẠM (Lần ' + violationCount + '/3):\n' + reason + '\n\nLưu ý: Nếu vi phạm quá 3 lần, bài thi sẽ bị chấm 0 điểm và kết thúc ngay lập tức!');
+        }
+
+        // Bắt đầu ghi hình video camera & màn hình trong 6 giây làm bằng chứng vi phạm
+        let camChunks = [];
+        let screenChunks = [];
+        let camRecorder = null;
+        let screenRecorder = null;
+
+        try {
+            if (proctorCamStream) {
+                camRecorder = new MediaRecorder(proctorCamStream, { mimeType: 'video/webm' });
+                camRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) camChunks.push(e.data); };
+                camRecorder.start();
+            }
+        } catch(e) { console.error("MediaRecorder cam error:", e); }
+
+        try {
+            if (proctorScreenStream) {
+                screenRecorder = new MediaRecorder(proctorScreenStream, { mimeType: 'video/webm' });
+                screenRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) screenChunks.push(e.data); };
+                screenRecorder.start();
+            }
+        } catch(e) { console.error("MediaRecorder screen error:", e); }
+
+        setTimeout(() => {
+            try { if (camRecorder && camRecorder.state !== 'inactive') camRecorder.stop(); } catch(e){}
+            try { if (screenRecorder && screenRecorder.state !== 'inactive') screenRecorder.stop(); } catch(e){}
+
+            setTimeout(async () => {
+                const fd = new FormData();
+                fd.append('userExamId', session?.userExamId || 0);
+                fd.append('violationType', type);
+                fd.append('aiAnalysisResult', reason);
+
+                if (camChunks.length > 0) {
+                    const camBlob = new Blob(camChunks, { type: 'video/webm' });
+                    fd.append('cameraVideo', camBlob, 'camera.webm');
+                }
+                if (screenChunks.length > 0) {
+                    const screenBlob = new Blob(screenChunks, { type: 'video/webm' });
+                    fd.append('screenVideo', screenBlob, 'screen.webm');
+                }
+
+                try {
+                    const uploadRes = await fetch('/api/student/cheating-report', {
+                        method: 'POST',
+                        body: fd
+                    });
+                    const uploadData = await uploadRes.json();
+                    console.log("Violation report submitted:", uploadData);
+                } catch(err) {
+                    console.error("Failed to send violation report:", err);
+                }
+
+                if (violationCount >= 3) {
+                    // Cưỡng chế nộp bài với điểm số 0
+                    try {
+                        const terminateRes = await apiFetch('/api/student/submit-quiz', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                userExamId: session.userExamId,
+                                currentQuestionIndex: currentIndex,
+                                remainingSeconds: 0,
+                                answers: answers,
+                                textAnswers: textAnswers,
+                                forceZeroForCheating: true
+                            })
+                        });
+
+                        if (autoSaveTimer) clearInterval(autoSaveTimer);
+                        if (heartbeatTimer) clearInterval(heartbeatTimer);
+                        if (checkinInterval) clearInterval(checkinInterval);
+                        
+                        try {
+                            if (document.fullscreenElement) {
+                                await document.exitFullscreen();
+                            }
+                        } catch(e){}
+
+                        try {
+                            if (proctorCamStream) proctorCamStream.getTracks().forEach(t => t.stop());
+                            if (proctorScreenStream) proctorScreenStream.getTracks().forEach(t => t.stop());
+                        } catch(e){}
+
+                        window.location.href = `/Student/QuizResult/${terminateRes.userExamId}`;
+                    } catch (e) {
+                        console.error("Failed to terminate quiz:", e);
+                        window.location.href = `/`;
+                    }
+                } else {
+                    isReportInProgress = false;
+                }
+            }, 600);
+        }, 6000); // 6 seconds
+    }
+
     async function init() {
         try {
             session = await apiFetch(`/api/student/quizzes/${examId}`);
@@ -272,7 +636,6 @@
         const questions = session.questions || [];
         const shell = document.getElementById('questionShell');
         
-        // Tự động cuộn lên đầu trang khi chuyển câu hỏi
         window.scrollTo(0, 0);
 
         if (!questions.length) {
@@ -291,7 +654,6 @@
                  onclick="jump(${idx})">${idx + 1}</div>
         `).join('');
 
-        // Update Question Content with micro-animation
         shell.classList.add('fade-out');
         setTimeout(() => {
             document.getElementById('questionLabel').textContent = `Câu hỏi ${currentIndex + 1} / ${questions.length}`;
@@ -302,14 +664,14 @@
                 host.innerHTML = `
                     <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
                         <label style="font-weight:700; color:var(--muted); font-size:13px;">Nhập bài làm tự luận của bạn:</label>
-                        <textarea class="form-input" id="essayAnswerInput" rows="10" style="width:100%; min-height:200px; padding:16px; border-radius:12px; font-size:15px; line-height:1.6; background:var(--color-surface-soft); border:1px solid var(--line); color:var(--ink); resize:vertical;" placeholder="Viết câu trả lời tại đây..." oninput="saveTextResponse(${q.questionId}, this.value)">${escapeHtml(textAnswers[q.questionId] || '')}</textarea>
+                        <textarea class="form-input" id="essayAnswerInput" rows="10" style="width:100%; min-height:200px; padding:16px; border-radius:12px; font-size:15px; line-height:1.6; background:var(--color-surface-soft); border:1px solid var(--border-color); color:var(--color-text); resize:vertical;" placeholder="Viết câu trả lời tại đây..." oninput="saveTextResponse(${q.questionId}, this.value)">${escapeHtml(textAnswers[q.questionId] || '')}</textarea>
                     </div>
                 `;
             } else if (q.questionType === 'FillInTheBlank') {
                 host.innerHTML = `
                     <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
                         <label style="font-weight:700; color:var(--muted); font-size:13px;">Điền từ còn thiếu vào ô trống:</label>
-                        <input type="text" class="form-input" id="fitbAnswerInput" style="width:100%; height:48px; padding:0 16px; border-radius:12px; font-size:15px; background:var(--color-surface-soft); border:1px solid var(--line); color:var(--ink);" placeholder="Nhập từ/cụm từ trả lời..." value="${escapeHtml(textAnswers[q.questionId] || '')}" oninput="saveTextResponse(${q.questionId}, this.value)">
+                        <input type="text" class="form-input" id="fitbAnswerInput" style="width:100%; height:48px; padding:0 16px; border-radius:12px; font-size:15px; background:var(--color-surface-soft); border:1px solid var(--border-color); color:var(--color-text);" placeholder="Nhập từ/cụm từ trả lời..." value="${escapeHtml(textAnswers[q.questionId] || '')}" oninput="saveTextResponse(${q.questionId}, this.value)">
                     </div>
                 `;
             } else {
@@ -317,7 +679,7 @@
                     const label = ['A', 'B', 'C', 'D'][oi] || String(oi+1);
                     return `
                     <div class="option ${answers[q.questionId] === o.optionId ? 'selected' : ''}" 
-                         onclick="selectOption(${q.questionId}, ${o.optionId})">
+                          onclick="selectOption(${q.questionId}, ${o.optionId})">
                         <div class="opt-circle" style="width:28px;height:28px;font-size:11px;font-weight:800;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.15);">${label}</div>
                         <div style="font-weight:700">${escapeHtml(o.optionText || '')}</div>
                         <div style="margin-left:auto;font-size:10px;font-weight:800;opacity:0.3;flex-shrink:0">${label}</div>
@@ -336,7 +698,6 @@
         document.getElementById('statTotal').textContent = questions.length;
         document.getElementById('statAnswered').textContent = answeredCount;
         
-        // Next/Finish button label logic
         const nextBtn = document.getElementById('btnNext');
         if (currentIndex === questions.length - 1) {
             nextBtn.style.opacity = '0.5';
@@ -360,22 +721,20 @@
 
     function selectOption(questionId, optionId) {
         answers[questionId] = optionId;
-        render(); // Re-render to show selection immediately
-        saveState(null, false); // Auto-save on every click quietly
+        render();
+        saveState(null, false);
     }
 
     function saveTextResponse(questionId, value) {
         textAnswers[questionId] = value;
         const questions = session.questions || [];
         
-        // Update stats
         let answeredCount = 0;
         questions.forEach(item => {
             if (isQuestionAnswered(item)) answeredCount++;
         });
         document.getElementById('statAnswered').textContent = answeredCount;
 
-        // Update Nav item answered status directly
         const qIdx = questions.findIndex(item => item.questionId === questionId);
         if (qIdx !== -1) {
             const navItems = document.querySelectorAll('#questionNav .nav-item');
@@ -391,22 +750,18 @@
         saveState(null, false);
     }
 
-    // ============ KEYBOARD SHORTCUTS ============
     document.addEventListener('keydown', (e) => {
-        // Bỏ qua nếu đang focus vào input/textarea
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
         
         const questions = session?.questions || [];
         const q = questions[currentIndex];
         if (!q) return;
 
-        // ← → để chuyển câu
         if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); return; }
         if (e.key === 'ArrowRight') { e.preventDefault(); move(1); return; }
 
         if (q.questionType !== 'MultipleChoice') return;
 
-        // A/B/C/D hoặc 1/2/3/4 để chọn đáp án
         const keyMap = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
         const lk = e.key.toLowerCase();
         if (lk in keyMap) {
@@ -414,7 +769,6 @@
             const idx = keyMap[lk];
             if (q.options && q.options[idx]) {
                 const optId = q.options[idx].optionId;
-                // Flash hiệu ứng trên option khi bấm phím
                 const optEls = document.querySelectorAll('.option');
                 if (optEls[idx]) {
                     optEls[idx].style.transform = 'scale(0.97)';
@@ -424,10 +778,11 @@
             }
         }
     });
-    // ============================================
 
-    // Add listener to save before leaving
-    window.addEventListener('beforeunload', () => saveState(null, false));
+    window.addEventListener('beforeunload', () => {
+        if (checkinInterval) clearInterval(checkinInterval);
+        saveState(null, false);
+    });
 
     function jump(idx) {
         if (idx === currentIndex) return;
@@ -448,7 +803,7 @@
         if (autoSaveTimer) clearInterval(autoSaveTimer);
         if (heartbeatTimer) clearInterval(heartbeatTimer);
 
-        autoSaveTimer = setInterval(() => saveState(null, false), 5 * 60 * 1000); // 5 min
+        autoSaveTimer = setInterval(() => saveState(null, false), 5 * 60 * 1000);
         
         heartbeatTimer = setInterval(() => {
             if (remainingSeconds > 0) {
@@ -477,7 +832,7 @@
                 body: JSON.stringify(payload)
             });
             changeSinceSave = 0;
-            document.getElementById('saveHint').innerHTML = `Đã lưu thành công<br>lúc ${new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'})}`;
+            document.getElementById('saveHint').innerHTML = `Đã lưu thành công<br>lúc ${new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh'})}`;
             if (noisy) showToast(message || 'Đã lưu tiến độ.', 'success');
         } catch (e) {
             console.error("Save state error:", e);
@@ -506,7 +861,19 @@
             
             if (autoSaveTimer) clearInterval(autoSaveTimer);
             if (heartbeatTimer) clearInterval(heartbeatTimer);
+            if (checkinInterval) clearInterval(checkinInterval);
             
+            try {
+                if (document.fullscreenElement) {
+                    await document.exitFullscreen();
+                }
+            } catch(e){}
+
+            try {
+                if (proctorCamStream) proctorCamStream.getTracks().forEach(t => t.stop());
+                if (proctorScreenStream) proctorScreenStream.getTracks().forEach(t => t.stop());
+            } catch(e){}
+
             showToast(isAuto ? 'Hết giờ! Hệ thống đã tự động nộp bài.' : 'Nộp bài thành công!', 'success');
             setTimeout(() => {
                 window.location.href = `/Student/QuizResult/${res.userExamId}`;
@@ -520,143 +887,15 @@
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+        });
+    } else {
         initializeTheme();
-        
-        // Show proctoring UI first instead of starting exam immediately
-        const proctoringUI = document.getElementById('proctoringOverlay');
-        if (proctoringUI) {
-            proctoringUI.style.display = 'flex';
-        } else {
-            init();
-        }
-    });
-
-    // --- Tab-Switching Anti-Cheat Logic ---
-    let tabSwitchCount = 0;
-    
-    async function forceFailQuiz() {
-        if (!session?.userExamId) return;
-        try {
-            const res = await apiFetch('/api/student/submit-quiz', {
-                method: 'POST',
-                body: JSON.stringify({
-                    userExamId: session.userExamId,
-                    currentQuestionIndex: currentIndex,
-                    remainingSeconds: 0,
-                    answers: [], // Có thể gửi rỗng hoặc answers hiện tại
-                    textAnswers: {},
-                    forceZeroForCheating: true
-                })
-            });
-            
-            if (autoSaveTimer) clearInterval(autoSaveTimer);
-            if (heartbeatTimer) clearInterval(heartbeatTimer);
-            
-            Swal.fire({
-                icon: 'error',
-                title: 'ĐÌNH CHỈ THI',
-                text: 'Bài thi của bạn đã bị hủy và nhận điểm 0 do vi phạm quy chế (chuyển tab quá 3 lần). Báo cáo vi phạm đã được gửi cho HR.',
-                confirmButtonText: 'Xem kết quả',
-                confirmButtonColor: '#ef4444',
-                allowOutsideClick: false
-            }).then(() => {
-                window.location.href = `/Student/QuizResult/${res.userExamId}`;
-            });
-        } catch (e) {
-            console.error("Error failing quiz:", e);
-            alert("Đã xảy ra lỗi khi xử lý vi phạm: " + e.message);
-        }
-    }
-
-    document.addEventListener('visibilitychange', () => {
-        const proctoringOverlay = document.getElementById('proctoringOverlay');
-        // Chỉ đếm vi phạm khi proctoringOverlay đã ẩn (tức là đã bắt đầu thi)
-        if (document.hidden && (!proctoringOverlay || proctoringOverlay.style.display === 'none')) {
-            tabSwitchCount++;
-            if (tabSwitchCount === 1 || tabSwitchCount === 2) {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'CẢNH BÁO GIAN LẬN',
-                    text: `Bạn vừa chuyển khỏi tab làm bài (Lần ${tabSwitchCount}/3). Nếu vi phạm 3 lần, bài thi sẽ bị hủy ngay lập tức và nhận 0 điểm.`,
-                    confirmButtonText: 'Tôi đã hiểu',
-                    confirmButtonColor: '#f59e0b',
-                    allowOutsideClick: false
-                });
-            } else if (tabSwitchCount >= 3) {
-                forceFailQuiz();
-            }
-        }
-    });
-    // --- End Anti-Cheat Logic ---
-
-
-    // Proctoring Logic
-    async function startProctoring() {
-        const btn = document.getElementById('btnStartProctoring');
-        btn.disabled = true;
-        btn.textContent = 'Đang kết nối Camera...';
-        
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-            const videoEl = document.getElementById('proctoringVideo');
-            videoEl.srcObject = stream;
-            
-            // Wait for video to start playing
-            await new Promise(resolve => {
-                videoEl.onplaying = resolve;
-                videoEl.play();
-            });
-
-            // If successful, hide overlay and start exam
-            document.getElementById('proctoringOverlay').style.opacity = '0';
-            setTimeout(() => {
-                document.getElementById('proctoringOverlay').style.display = 'none';
-                init(); // Start the actual exam
-            }, 500);
-
-        } catch (err) {
-            console.error("Camera error:", err);
-            btn.disabled = false;
-            btn.textContent = 'Đồng ý & Bắt đầu làm bài';
-            alert('Không thể truy cập Camera. Vui lòng cấp quyền truy cập Camera để làm bài thi.');
-        }
     }
 </script>
 
-<!-- AI Proctoring Overlay -->
-<div id="proctoringOverlay" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease;">
-    <div class="glass-card" style="background: var(--color-surface); padding: 40px; border-radius: 24px; max-width: 600px; width: 90%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4);">
-        <div style="width: 80px; height: 80px; background: rgba(34, 197, 94, 0.1); color: #22c55e; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px auto;">
-            <svg width="40" height="40" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-            </svg>
-        </div>
-        <h2 style="font-size: 24px; font-weight: 800; color: var(--ink); margin: 0 0 16px 0;">YÊU CẦU GIÁM SÁT THI CỬ<br/><span style="color: var(--brand); font-size: 18px;">(AI PROCTORING)</span></h2>
-        
-        <div style="background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 24px; text-align: left;">
-            <p style="margin: 0 0 12px 0; font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
-                Hệ thống yêu cầu bật Camera trong suốt quá trình làm bài để đảm bảo tính công bằng. Hệ thống AI sẽ tự động ghi nhận:
-            </p>
-            <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: var(--ink); line-height: 1.8; font-weight: 600;">
-                <li>Phát hiện nhiều hơn 1 khuôn mặt trong khung hình.</li>
-                <li>Phát hiện rời khỏi màn hình làm bài (chuyển tab).</li>
-                <li>Không tìm thấy khuôn mặt học viên.</li>
-            </ul>
-        </div>
 
-        <div style="margin-bottom: 32px; background: #000; border-radius: 16px; overflow: hidden; height: 240px; position: relative;">
-            <video id="proctoringVideo" autoplay muted playsinline style="width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 2;"></video>
-            <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: rgba(255,255,255,0.5); pointer-events: none; z-index: 1;">
-                Khu vực Camera
-            </div>
-        </div>
-
-        <button id="btnStartProctoring" onclick="startProctoring()" class="btn btn-primary" style="width: 100%; padding: 16px; font-size: 16px; font-weight: 700; border-radius: 12px; cursor: pointer;">
-            Đồng ý & Bắt đầu làm bài
-        </button>
-    </div>
-</div>
 </body>
 </html>
-
