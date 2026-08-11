@@ -1,6 +1,5 @@
 // ============================================================
 // LMS Shared JS for Student Portal
-// Chỉ chứa renderDueDateInfo - các hàm khác nằm trong Index.cshtml inline
 // ============================================================
 
 function renderDueDateInfo(dueDateStr, progress, isLocked = false) {
@@ -46,4 +45,47 @@ function renderDueDateInfo(dueDateStr, progress, isLocked = false) {
     }
     
     return { html: `<div class="meta-line">${badgeHtml}</div>`, isLocked: isLockedVal };
+}
+
+const pageConfig = {
+    dashboard: { title: 'Dashboard', subtitle: 'Tổng quan tiến độ học tập, lịch học và thông báo cá nhân.' },
+    courses: { title: 'Chương trình đào tạo', subtitle: 'Danh sách khóa học bạn có thể tham gia.' },
+    'my-courses': { title: 'Khóa đang học', subtitle: 'Tiếp tục học và theo dõi tiến độ hiện tại.' },
+    'learning-paths': { title: 'Lộ trình học', subtitle: 'Các lộ trình học được phân bổ cho bạn.' },
+    'offline-events': { title: 'Đào tạo offline', subtitle: 'Đăng ký và theo dõi các buổi học trực tiếp.' },
+    'study-schedule': { title: 'Lịch học tập', subtitle: 'Lịch offline, lịch thi và hoạt động gần nhất.' },
+    'exam-history': { title: 'Lịch sử thi', subtitle: 'Toàn bộ kết quả kiểm tra đã thực hiện.' },
+    certificates: { title: 'Chứng chỉ', subtitle: 'Các chứng chỉ đã được cấp cho bạn.' },
+    notifications: { title: 'Thông báo', subtitle: 'Theo dõi cập nhật mới nhất từ hệ thống.' },
+    profile: { title: 'Hồ sơ cá nhân', subtitle: 'Quản lý thông tin cá nhân và mật khẩu.' }
+};
+
+const state = { notifications: [], offlineEvents: [], examHistory: [], scheduleItems: [], scheduleMonth: new Date() };
+
+function renderEmpty(message) {
+    return `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Chưa có dữ liệu</div><div class="empty-desc">${escapeHtml(message)}</div></div>`;
+}
+
+function statCard(icon, color, value, label) {
+    return `<div class="stat-card ${color}"><div class="stat-icon ${color}">${icon}</div><div class="stat-value">${fmtNumber(value || 0)}</div><div class="stat-label">${escapeHtml(label)}</div></div>`;
+}
+
+function isAttendanceTime(ev) {
+    if (!ev.attendanceStartTime || !ev.attendanceEndTime) return false;
+    const now = new Date();
+    return now >= new Date(ev.attendanceStartTime) && now <= new Date(ev.attendanceEndTime);
+}
+
+function fmtTime(dateStr) {
+    if (!dateStr) return '--:--';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '--:--';
+    return d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+}
+
+
+function setHeader(pageId) {
+    const cfg = pageConfig[pageId] || pageConfig.dashboard;
+    document.getElementById('pageTitle').textContent = cfg.title;
+    document.getElementById('pageSubtitle').textContent = cfg.subtitle;
 }

@@ -41,7 +41,7 @@ function renderCourseCard(course) {
     } else {
         btnHtml = course.enrolled 
             ? `<a class="btn btn-primary btn-sm w-100" href="/Student/Learn/${course.courseId}" onclick="event.stopPropagation();" style="display:flex; justify-content:center; align-items:center; gap:6px;">Vào học <svg stroke="currentColor" fill="none" viewBox="0 0 24 24" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg></a>` 
-            : `<button class="btn btn-primary btn-sm w-100" type="button" onclick="event.stopPropagation(); confirmEnroll(${course.courseId})" style="display:flex; justify-content:center; align-items:center; gap:6px; box-shadow: 0 4px 6px -1px rgba(10, 107, 190, 0.2);"><svg stroke="currentColor" fill="none" viewBox="0 0 24 24" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg> Ghi danh ngay</button>`;
+            : `<button class="btn btn-primary btn-sm w-100" type="button" onclick="event.stopPropagation(); confirmEnroll(${course.courseId})" style="display:flex; justify-content:center; align-items:center; gap:8px; box-shadow: 0 4px 6px -1px rgba(10, 107, 190, 0.3); font-weight: 600; padding: 10px; background: linear-gradient(135deg, var(--color-primary, #0a6bbe) 0%, #0d4b8e 100%); border: none; color: white;"><svg stroke="currentColor" fill="none" viewBox="0 0 24 24" style="width:18px;height:18px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg> ĐĂNG KÝ HỌC NGAY</button>`;
     }
 
     const mandatoryBadge = course.isMandatory 

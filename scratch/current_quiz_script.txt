@@ -1,0 +1,405 @@
+<script>
+    const examId = @examId; 
+    let session = null; 
+    let answers = {}; 
+    let textAnswers = {};
+    let currentIndex = 0; 
+    let autoSaveTimer = null; 
+    let heartbeatTimer = null; 
+    let remainingSeconds = 0; 
+    let changeSinceSave = 0;
+
+    async function init() {
+        try {
+            session = await apiFetch(`/api/student/quizzes/${examId}`);
+            if (!session) throw new Error("Không thể tải thông tin bài thi.");
+            
+            remainingSeconds = session.remainingSeconds;
+            currentIndex = session.currentQuestionIndex || 0;
+            
+            // Map existing answers
+            const questions = session.questions || [];
+            questions.forEach(q => {
+                if (q.selectedOptionId) {
+                    answers[q.questionId] = q.selectedOptionId;
+                }
+                if (q.selectedTextResponse) {
+                    textAnswers[q.questionId] = q.selectedTextResponse;
+                }
+            });
+
+            render();
+            startTimers();
+        } catch (err) {
+            console.error(err);
+            document.getElementById('questionText').textContent = "Lỗi: " + err.message;
+            showToast(err.message || 'Không thể mở bài thi', 'error');
+        }
+    }
+
+    function isQuestionAnswered(q) {
+        if (q.questionType === 'MultipleChoice') {
+            return answers[q.questionId] !== undefined && answers[q.questionId] !== null;
+        } else {
+            return textAnswers[q.questionId] !== undefined && textAnswers[q.questionId] !== null && textAnswers[q.questionId].trim() !== '';
+        }
+    }
+
+    function render() {
+        const questions = session.questions || [];
+        const shell = document.getElementById('questionShell');
+        
+        // Tự động cuộn lên đầu trang khi chuyển câu hỏi
+        window.scrollTo(0, 0);
+
+        if (!questions.length) {
+            document.getElementById('questionLabel').textContent = "Thông báo";
+            document.getElementById('questionText').textContent = 'Bài thi này hiện chưa có câu hỏi nào được thiết lập.';
+            document.getElementById('optionsHost').innerHTML = '';
+            return;
+        }
+
+        currentIndex = Math.max(0, Math.min(currentIndex, questions.length - 1));
+        const q = questions[currentIndex];
+
+        // Update Nav
+        document.getElementById('questionNav').innerHTML = questions.map((item, idx) => `
+            <div class="nav-item ${idx === currentIndex ? 'active' : ''} ${isQuestionAnswered(item) ? 'answered' : ''}" 
+                 onclick="jump(${idx})">${idx + 1}</div>
+        `).join('');
+
+        // Update Question Content with micro-animation
+        shell.classList.add('fade-out');
+        setTimeout(() => {
+            document.getElementById('questionLabel').textContent = `Câu hỏi ${currentIndex + 1} / ${questions.length}`;
+            document.getElementById('questionText').textContent = q.questionText || 'Không có nội dung câu hỏi.';
+            
+            const host = document.getElementById('optionsHost');
+            if (q.questionType === 'Essay') {
+                host.innerHTML = `
+                    <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-weight:700; color:var(--muted); font-size:13px;">Nhập bài làm tự luận của bạn:</label>
+                        <textarea class="form-input" id="essayAnswerInput" rows="10" style="width:100%; min-height:200px; padding:16px; border-radius:12px; font-size:15px; line-height:1.6; background:var(--color-surface-soft); border:1px solid var(--line); color:var(--ink); resize:vertical;" placeholder="Viết câu trả lời tại đây..." oninput="saveTextResponse(${q.questionId}, this.value)">${escapeHtml(textAnswers[q.questionId] || '')}</textarea>
+                    </div>
+                `;
+            } else if (q.questionType === 'FillInTheBlank') {
+                host.innerHTML = `
+                    <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-weight:700; color:var(--muted); font-size:13px;">Điền từ còn thiếu vào ô trống:</label>
+                        <input type="text" class="form-input" id="fitbAnswerInput" style="width:100%; height:48px; padding:0 16px; border-radius:12px; font-size:15px; background:var(--color-surface-soft); border:1px solid var(--line); color:var(--ink);" placeholder="Nhập từ/cụm từ trả lời..." value="${escapeHtml(textAnswers[q.questionId] || '')}" oninput="saveTextResponse(${q.questionId}, this.value)">
+                    </div>
+                `;
+            } else {
+                host.innerHTML = q.options.map((o, oi) => {
+                    const label = ['A', 'B', 'C', 'D'][oi] || String(oi+1);
+                    return `
+                    <div class="option ${answers[q.questionId] === o.optionId ? 'selected' : ''}" 
+                         onclick="selectOption(${q.questionId}, ${o.optionId})">
+                        <div class="opt-circle" style="width:28px;height:28px;font-size:11px;font-weight:800;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.15);">${label}</div>
+                        <div style="font-weight:700">${escapeHtml(o.optionText || '')}</div>
+                        <div style="margin-left:auto;font-size:10px;font-weight:800;opacity:0.3;flex-shrink:0">${label}</div>
+                    </div>`;
+                }).join('');
+            }
+            
+            shell.classList.remove('fade-out');
+        }, 150);
+
+        // Stats
+        let answeredCount = 0;
+        questions.forEach(item => {
+            if (isQuestionAnswered(item)) answeredCount++;
+        });
+        document.getElementById('statTotal').textContent = questions.length;
+        document.getElementById('statAnswered').textContent = answeredCount;
+        
+        // Next/Finish button label logic
+        const nextBtn = document.getElementById('btnNext');
+        if (currentIndex === questions.length - 1) {
+            nextBtn.style.opacity = '0.5';
+            nextBtn.disabled = true;
+        } else {
+            nextBtn.style.opacity = '1';
+            nextBtn.disabled = false;
+        }
+
+        renderTimer();
+    }
+
+    function renderTimer() {
+        const min = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+        const sec = String(remainingSeconds % 60).padStart(2, '0');
+        const el = document.getElementById('timer');
+        el.textContent = `${min}:${sec}`;
+        if (remainingSeconds < 300) el.style.color = 'var(--warning)';
+        if (remainingSeconds < 60) el.style.color = '#ef4444';
+    }
+
+    function selectOption(questionId, optionId) {
+        answers[questionId] = optionId;
+        render(); // Re-render to show selection immediately
+        saveState(null, false); // Auto-save on every click quietly
+    }
+
+    function saveTextResponse(questionId, value) {
+        textAnswers[questionId] = value;
+        const questions = session.questions || [];
+        
+        // Update stats
+        let answeredCount = 0;
+        questions.forEach(item => {
+            if (isQuestionAnswered(item)) answeredCount++;
+        });
+        document.getElementById('statAnswered').textContent = answeredCount;
+
+        // Update Nav item answered status directly
+        const qIdx = questions.findIndex(item => item.questionId === questionId);
+        if (qIdx !== -1) {
+            const navItems = document.querySelectorAll('#questionNav .nav-item');
+            if (navItems[qIdx]) {
+                if (value.trim()) {
+                    navItems[qIdx].classList.add('answered');
+                } else {
+                    navItems[qIdx].classList.remove('answered');
+                }
+            }
+        }
+
+        saveState(null, false);
+    }
+
+    // ============ KEYBOARD SHORTCUTS ============
+    document.addEventListener('keydown', (e) => {
+        // Bỏ qua nếu đang focus vào input/textarea
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        
+        const questions = session?.questions || [];
+        const q = questions[currentIndex];
+        if (!q) return;
+
+        // ← → để chuyển câu
+        if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); move(1); return; }
+
+        if (q.questionType !== 'MultipleChoice') return;
+
+        // A/B/C/D hoặc 1/2/3/4 để chọn đáp án
+        const keyMap = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+        const lk = e.key.toLowerCase();
+        if (lk in keyMap) {
+            e.preventDefault();
+            const idx = keyMap[lk];
+            if (q.options && q.options[idx]) {
+                const optId = q.options[idx].optionId;
+                // Flash hiệu ứng trên option khi bấm phím
+                const optEls = document.querySelectorAll('.option');
+                if (optEls[idx]) {
+                    optEls[idx].style.transform = 'scale(0.97)';
+                    setTimeout(() => { if (optEls[idx]) optEls[idx].style.transform = ''; }, 150);
+                }
+                selectOption(q.questionId, optId);
+            }
+        }
+    });
+    // ============================================
+
+    // Add listener to save before leaving
+    window.addEventListener('beforeunload', () => saveState(null, false));
+
+    function jump(idx) {
+        if (idx === currentIndex) return;
+        currentIndex = idx;
+        render();
+    }
+
+    function move(offset) {
+        const newIdx = currentIndex + offset;
+        const questions = session.questions || [];
+        if (newIdx >= 0 && newIdx < questions.length) {
+            currentIndex = newIdx;
+            render();
+        }
+    }
+
+    function startTimers() {
+        if (autoSaveTimer) clearInterval(autoSaveTimer);
+        if (heartbeatTimer) clearInterval(heartbeatTimer);
+
+        autoSaveTimer = setInterval(() => saveState(null, false), 5 * 60 * 1000); // 5 min
+        
+        heartbeatTimer = setInterval(() => {
+            if (remainingSeconds > 0) {
+                remainingSeconds--;
+                renderTimer();
+                if (remainingSeconds === 300) showToast('Còn 5 phút để hoàn tất bài thi!', 'warning');
+            } else {
+                clearInterval(heartbeatTimer);
+                submitQuiz(true);
+            }
+        }, 1000);
+    }
+
+    async function saveState(message, noisy = true) {
+        if (!session?.userExamId) return;
+        try {
+            const payload = {
+                userExamId: session.userExamId,
+                currentQuestionIndex: currentIndex,
+                remainingSeconds,
+                answers,
+                textAnswers
+            };
+            const res = await apiFetch('/api/student/save-quiz-state', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            changeSinceSave = 0;
+            document.getElementById('saveHint').innerHTML = `Đã lưu thành công<br>lúc ${new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'})}`;
+            if (noisy) showToast(message || 'Đã lưu tiến độ.', 'success');
+        } catch (e) {
+            console.error("Save state error:", e);
+        }
+    }
+
+    function manualSave() {
+        saveState('Đã lưu bài làm tạm thời thành công!');
+    }
+
+    async function submitQuiz(isAuto = false, isCheated = false) {
+        if (!session?.userExamId) return;
+        if (!isAuto && !isCheated && !confirm('Xác nhận nộp bài? Bạn không thể chỉnh sửa sau khi nộp.')) return;
+        
+        try {
+            const res = await apiFetch('/api/student/submit-quiz', {
+                method: 'POST',
+                body: JSON.stringify({
+                    userExamId: session.userExamId,
+                    currentQuestionIndex: currentIndex,
+                    remainingSeconds,
+                    answers,
+                    textAnswers,
+                    forceZeroForCheating: isCheated
+                })
+            });
+            
+            if (autoSaveTimer) clearInterval(autoSaveTimer);
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+            
+            showToast(isAuto ? 'Hết giờ! Hệ thống đã tự động nộp bài.' : 'Nộp bài thành công!', 'success');
+            setTimeout(() => {
+                window.location.href = `/Student/QuizResult/${res.userExamId}`;
+            }, 1000);
+        } catch (e) {
+            showToast('Lỗi khi nộp bài: ' + e.message, 'error');
+        }
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initializeTheme();
+        
+        // Show proctoring UI first instead of starting exam immediately
+        const proctoringUI = document.getElementById('proctoringOverlay');
+        if (proctoringUI) {
+            proctoringUI.style.display = 'flex';
+        } else {
+            init();
+        }
+    });
+
+    // --- Tab-Switching Anti-Cheat Logic ---
+    let tabSwitchCount = 0;
+    
+    async function forceFailQuiz() {
+        if (!session?.userExamId) return;
+        try {
+            const res = await apiFetch('/api/student/submit-quiz', {
+                method: 'POST',
+                body: JSON.stringify({
+                    userExamId: session.userExamId,
+                    currentQuestionIndex: currentIndex,
+                    remainingSeconds: 0,
+                    answers: [], // Có thể gửi rỗng hoặc answers hiện tại
+                    textAnswers: {},
+                    forceZeroForCheating: true
+                })
+            });
+            
+            if (autoSaveTimer) clearInterval(autoSaveTimer);
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+            
+            Swal.fire({
+                icon: 'error',
+                title: 'ĐÌNH CHỈ THI',
+                text: 'Bài thi của bạn đã bị hủy và nhận điểm 0 do vi phạm quy chế (chuyển tab quá 3 lần). Báo cáo vi phạm đã được gửi cho HR.',
+                confirmButtonText: 'Xem kết quả',
+                confirmButtonColor: '#ef4444',
+                allowOutsideClick: false
+            }).then(() => {
+                window.location.href = `/Student/QuizResult/${res.userExamId}`;
+            });
+        } catch (e) {
+            console.error("Error failing quiz:", e);
+            alert("Đã xảy ra lỗi khi xử lý vi phạm: " + e.message);
+        }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        const proctoringOverlay = document.getElementById('proctoringOverlay');
+        // Chỉ đếm vi phạm khi proctoringOverlay đã ẩn (tức là đã bắt đầu thi)
+        if (document.hidden && (!proctoringOverlay || proctoringOverlay.style.display === 'none')) {
+            tabSwitchCount++;
+            if (tabSwitchCount === 1 || tabSwitchCount === 2) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'CẢNH BÁO GIAN LẬN',
+                    text: `Bạn vừa chuyển khỏi tab làm bài (Lần ${tabSwitchCount}/3). Nếu vi phạm 3 lần, bài thi sẽ bị hủy ngay lập tức và nhận 0 điểm.`,
+                    confirmButtonText: 'Tôi đã hiểu',
+                    confirmButtonColor: '#f59e0b',
+                    allowOutsideClick: false
+                });
+            } else if (tabSwitchCount >= 3) {
+                forceFailQuiz();
+            }
+        }
+    });
+    // --- End Anti-Cheat Logic ---
+
+
+    // Proctoring Logic
+    async function startProctoring() {
+        const btn = document.getElementById('btnStartProctoring');
+        btn.disabled = true;
+        btn.textContent = 'Đang kết nối Camera...';
+        
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            const videoEl = document.getElementById('proctoringVideo');
+            videoEl.srcObject = stream;
+            
+            // Wait for video to start playing
+            await new Promise(resolve => {
+                videoEl.onplaying = resolve;
+                videoEl.play();
+            });
+
+            // If successful, hide overlay and start exam
+            document.getElementById('proctoringOverlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('proctoringOverlay').style.display = 'none';
+                init(); // Start the actual exam
+            }, 500);
+
+        } catch (err) {
+            console.error("Camera error:", err);
+            btn.disabled = false;
+            btn.textContent = 'Đồng ý & Bắt đầu làm bài';
+            alert('Không thể truy cập Camera. Vui lòng cấp quyền truy cập Camera để làm bài thi.');
+        }
+    }
+
+
+</script>

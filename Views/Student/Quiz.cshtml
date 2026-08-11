@@ -160,6 +160,8 @@
 
         @@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .shell { padding: 16px; } }
     </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
 </head>
 <body>
 <!-- Setup proctoring overlay -->
@@ -304,6 +306,7 @@
     let checkinInterval = null;
     let violationCount = 0;
     let lastViolationTime = 0;
+    let isSubmitDialogOpen = false; // Tạm dừng anti-cheat khi hộp thoại nộp bài đang mở
 
     // Request Webcam permission
     async function requestCam() {
@@ -446,6 +449,7 @@
         // Enforce Fullscreen
         document.addEventListener('fullscreenchange', () => {
             if (!document.fullscreenElement) {
+                if (isSubmitDialogOpen) return; // Bỏ qua khi đang mở hộp thoại nộp bài
                 const overlay = document.getElementById('fullscreenLockOverlay');
                 if (overlay) overlay.style.display = 'flex';
                 triggerCheatingViolation('ExitFullscreen', 'Học viên đã thoát khỏi chế độ toàn màn hình!');
@@ -454,12 +458,14 @@
 
         // Tab switches & window blurring
         document.addEventListener('visibilitychange', () => {
+            if (isSubmitDialogOpen) return; // Bỏ qua khi đang mở hộp thoại nộp bài
             if (document.visibilityState === 'hidden') {
                 triggerCheatingViolation('TabSwitch', 'Học viên chuyển tab hoặc ẩn cửa sổ làm bài!');
             }
         });
 
         window.addEventListener('blur', () => {
+            if (isSubmitDialogOpen) return; // Bỏ qua khi đang mở hộp thoại nộp bài
             triggerCheatingViolation('WindowBlur', 'Học viên rời khỏi tiêu điểm màn hình thi!');
         });
     }
@@ -468,7 +474,7 @@
         if (violationCount >= 3) return; // Đang trong quá trình khóa và nộp bài
 
         const now = Date.now();
-        if (now - lastViolationTime < 3000) {
+        if (now - lastViolationTime < 5000) {
             console.log(`Bỏ qua sự kiện vi phạm trùng lặp ${type} trong khoảng debounce 3s.`);
             return;
         }
@@ -499,7 +505,21 @@
                 }
             }
         } else {
-            alert('⚠️ CẢNH BÁO VI PHẠM (Lần ' + violationCount + '/3):\n' + reason + '\n\nLưu ý: Nếu vi phạm quá 3 lần, bài thi sẽ bị chấm 0 điểm và kết thúc ngay lập tức!');
+            // Dùng SweetAlert thay vì alert() gốc để tránh thoát fullscreen
+            isSubmitDialogOpen = true; // Tạm dừng anti-cheat khi dialog cảnh báo đang mở
+            Swal.fire({
+                icon: 'warning',
+                title: '⚠️ CẢNH BÁO VI PHẠM (Lần ' + violationCount + '/3)',
+                html: '<b>' + reason + '</b><br><br><span style="color:#ef4444">Lưu ý: Nếu vi phạm quá 3 lần, bài thi sẽ bị chấm 0 điểm và kết thúc ngay lập tức!</span>',
+                confirmButtonText: 'Tôi hiểu, tiếp tục làm bài',
+                confirmButtonColor: '#3b82f6',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+            }).then(() => {
+                isSubmitDialogOpen = false; // Bật lại anti-cheat sau khi đóng cảnh báo
+                // Reset debounce để anti-cheat hoạt động bình thường sau khi đóng dialog
+                lastViolationTime = Date.now();
+            });
         }
 
         // Bắt đầu ghi hình video camera & màn hình trong 6 giây làm bằng chứng vi phạm
@@ -845,7 +865,24 @@
 
     async function submitQuiz(isAuto = false) {
         if (!session?.userExamId) return;
-        if (!isAuto && !confirm('Xác nhận nộp bài? Bạn không thể chỉnh sửa sau khi nộp.')) return;
+        isSubmitDialogOpen = true; // Block anti-cheat trong suốt quá trình nộp bài
+        if (!isAuto) {
+            const confirmResult = await Swal.fire({
+                title: 'Xác nhận nộp bài?',
+                text: "Bạn không thể chỉnh sửa sau khi nộp.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3b82f6',
+                cancelButtonColor: '#ef4444',
+                confirmButtonText: 'Đồng ý nộp',
+                cancelButtonText: 'Hủy'
+            });
+            if (!confirmResult.isConfirmed) {
+                isSubmitDialogOpen = false; // Bật lại anti-cheat chỉ khi hủy
+                return;
+            }
+            // Không reset isSubmitDialogOpen khi đồng ý nộp - giữ = true để block anti-cheat suốt quá trình nộp
+        }
         
         try {
             const res = await apiFetch('/api/student/submit-quiz', {
@@ -874,6 +911,7 @@
                 if (proctorScreenStream) proctorScreenStream.getTracks().forEach(t => t.stop());
             } catch(e){}
 
+            isSubmitDialogOpen = true; // Giữ block anti-cheat trong suốt quá trình cleanup
             showToast(isAuto ? 'Hết giờ! Hệ thống đã tự động nộp bài.' : 'Nộp bài thành công!', 'success');
             setTimeout(() => {
                 window.location.href = `/Student/QuizResult/${res.userExamId}`;

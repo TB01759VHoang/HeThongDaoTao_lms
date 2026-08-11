@@ -5,11 +5,6 @@ D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\response_25.json
 D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\response_latest.json
 D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\response_v1.json
 D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\response_v1beta.json
-D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\scratch\create_samples\bin\Debug\net9.0\create_samples.deps.json
-D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\scratch\create_samples\bin\Debug\net9.0\create_samples.runtimeconfig.json
-D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\scratch\create_samples\obj\create_samples.csproj.nuget.dgspec.json
-D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\scratch\create_samples\obj\Debug\net9.0\create_samples.sourcelink.json
-D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\scratch\create_samples\obj\project.assets.json
 D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\tempbuild_verify\appsettings.Development.json
 D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\tempbuild_verify\appsettings.json
 D:\DATN\DAN08\hethongdaotaonoibo\bin\Debug\net10.0\tempbuild_verify\KhoaHoc.deps.json
@@ -292,10 +287,10 @@ d:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\y9kxpiuzee-{0}-2y3
 d:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\bdg1mgqzlr-{0}-n4kj8vdgt8-n4kj8vdgt8.gz
 d:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\4b0hy0d3ap-{0}-dji1ug9wdj-dji1ug9wdj.gz
 d:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\3utj7umpqb-{0}-rd3bgsl51q-rd3bgsl51q.gz
-d:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\31orv02cov-{0}-pq20hv7m71-pq20hv7m71.gz
 D:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\zh034h9sa8-{0}-mdseoc5jsy-mdseoc5jsy.gz
 D:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\7nxlxhf41q-{0}-wrhg7f268r-wrhg7f268r.gz
 D:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\v35qqjupwg-{0}-x83ii5z09b-x83ii5z09b.gz
 D:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\f0o798mqbb-{0}-p24tmi1a9s-p24tmi1a9s.gz
-D:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\iwo9vaumhz-{0}-l56zi2oxw2-l56zi2oxw2.gz
-D:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\jkf29uhnoi-{0}-bxuel14olz-bxuel14olz.gz
+D:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\31orv02cov-{0}-zhxlrb1kxq-zhxlrb1kxq.gz
+D:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\iwo9vaumhz-{0}-umaq6m4b77-umaq6m4b77.gz
+D:\DATN\DAN08\hethongdaotaonoibo\obj\Debug\net10.0\compressed\jkf29uhnoi-{0}-a5rjezpb96-a5rjezpb96.gz

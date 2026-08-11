@@ -73,3 +73,10 @@ async function loadPage(pageId) {
     
     if (typeof loadDashboard === 'function') return loadDashboard();
 }
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof initializeTheme === 'function') initializeTheme();
+    if (typeof initializeShell === 'function') initializeShell();
+    if (typeof initStudentDashboard === 'function') initStudentDashboard();
+});

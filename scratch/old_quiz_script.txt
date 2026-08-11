@@ -1,0 +1,610 @@
+<script>
+    const examId = @examId; 
+    let session = null; 
+    let answers = {}; 
+    let textAnswers = {};
+    let currentIndex = 0; 
+    let autoSaveTimer = null; 
+    let heartbeatTimer = null; 
+    let remainingSeconds = 0; 
+    let changeSinceSave = 0;
+
+    // AI Proctoring & Anti-Cheat Variables
+    let proctorCamStream = null;
+    let proctorScreenStream = null;
+    let referencePhotoBase64 = null;
+    let isReportInProgress = false;
+    let checkinInterval = null;
+    let violationCount = 0;
+    let lastViolationTime = 0;
+
+    // Request Webcam permission
+    async function requestCam() {
+        try {
+            proctorCamStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
+            const videoEl = document.getElementById('proctorCam');
+            if (videoEl) {
+                videoEl.srcObject = proctorCamStream;
+            }
+            const btn = document.getElementById('btnReqCam');
+            btn.style.background = 'var(--success)';
+            btn.style.color = '#fff';
+            btn.style.borderColor = 'transparent';
+            btn.innerHTML = '? Ðã c?p quy?n Camera';
+            checkStartEligibility();
+        } catch (e) {
+            showToast('Không th? truy c?p Camera: ' + e.message, 'error');
+        }
+    }
+
+    // Request Screen Capture permission
+    async function requestScreen() {
+        try {
+            proctorScreenStream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "monitor" } });
+            const btn = document.getElementById('btnReqScreen');
+            btn.style.background = 'var(--success)';
+            btn.style.color = '#fff';
+            btn.style.borderColor = 'transparent';
+            btn.innerHTML = '? Ðã chia s? Màn hình';
+
+            // Catch screen sharing cancellation
+            proctorScreenStream.getVideoTracks()[0].addEventListener('ended', () => {
+                triggerCheatingViolation('StopScreenSharing', 'H?c viên ch? d?ng t?t chia s? màn hình!');
+            });
+
+            checkStartEligibility();
+        } catch (e) {
+            showToast('Không th? truy c?p Màn hình: ' + e.message, 'error');
+        }
+    }
+
+    function checkStartEligibility() {
+        const startBtn = document.getElementById('btnStartQuiz');
+        if (proctorCamStream && proctorScreenStream) {
+            startBtn.removeAttribute('disabled');
+            startBtn.style.opacity = '1';
+            startBtn.style.cursor = 'pointer';
+        }
+    }
+
+    // Enter fullscreen and start the actual exam
+    async function startProctoredQuiz() {
+        try {
+            await document.documentElement.requestFullscreen();
+        } catch (e) {
+            console.warn("Could not request fullscreen:", e);
+        }
+
+        // Hide overlay, show cam preview
+        document.getElementById('proctorSetupOverlay').style.display = 'none';
+        document.getElementById('proctorCamWidget').style.display = 'block';
+
+        // Capture initial reference photo (selfie)
+        takeReferencePhoto();
+
+        // Initialize quiz session
+        await init();
+
+        // Setup periodic check-ins (every 30 seconds)
+        checkinInterval = setInterval(runPeriodicProctoringCheck, 30000);
+
+        // Enable listeners for focus & fullscreen changes
+        setupProctoringEventListeners();
+    }
+
+    function reEnterFullscreen() {
+        document.documentElement.requestFullscreen()
+        .then(() => {
+            document.getElementById('fullscreenLockOverlay').style.display = 'none';
+        })
+        .catch(e => {
+            showToast('Không th? kích ho?t l?i toàn màn hình: ' + e.message, 'error');
+        });
+    }
+
+    function takeReferencePhoto() {
+        const video = document.getElementById('proctorCam');
+        if (!video || !proctorCamStream) return;
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 320;
+            canvas.height = 240;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, 320, 240);
+            referencePhotoBase64 = canvas.toDataURL('image/jpeg');
+            console.log("Reference selfie captured.");
+        } catch (e) {
+            console.error("Selfie capture failed:", e);
+        }
+    }
+
+    async function runPeriodicProctoringCheck() {
+        const video = document.getElementById('proctorCam');
+        if (!video || !proctorCamStream || isReportInProgress) return;
+
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 320;
+            canvas.height = 240;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, 320, 240);
+            const checkinBase64 = canvas.toDataURL('image/jpeg');
+
+            const payload = {
+                referencePhoto: referencePhotoBase64 || "",
+                currentPhoto: checkinBase64
+            };
+
+            const response = await fetch('/api/student/analyze-proctoring', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) return;
+            const result = await response.json();
+            console.log("Proctoring AI Check:", result);
+
+            if (result.status === 'Suspicious' || result.status === 'Violation') {
+                triggerCheatingViolation('AI_Face_Check_Violation', result.reason || 'Phát hi?n d?u hi?u khuôn m?t b?t thu?ng t? camera!');
+            }
+        } catch (e) {
+            console.error("Proctoring AI Check error:", e);
+        }
+    }
+
+    function setupProctoringEventListeners() {
+        // Enforce Fullscreen
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                const overlay = document.getElementById('fullscreenLockOverlay');
+                if (overlay) overlay.style.display = 'flex';
+                triggerCheatingViolation('ExitFullscreen', 'H?c viên dã thoát kh?i ch? d? toàn màn hình!');
+            }
+        });
+
+        // Tab switches & window blurring
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                triggerCheatingViolation('TabSwitch', 'H?c viên chuy?n tab ho?c ?n c?a s? làm bài!');
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            triggerCheatingViolation('WindowBlur', 'H?c viên r?i kh?i tiêu di?m màn hình thi!');
+        });
+    }
+
+    function triggerCheatingViolation(type, reason) {
+        if (violationCount >= 3) return; // Ðang trong quá trình khóa và n?p bài
+
+        const now = Date.now();
+        if (now - lastViolationTime < 3000) {
+            console.log(`B? qua s? ki?n vi ph?m trùng l?p ${type} trong kho?ng debounce 3s.`);
+            return;
+        }
+        lastViolationTime = now;
+
+        isReportInProgress = true;
+        violationCount++;
+
+        if (violationCount >= 3) {
+            // Khóa giao di?n ngay l?p t?c d? thí sinh không th? thao tác ti?p (ví d?: b?m nút N?p bài)
+            if (!document.getElementById('cheatingBlockOverlay')) {
+                const blockDiv = document.createElement('div');
+                blockDiv.id = 'cheatingBlockOverlay';
+                blockDiv.style = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.98); z-index:999999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-family:sans-serif;';
+                blockDiv.innerHTML = `
+                    <div style="font-size:72px; margin-bottom:20px;">??</div>
+                    <h1 style="color:#ef4444; font-size:32px; font-weight:800; margin-bottom:12px; text-transform:uppercase; letter-spacing:0.05em;">Bài thi dã b? khóa l?p t?c</h1>
+                    <p style="font-size:16px; text-align:center; max-width:600px; line-height:1.6; color:#94a3b8; margin-bottom:24px;">B?n dã vi ph?m quy ch? thi quá 3 l?n. H? th?ng dang ghi nh?n b?ng ch?ng vi ph?m và n?p bài t? d?ng v?i di?m s? 0.</p>
+                    <div class="spinner" style="border: 4px solid rgba(255,255,255,0.1); border-left-color: #ef4444; width: 40px; height: 40px; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                `;
+                document.body.appendChild(blockDiv);
+
+                if (!document.getElementById('cheatingSpinnerStyle')) {
+                    const style = document.createElement('style');
+                    style.id = 'cheatingSpinnerStyle';
+                    style.innerHTML = `@@keyframes spin { to { transform: rotate(360deg); } }`;
+                    document.head.appendChild(style);
+                }
+            }
+        } else {
+            alert('?? C?NH BÁO VI PH?M (L?n ' + violationCount + '/3):\n' + reason + '\n\nLuu ý: N?u vi ph?m quá 3 l?n, bài thi s? b? ch?m 0 di?m và k?t thúc ngay l?p t?c!');
+        }
+
+        // B?t d?u ghi hình video camera & màn hình trong 6 giây làm b?ng ch?ng vi ph?m
+        let camChunks = [];
+        let screenChunks = [];
+        let camRecorder = null;
+        let screenRecorder = null;
+
+        try {
+            if (proctorCamStream) {
+                camRecorder = new MediaRecorder(proctorCamStream, { mimeType: 'video/webm' });
+                camRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) camChunks.push(e.data); };
+                camRecorder.start();
+            }
+        } catch(e) { console.error("MediaRecorder cam error:", e); }
+
+        try {
+            if (proctorScreenStream) {
+                screenRecorder = new MediaRecorder(proctorScreenStream, { mimeType: 'video/webm' });
+                screenRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) screenChunks.push(e.data); };
+                screenRecorder.start();
+            }
+        } catch(e) { console.error("MediaRecorder screen error:", e); }
+
+        setTimeout(() => {
+            try { if (camRecorder && camRecorder.state !== 'inactive') camRecorder.stop(); } catch(e){}
+            try { if (screenRecorder && screenRecorder.state !== 'inactive') screenRecorder.stop(); } catch(e){}
+
+            setTimeout(async () => {
+                const fd = new FormData();
+                fd.append('userExamId', session?.userExamId || 0);
+                fd.append('violationType', type);
+                fd.append('aiAnalysisResult', reason);
+
+                if (camChunks.length > 0) {
+                    const camBlob = new Blob(camChunks, { type: 'video/webm' });
+                    fd.append('cameraVideo', camBlob, 'camera.webm');
+                }
+                if (screenChunks.length > 0) {
+                    const screenBlob = new Blob(screenChunks, { type: 'video/webm' });
+                    fd.append('screenVideo', screenBlob, 'screen.webm');
+                }
+
+                try {
+                    const uploadRes = await fetch('/api/student/cheating-report', {
+                        method: 'POST',
+                        body: fd
+                    });
+                    const uploadData = await uploadRes.json();
+                    console.log("Violation report submitted:", uploadData);
+                } catch(err) {
+                    console.error("Failed to send violation report:", err);
+                }
+
+                if (violationCount >= 3) {
+                    // Cu?ng ch? n?p bài v?i di?m s? 0
+                    try {
+                        const terminateRes = await apiFetch('/api/student/submit-quiz', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                userExamId: session.userExamId,
+                                currentQuestionIndex: currentIndex,
+                                remainingSeconds: 0,
+                                answers: answers,
+                                textAnswers: textAnswers,
+                                forceZeroForCheating: true
+                            })
+                        });
+
+                        if (autoSaveTimer) clearInterval(autoSaveTimer);
+                        if (heartbeatTimer) clearInterval(heartbeatTimer);
+                        if (checkinInterval) clearInterval(checkinInterval);
+                        
+                        try {
+                            if (document.fullscreenElement) {
+                                await document.exitFullscreen();
+                            }
+                        } catch(e){}
+
+                        try {
+                            if (proctorCamStream) proctorCamStream.getTracks().forEach(t => t.stop());
+                            if (proctorScreenStream) proctorScreenStream.getTracks().forEach(t => t.stop());
+                        } catch(e){}
+
+                        window.location.href = `/Student/QuizResult/${terminateRes.userExamId}`;
+                    } catch (e) {
+                        console.error("Failed to terminate quiz:", e);
+                        window.location.href = `/`;
+                    }
+                } else {
+                    isReportInProgress = false;
+                }
+            }, 600);
+        }, 6000); // 6 seconds
+    }
+
+    async function init() {
+        try {
+            session = await apiFetch(`/api/student/quizzes/${examId}`);
+            if (!session) throw new Error("Không th? t?i thông tin bài thi.");
+            
+            remainingSeconds = session.remainingSeconds;
+            currentIndex = session.currentQuestionIndex || 0;
+            
+            // Map existing answers
+            const questions = session.questions || [];
+            questions.forEach(q => {
+                if (q.selectedOptionId) {
+                    answers[q.questionId] = q.selectedOptionId;
+                }
+                if (q.selectedTextResponse) {
+                    textAnswers[q.questionId] = q.selectedTextResponse;
+                }
+            });
+
+            render();
+            startTimers();
+        } catch (err) {
+            console.error(err);
+            document.getElementById('questionText').textContent = "L?i: " + err.message;
+            showToast(err.message || 'Không th? m? bài thi', 'error');
+        }
+    }
+
+    function isQuestionAnswered(q) {
+        if (q.questionType === 'MultipleChoice') {
+            return answers[q.questionId] !== undefined && answers[q.questionId] !== null;
+        } else {
+            return textAnswers[q.questionId] !== undefined && textAnswers[q.questionId] !== null && textAnswers[q.questionId].trim() !== '';
+        }
+    }
+
+    function render() {
+        const questions = session.questions || [];
+        const shell = document.getElementById('questionShell');
+        
+        window.scrollTo(0, 0);
+
+        if (!questions.length) {
+            document.getElementById('questionLabel').textContent = "Thông báo";
+            document.getElementById('questionText').textContent = 'Bài thi này hi?n chua có câu h?i nào du?c thi?t l?p.';
+            document.getElementById('optionsHost').innerHTML = '';
+            return;
+        }
+
+        currentIndex = Math.max(0, Math.min(currentIndex, questions.length - 1));
+        const q = questions[currentIndex];
+
+        // Update Nav
+        document.getElementById('questionNav').innerHTML = questions.map((item, idx) => `
+            <div class="nav-item ${idx === currentIndex ? 'active' : ''} ${isQuestionAnswered(item) ? 'answered' : ''}" 
+                 onclick="jump(${idx})">${idx + 1}</div>
+        `).join('');
+
+        shell.classList.add('fade-out');
+        setTimeout(() => {
+            document.getElementById('questionLabel').textContent = `Câu h?i ${currentIndex + 1} / ${questions.length}`;
+            document.getElementById('questionText').textContent = q.questionText || 'Không có n?i dung câu h?i.';
+            
+            const host = document.getElementById('optionsHost');
+            if (q.questionType === 'Essay') {
+                host.innerHTML = `
+                    <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-weight:700; color:var(--muted); font-size:13px;">Nh?p bài làm t? lu?n c?a b?n:</label>
+                        <textarea class="form-input" id="essayAnswerInput" rows="10" style="width:100%; min-height:200px; padding:16px; border-radius:12px; font-size:15px; line-height:1.6; background:var(--color-surface-soft); border:1px solid var(--border-color); color:var(--color-text); resize:vertical;" placeholder="Vi?t câu tr? l?i t?i dây..." oninput="saveTextResponse(${q.questionId}, this.value)">${escapeHtml(textAnswers[q.questionId] || '')}</textarea>
+                    </div>
+                `;
+            } else if (q.questionType === 'FillInTheBlank') {
+                host.innerHTML = `
+                    <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-weight:700; color:var(--muted); font-size:13px;">Ði?n t? còn thi?u vào ô tr?ng:</label>
+                        <input type="text" class="form-input" id="fitbAnswerInput" style="width:100%; height:48px; padding:0 16px; border-radius:12px; font-size:15px; background:var(--color-surface-soft); border:1px solid var(--border-color); color:var(--color-text);" placeholder="Nh?p t?/c?m t? tr? l?i..." value="${escapeHtml(textAnswers[q.questionId] || '')}" oninput="saveTextResponse(${q.questionId}, this.value)">
+                    </div>
+                `;
+            } else {
+                host.innerHTML = q.options.map((o, oi) => {
+                    const label = ['A', 'B', 'C', 'D'][oi] || String(oi+1);
+                    return `
+                    <div class="option ${answers[q.questionId] === o.optionId ? 'selected' : ''}" 
+                          onclick="selectOption(${q.questionId}, ${o.optionId})">
+                        <div class="opt-circle" style="width:28px;height:28px;font-size:11px;font-weight:800;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.15);">${label}</div>
+                        <div style="font-weight:700">${escapeHtml(o.optionText || '')}</div>
+                        <div style="margin-left:auto;font-size:10px;font-weight:800;opacity:0.3;flex-shrink:0">${label}</div>
+                    </div>`;
+                }).join('');
+            }
+            
+            shell.classList.remove('fade-out');
+        }, 150);
+
+        // Stats
+        let answeredCount = 0;
+        questions.forEach(item => {
+            if (isQuestionAnswered(item)) answeredCount++;
+        });
+        document.getElementById('statTotal').textContent = questions.length;
+        document.getElementById('statAnswered').textContent = answeredCount;
+        
+        const nextBtn = document.getElementById('btnNext');
+        if (currentIndex === questions.length - 1) {
+            nextBtn.style.opacity = '0.5';
+            nextBtn.disabled = true;
+        } else {
+            nextBtn.style.opacity = '1';
+            nextBtn.disabled = false;
+        }
+
+        renderTimer();
+    }
+
+    function renderTimer() {
+        const min = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+        const sec = String(remainingSeconds % 60).padStart(2, '0');
+        const el = document.getElementById('timer');
+        el.textContent = `${min}:${sec}`;
+        if (remainingSeconds < 300) el.style.color = 'var(--warning)';
+        if (remainingSeconds < 60) el.style.color = '#ef4444';
+    }
+
+    function selectOption(questionId, optionId) {
+        answers[questionId] = optionId;
+        render();
+        saveState(null, false);
+    }
+
+    function saveTextResponse(questionId, value) {
+        textAnswers[questionId] = value;
+        const questions = session.questions || [];
+        
+        let answeredCount = 0;
+        questions.forEach(item => {
+            if (isQuestionAnswered(item)) answeredCount++;
+        });
+        document.getElementById('statAnswered').textContent = answeredCount;
+
+        const qIdx = questions.findIndex(item => item.questionId === questionId);
+        if (qIdx !== -1) {
+            const navItems = document.querySelectorAll('#questionNav .nav-item');
+            if (navItems[qIdx]) {
+                if (value.trim()) {
+                    navItems[qIdx].classList.add('answered');
+                } else {
+                    navItems[qIdx].classList.remove('answered');
+                }
+            }
+        }
+
+        saveState(null, false);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        
+        const questions = session?.questions || [];
+        const q = questions[currentIndex];
+        if (!q) return;
+
+        if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); move(1); return; }
+
+        if (q.questionType !== 'MultipleChoice') return;
+
+        const keyMap = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+        const lk = e.key.toLowerCase();
+        if (lk in keyMap) {
+            e.preventDefault();
+            const idx = keyMap[lk];
+            if (q.options && q.options[idx]) {
+                const optId = q.options[idx].optionId;
+                const optEls = document.querySelectorAll('.option');
+                if (optEls[idx]) {
+                    optEls[idx].style.transform = 'scale(0.97)';
+                    setTimeout(() => { if (optEls[idx]) optEls[idx].style.transform = ''; }, 150);
+                }
+                selectOption(q.questionId, optId);
+            }
+        }
+    });
+
+    window.addEventListener('beforeunload', () => {
+        if (checkinInterval) clearInterval(checkinInterval);
+        saveState(null, false);
+    });
+
+    function jump(idx) {
+        if (idx === currentIndex) return;
+        currentIndex = idx;
+        render();
+    }
+
+    function move(offset) {
+        const newIdx = currentIndex + offset;
+        const questions = session.questions || [];
+        if (newIdx >= 0 && newIdx < questions.length) {
+            currentIndex = newIdx;
+            render();
+        }
+    }
+
+    function startTimers() {
+        if (autoSaveTimer) clearInterval(autoSaveTimer);
+        if (heartbeatTimer) clearInterval(heartbeatTimer);
+
+        autoSaveTimer = setInterval(() => saveState(null, false), 5 * 60 * 1000);
+        
+        heartbeatTimer = setInterval(() => {
+            if (remainingSeconds > 0) {
+                remainingSeconds--;
+                renderTimer();
+                if (remainingSeconds === 300) showToast('Còn 5 phút d? hoàn t?t bài thi!', 'warning');
+            } else {
+                clearInterval(heartbeatTimer);
+                submitQuiz(true);
+            }
+        }, 1000);
+    }
+
+    async function saveState(message, noisy = true) {
+        if (!session?.userExamId) return;
+        try {
+            const payload = {
+                userExamId: session.userExamId,
+                currentQuestionIndex: currentIndex,
+                remainingSeconds,
+                answers,
+                textAnswers
+            };
+            const res = await apiFetch('/api/student/save-quiz-state', {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+            changeSinceSave = 0;
+            document.getElementById('saveHint').innerHTML = `Ðã luu thành công<br>lúc ${new Date().toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh'})}`;
+            if (noisy) showToast(message || 'Ðã luu ti?n d?.', 'success');
+        } catch (e) {
+            console.error("Save state error:", e);
+        }
+    }
+
+    function manualSave() {
+        saveState('Ðã luu bài làm t?m th?i thành công!');
+    }
+
+    async function submitQuiz(isAuto = false) {
+        if (!session?.userExamId) return;
+        if (!isAuto && !confirm('Xác nh?n n?p bài? B?n không th? ch?nh s?a sau khi n?p.')) return;
+        
+        try {
+            const res = await apiFetch('/api/student/submit-quiz', {
+                method: 'POST',
+                body: JSON.stringify({
+                    userExamId: session.userExamId,
+                    currentQuestionIndex: currentIndex,
+                    remainingSeconds,
+                    answers,
+                    textAnswers
+                })
+            });
+            
+            if (autoSaveTimer) clearInterval(autoSaveTimer);
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+            if (checkinInterval) clearInterval(checkinInterval);
+            
+            try {
+                if (document.fullscreenElement) {
+                    await document.exitFullscreen();
+                }
+            } catch(e){}
+
+            try {
+                if (proctorCamStream) proctorCamStream.getTracks().forEach(t => t.stop());
+                if (proctorScreenStream) proctorScreenStream.getTracks().forEach(t => t.stop());
+            } catch(e){}
+
+            showToast(isAuto ? 'H?t gi?! H? th?ng dã t? d?ng n?p bài.' : 'N?p bài thành công!', 'success');
+            setTimeout(() => {
+                window.location.href = `/Student/QuizResult/${res.userExamId}`;
+            }, 1000);
+        } catch (e) {
+            showToast('L?i khi n?p bài: ' + e.message, 'error');
+        }
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+        });
+    } else {
+        initializeTheme();
+    }
+</script>
