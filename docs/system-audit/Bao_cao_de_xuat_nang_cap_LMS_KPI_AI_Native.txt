@@ -1,0 +1,127 @@
+BÁO CÁO ĐỀ XUẤT NÂNG CẤP HỆ THỐNG ĐÀO TẠO NỘI BỘ DOANH NGHIỆP
+KPI đào tạo – Thâm niên – Đánh giá năng lực – AI Native
+1. Tổng quan đề xuất
+Hệ thống là LMS phục vụ đào tạo nội bộ doanh nghiệp. Định hướng nâng cấp là quản lý khóa học, theo dõi kết quả học tập, phân loại nhu cầu đào tạo, hỗ trợ phân tích và đề xuất bằng AI.
+LMS không trực tiếp tính lương hoặc thưởng. Kết quả KPI đào tạo có thể được xuất Excel để HR, phòng đào tạo hoặc bộ phận lương thưởng sử dụng theo chính sách riêng của doanh nghiệp.
+2. Mục tiêu nâng cấp
+Hoàn thiện logic đào tạo cho nhân viên mới.
+Tự động áp dụng khóa học bắt buộc cho toàn công ty.
+Sau khi có phòng ban/chức vụ, bổ sung khóa học phù hợp.
+Bổ sung thâm niên để phân nhóm và hỗ trợ đề xuất đào tạo.
+Xây dựng KPI dựa trên kết quả học tập.
+Tách đánh giá năng lực khỏi KPI học tập.
+Ứng dụng AI để phân tích và đề xuất đào tạo.
+Xuất báo cáo KPI ra Excel.
+3. Logic nhân viên mới và khóa học
+3.1. Chưa có phòng ban
+Nhân viên mới vẫn có thể học các khóa áp dụng cho toàn công ty, không cần chờ phân phòng ban.
+Nội quy công ty
+Văn hóa doanh nghiệp
+PCCC/an toàn
+Bảo mật thông tin
+Quy định sử dụng tài sản/hệ thống
+3.2. Sau khi có phòng ban
+Hệ thống giữ các khóa toàn công ty và bổ sung khóa theo phòng ban, chức vụ hoặc vai trò.
+4. Phân nhóm nhân viên theo thâm niên
+Thâm niên là thời gian nhân viên làm việc tại công ty. Trong LMS, thông tin này dùng để phân nhóm, xác định giai đoạn phát triển và hỗ trợ đề xuất nội dung đào tạo.
+Lưu ý: Thâm niên không cộng hoặc trừ trực tiếp vào KPI đào tạo.
+5. KPI học tập
+KPI đào tạo phản ánh kết quả và quá trình học tập, không phải KPI lương thưởng.
+Công thức: KPI = 30% Hoàn thành + 30% Kiểm tra + 15% Đúng hạn + 10% Tham gia + 15% Đánh giá cuối khóa.
+6. Tách KPI đào tạo và đánh giá năng lực
+7. Định hướng AI Native
+AI Native được triển khai bằng cách đưa AI vào quy trình xử lý dữ liệu đào tạo, thay vì chỉ thêm chatbot.
+AI đề xuất khóa học dựa trên phòng ban, chức vụ, thâm niên, lịch sử học tập và điểm kiểm tra.
+AI phát hiện nguy cơ không hoàn thành khóa học dựa trên tiến độ và thời hạn.
+AI phân tích kết quả theo nhân viên, phòng ban và khóa học để tìm điểm yếu.
+AI đề xuất lộ trình đào tạo phù hợp với từng giai đoạn phát triển.
+AI hỗ trợ phát hiện bất thường trong quá trình kiểm tra.
+8. Ghi nhận vi phạm khi kiểm tra
+Khi phát hiện sự kiện có dấu hiệu vi phạm, hệ thống có thể tạo bản ghi và lưu bằng chứng ngắn quanh thời điểm xảy ra.
+Thời gian
+Loại vi phạm
+Video màn hình khoảng 5 giây
+Video khuôn mặt/camera khoảng 5 giây
+Mức độ/trạng thái xử lý
+Cần có phân quyền, thông báo/đồng ý phù hợp và thời gian lưu trữ rõ ràng đối với dữ liệu giám sát.
+9. Báo cáo và xuất Excel
+Luồng đề xuất: LMS → Dữ liệu học tập → Tính KPI đào tạo → Báo cáo → Xuất Excel → HR/Phòng lương thưởng sử dụng.
+Bộ phận HR/lương thưởng tự quyết định cách sử dụng dữ liệu theo chính sách của doanh nghiệp. LMS không phải hệ thống Payroll.
+10. Dashboard phân tích
+Tổng nhân viên và người đang học
+KPI đào tạo trung bình
+Tỷ lệ hoàn thành
+Khóa quá hạn
+Nhân viên cần theo dõi
+KPI theo phòng ban/khóa học
+Phân tích theo nhóm thâm niên
+Đề xuất đào tạo từ AI
+11. Sơ đồ logic tổng thể
+NHÂN VIÊN
+   ↓
+Thông tin + Phòng ban + Chức vụ + Thâm niên
+   ↓
+Xác định khóa học
+   ├─ Khóa toàn công ty
+   ├─ Khóa phòng ban
+   ├─ Khóa chức vụ
+   └─ Khóa theo lộ trình
+   ↓
+HỌC TẬP
+   ↓
+Tiến độ + Kiểm tra + Đúng hạn + Tham gia
+   ↓
+KPI ĐÀO TẠO
+   ↓
+AI PHÂN TÍCH
+   ├─ Đề xuất khóa học
+   ├─ Cảnh báo nguy cơ
+   └─ Phân tích nhu cầu
+   ↓
+ĐÁNH GIÁ NĂNG LỰC (khi cần)
+   ↓
+BÁO CÁO / EXCEL
+   ↓
+HR / ĐÀO TẠO / BỘ PHẬN LƯƠNG THƯỞNG
+12. Kế hoạch triển khai
+13. Kết luận
+Hướng nâng cấp đề xuất giữ LMS tập trung vào đào tạo nhưng tăng khả năng phân tích. Thâm niên được dùng để phân nhóm và hỗ trợ cá nhân hóa đào tạo; KPI phản ánh kết quả học tập; đánh giá năng lực là cơ chế riêng; AI hỗ trợ phân tích và đề xuất. Kết quả KPI được xuất Excel để HR hoặc bộ phận lương thưởng sử dụng.
+Cách tiếp cận này giúp dự án có phạm vi rõ ràng, tránh biến LMS thành hệ thống HRM/Payroll, đồng thời tạo điểm nhấn AI Native.
+
+Trạng thái | Hệ thống xác định | Kết quả
+Chưa có phòng ban | Khóa toàn công ty | Có thể học ngay
+Có phòng ban | Khóa toàn công ty + phòng ban | Lộ trình mở rộng
+Có chức vụ/vai trò | Khóa theo chức vụ | Cá nhân hóa đào tạo
+
+
+Nhóm | Thâm niên | Mục đích trong LMS
+Nhóm 1 – Giai đoạn hòa nhập | Dưới 2 năm | Theo dõi hội nhập, đào tạo kiến thức nền tảng và xác định nhu cầu tiếp theo.
+Nhóm 2 – Phát triển chuyên môn | 2–5 năm | Nâng cao chuyên môn, kỹ năng và định hướng phát triển nghề nghiệp.
+Nhóm 3 – Nhân viên cốt lõi | 5–8 năm | Đào tạo chuyên sâu và phát triển năng lực.
+Nhóm 4 – Nhân viên kỳ cựu | Trên 8 năm | Đào tạo nâng cao, chuyên gia/quản lý và chia sẻ kinh nghiệm.
+
+
+Tiêu chí | Trọng số đề xuất
+Hoàn thành khóa học | 30%
+Kết quả kiểm tra | 30%
+Hoàn thành đúng hạn | 15%
+Mức độ tham gia | 10%
+Đánh giá cuối khóa | 15%
+
+
+Nội dung | KPI đào tạo | Đánh giá năng lực
+Mục tiêu | Đo kết quả học tập | Đo khả năng thực tế
+Dữ liệu | Tiến độ, điểm, thời hạn | Kiến thức, kỹ năng, thực hành
+Ứng dụng | Theo dõi hiệu quả đào tạo | Hỗ trợ phát triển/nâng cao vai trò
+
+
+Mã NV | Nhân viên | Phòng ban | Thâm niên | KPI | Khóa hoàn thành | Đánh giá năng lực
+NV001 | Nguyễn A | IT | 2 tháng | 92% | 8/8 | 85
+NV002 | Nguyễn B | HR | 2 năm | 88% | 12/12 | 91
+
+
+Giai đoạn | Nội dung
+1 – Nền tảng LMS | Nhân viên, phòng ban, chức vụ, khóa toàn công ty, khóa phòng ban, tiến độ và kiểm tra.
+2 – KPI & báo cáo | Thâm niên, KPI học tập, đánh giá năng lực, dashboard, xuất Excel.
+3 – AI Native | AI đề xuất khóa học, phân tích kết quả, cảnh báo nguy cơ, đề xuất lộ trình.
+4 – Kiểm soát kiểm tra | Ghi nhận vi phạm và bằng chứng ngắn quanh sự kiện.
